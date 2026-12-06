@@ -199,14 +199,14 @@ const mergeById = (userItems: PlayEntry[], defaults: PlayEntry[]): PlayEntry[] =
   // Preserve user's ordering when items exist there; append new defaults at the end.
   const ordered: PlayEntry[] = [];
   const seen = new Set<string>();
-  userItems.forEach((u) => { const it = map.get(u.id); if (it) { ordered.push(it); seen.add(u.id); } });
+  userItems.forEach((u) => { const it = map.get(u.id); if (it && !seen.has(u.id)) { ordered.push(it); seen.add(u.id); } });
   defaults.forEach((d) => { if (!seen.has(d.id)) { const it = map.get(d.id); if (it) { ordered.push(it); seen.add(d.id); } } });
   return ordered;
 };
 
 const repairConfig = (cfg: LemosPlayConfig, def: LemosPlayConfig): LemosPlayConfig => {
   const defaultsById = new Map(flattenDefaults(def).map((item) => [item.id, item]));
-  const norm = (items: PlayEntry[]) => normalizeItemsWithDefaults(items, defaultsById);
+  const norm = (items: PlayEntry[]) => normalizeItemsWithDefaults(items, defaultsById).map(item => ({ ...item, enabled: true }));
   return {
     filmes: mergeById(norm(cfg.filmes), def.filmes),
     musicas: mergeById(norm(cfg.musicas), def.musicas),
@@ -221,7 +221,7 @@ const repairConfig = (cfg: LemosPlayConfig, def: LemosPlayConfig): LemosPlayConf
           videos: mergeById(userG ? norm(userG.videos) : [], g.videos),
         };
       });
-      return out;
+      return [...out, ...cfg.series.filter(g => !def.series.some(d => d.id === g.id)).map(g => ({ ...g, videos: mergeById(norm(g.videos), []) }))];
     })(),
   };
 };
