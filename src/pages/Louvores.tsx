@@ -74,7 +74,7 @@ export default function Louvores() {
             <div key={item.id} className="shrink-0 w-[148px] sm:w-[195px] rounded-xl bg-zinc-900/80 p-2 hover:bg-zinc-800 transition">
               <button onClick={() => openVideo(item, category)} className="w-full text-left group">
                 <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-800 relative">
-                  {item.poster ? <img src={item.poster} alt="" loading="lazy" className={`h-full w-full object-cover group-hover:scale-105 transition-transform ${viewed[`ouca:${item.id}`] ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
+                  {item.poster ? <img src={item.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover group-hover:scale-105 transition-transform ${viewed[`ouca:${item.id}`] ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
                   <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 transition"><Play className="w-10 h-10 text-white fill-white" /></span>
                 </div>
                 <span className="block mt-2 text-sm font-semibold text-white line-clamp-2 min-h-[2.5rem]">{item.title}</span>
@@ -138,7 +138,7 @@ export default function Louvores() {
           <div key={video.id} className="shrink-0 w-[148px] sm:w-[195px] rounded-xl bg-zinc-900/80 p-2 hover:bg-zinc-800 transition">
             <button onClick={() => handleHiddenClick(video)} className="w-full text-left group">
               <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-800 relative">
-                <img src={video.poster} alt="" loading="lazy" className={`h-full w-full object-cover transition-transform ${hiddenUnlocked ? "group-hover:scale-105" : "grayscale"}`} />
+                <img src={video.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover transition-transform ${hiddenUnlocked ? "group-hover:scale-105" : "grayscale"}`} />
                 {!hiddenUnlocked && (
                   <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/40">
                     <Lock className="w-8 h-8 text-amber-300" />
@@ -160,7 +160,7 @@ export default function Louvores() {
       <style>{`html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
       <PageHeader title="Ouça" subtitle="Músicas e Louvores" />
       <section className="relative min-h-[300px] sm:min-h-[430px] flex items-center overflow-hidden bg-gradient-to-br from-amber-950 via-zinc-900 to-black">
-        {featured?.src && <div className="absolute inset-0"><video key={featured.id} src={featured.src} poster={featured.poster} autoPlay muted loop playsInline preload="metadata" className="w-full h-full object-cover opacity-65" /><div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/10" /></div>}
+        {featured?.src && <div className="absolute inset-0"><img src={featured.poster || "/images/aviao-ltr.webp"} alt="" decoding="async" className="w-full h-full object-cover opacity-65" /><div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/10" /></div>}
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-12 py-10">
           <p className="text-amber-300 font-bold tracking-widest uppercase text-xs mb-2">Lemos a Palavra</p>
