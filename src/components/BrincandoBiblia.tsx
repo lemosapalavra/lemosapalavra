@@ -157,6 +157,7 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
   );
  }
  const total = current.questions?.length ?? 0;
+ const answered = current.questions?.filter((_,i)=>answers[i] !== undefined).length ?? 0;
  const memoryPictures: Record<string,string> = {
  "LEÃO":"🦁","ELEFANTE":"🐘","GIRAFA":"🦒","POMBA":"🕊️","OVELHA":"🐑","ZEBRA":"🦓",
  "ARCA":"🚢","ESTRELA":"⭐","FUNDA":"🪨","GRANDE PEIXE":"🐋","TÁBUAS":"📜"
@@ -179,11 +180,11 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
   <>
    <div className="space-y-3">
     {current.questions?.map((q,i)=>(
-     <div key={i} className="rounded-xl border border-amber-200 bg-white p-3">
+     <div key={i} id={`task-question-${i}`} className="scroll-mt-4 rounded-xl border border-amber-200 bg-white p-3">
       <p className="font-bold text-slate-800 mb-2">{i+1}. {q.text}</p>
       <div className="flex flex-wrap gap-2">
        {q.options?.map(opt=>(
-        <button key={opt} disabled={checked} onClick={()=>setAnswers(a=>({...a,[i]:opt}))}
+        <button type="button" key={opt} aria-pressed={answers[i]===opt} disabled={checked} onClick={()=>setAnswers(a=>({...a,[i]:opt}))}
          className={"rounded-full border-2 px-3 py-1.5 text-sm font-bold "+(answers[i]===opt?"bg-amber-300 border-amber-600 text-slate-900":"bg-white border-slate-200 text-slate-800")}>{opt}</button>
        ))}
       </div>
@@ -191,9 +192,9 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
      </div>
     ))}
    </div>
-   <div className="mt-5 flex gap-3 justify-center">
+   <div className="mt-5 flex flex-wrap items-center gap-3 justify-center" aria-live="polite">
     {!checked ? (
-     <button disabled={Object.keys(answers).length!==total} onClick={()=>{setChecked(true);toast.success("Respostas conferidas!");}} className="rounded-full bg-emerald-600 text-white px-6 py-3 font-extrabold disabled:opacity-40">Conferir respostas</button>
+     <><p className="w-full text-center text-sm font-bold text-slate-700">{answered} de {total} perguntas respondidas</p><button type="button" onClick={()=>{if(answered!==total){toast.info(`Faltam ${total-answered} respostas!`);const missing=current.questions?.findIndex((_,i)=>answers[i]===undefined);if(missing!==undefined&&missing>=0)document.getElementById(`task-question-${missing}`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}setChecked(true);toast.success("Respostas conferidas!");}} className="rounded-full bg-emerald-600 text-white px-6 py-3 font-extrabold">Conferir respostas</button></>
     ) : (
      <>
       <p className="font-extrabold text-emerald-800">Você acertou {score} de {total}!</p>
