@@ -73,8 +73,8 @@ export default function Louvores() {
           {items.map(item => (
             <div key={item.id} className="min-w-0 w-full rounded-xl bg-zinc-900/80 p-2 hover:bg-zinc-800 transition">
               <button onClick={() => openVideo(item, category)} className="w-full text-left group">
-                <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-800 relative">
-                  {item.poster ? <img src={item.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover group-hover:scale-105 transition-transform ${viewed[`ouca:${item.id}`] ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
+                <div className="aspect-[9/16] rounded-lg overflow-hidden bg-zinc-800 relative">
+                  {item.poster ? <img src={item.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-contain group-hover:scale-105 transition-transform ${viewed[`ouca:${item.id}`] ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
                   <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 transition"><Play className="w-10 h-10 text-white fill-white" /></span>
                 </div>
                 <span className="block mt-2 text-sm font-semibold text-white line-clamp-2 min-h-[2.5rem]">{item.title}</span>
@@ -126,19 +126,19 @@ export default function Louvores() {
   const renderHiddenSection = () => (
     <section className="mb-9" aria-label="Vídeos ocultos">
       <h2 className="text-xl sm:text-3xl font-extrabold px-5 sm:px-12 mb-4 flex items-center gap-2">
-        Vídeos ocultos
+        Vídeos ocultos <span className="text-sm font-normal text-zinc-300">({HIDDEN_VIDEOS.length})</span>
         {hiddenUnlocked ? (
           <button onClick={() => { lockHiddenVideos(); setHiddenUnlocked(false); }} title="Bloquear novamente" className="text-amber-300 hover:text-amber-200 transition"><LockOpen className="w-5 h-5" /></button>
         ) : (
           <Lock className="w-5 h-5 text-amber-300" />
         )}
       </h2>
-      <div className="flex gap-3 sm:gap-5 overflow-x-auto px-5 sm:px-12 pb-5 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5 px-5 sm:px-12 pb-5">
         {HIDDEN_VIDEOS.map(video => (
-          <div key={video.id} className="shrink-0 w-[148px] sm:w-[195px] rounded-xl bg-zinc-900/80 p-2 hover:bg-zinc-800 transition">
+          <div key={video.id} className="min-w-0 w-full rounded-xl bg-zinc-900/80 p-2 hover:bg-zinc-800 transition">
             <button onClick={() => handleHiddenClick(video)} className="w-full text-left group">
-              <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-800 relative">
-                <img src={video.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover transition-transform ${hiddenUnlocked ? "group-hover:scale-105" : "grayscale"}`} />
+              <div className="aspect-[9/16] rounded-lg overflow-hidden bg-zinc-800 relative">
+                <img src={video.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-contain transition-transform ${hiddenUnlocked ? "group-hover:scale-105" : "grayscale"}`} />
                 {!hiddenUnlocked && (
                   <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/40">
                     <Lock className="w-8 h-8 text-amber-300" />
@@ -159,10 +159,10 @@ export default function Louvores() {
     <div className="lemos-media-page min-h-screen bg-black text-white">
       <style>{`html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
       <PageHeader title="Ouça" subtitle="Músicas e Louvores" />
-      <section className="relative min-h-[300px] sm:min-h-[430px] flex items-center overflow-hidden bg-gradient-to-br from-amber-950 via-zinc-900 to-black">
+      <section className="relative min-h-[140px] sm:min-h-[210px] flex items-center overflow-hidden bg-gradient-to-br from-amber-950 via-zinc-900 to-black">
         {featured?.src && <div className="absolute inset-0"><img src={featured.poster || "/images/aviao-ltr.webp"} alt="" decoding="async" className="w-full h-full object-cover opacity-65" /><div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/10" /></div>}
 
-        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-12 py-10">
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-12 py-5">
           <p className="text-amber-300 font-bold tracking-widest uppercase text-xs mb-2">Lemos a Palavra</p>
           <h1 className="font-display font-extrabold text-4xl sm:text-6xl mb-3">OUÇA</h1>
           
@@ -170,7 +170,7 @@ export default function Louvores() {
 
         </div>
       </section>
-      <main className="max-w-7xl mx-auto py-7 sm:py-10">
+      <main className="w-full max-w-[1600px] mx-auto py-5 sm:py-8 pb-28">
         {renderSection("Músicas", musicas, "musicas")}
         {renderSection("Louvores", louvores, "louvores")}
         {renderHiddenSection()}
