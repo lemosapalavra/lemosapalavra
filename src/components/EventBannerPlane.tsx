@@ -1,7 +1,6 @@
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useState } from "react";
 import { loadEventBanner, isBannerActive, type EventBannerConfig } from "@/data/eventBannerConfig";
-import bisCover from "@/assets/14-bis/ele-e-o-meu-irmao/ele-e-o-meu-irmao-cover.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 import ColonialVideoFrame from "@/components/ColonialVideoFrame";
 import VideoSideActions from "@/components/VideoSideActions";
@@ -18,6 +17,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
   const [dir, setDir] = useState<"rtl" | "ltr">("rtl");
   const [flying, setFlying] = useState(true);
   const [open, setOpen] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const planeVisible = useIconVisible("14bis");
 
   useEffect(() => {
@@ -46,7 +46,8 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
 
   if (!planeVisible || !isBannerActive(cfg)) return null;
 
-  const handleClick = () => { if (cfg.videoUrl) setOpen(true); };
+  const videoUrl = "/Aben%C3%A7oado.mp4";
+  const handleClick = () => { setVideoError(false); setOpen(true); };
   const planeSrc = dir === "rtl" ? "/images/aviao-rtl.webp" : "/images/aviao-ltr.webp";
   const animName = dir === "rtl" ? "plane-rtl" : "plane-ltr";
 
@@ -62,7 +63,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
           >
             <div className="relative">
 
-              {cfg.videoUrl && <img src="/images/maozinha-14bis.png" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute z-10 w-10 sm:w-12 h-auto select-none plane-hand-pulse" style={{ top: "48%", left: "50%", transform: "translate(-50%, -50%)", filter: "drop-shadow(0 2px 4px rgba(0,0,0,.45))" }} />}
+              {videoUrl && <img src="/images/maozinha-14bis.png" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute z-10 w-10 sm:w-12 h-auto select-none plane-hand-pulse" style={{ top: "48%", left: "50%", transform: "translate(-50%, -50%)", filter: "drop-shadow(0 2px 4px rgba(0,0,0,.45))" }} />}
               <img loading="lazy" decoding="async"
                 src={planeSrc}
                 onClick={handleClick}
@@ -85,7 +86,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/80 p-4" onClick={() => setOpen(false)}>
           <div className="relative w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
             <Button variant="secondary" size="icon" onClick={() => setOpen(false)} aria-label="Fechar vídeo" className="absolute -top-12 right-0 rounded-full">✕</Button>
-            <div className="relative mx-auto w-fit"><ColonialVideoFrame aspect="16/9"><video src={cfg.videoUrl} poster={bisCover.url} controls autoPlay playsInline preload="auto" className="h-full w-full bg-black object-contain" /></ColonialVideoFrame><VideoSideActions videoId={`14bis:${cfg.videoUrl}`} /></div>
+            <div className="relative mx-auto w-fit"><ColonialVideoFrame aspect="16/9"><video key={videoUrl} src={videoUrl} poster="/images/aviao-ltr.webp" onError={() => setVideoError(true)} controls autoPlay playsInline preload="auto" className="h-full w-full bg-black object-contain" /></ColonialVideoFrame>{videoError && <p role="alert" className="bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}<VideoSideActions videoId={`14bis:${videoUrl}`} /></div>
           </div>
         </div>
       )}
