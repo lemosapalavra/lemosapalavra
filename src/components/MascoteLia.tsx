@@ -223,7 +223,7 @@ export default function MascoteLia() {
       : "bottom-[calc(77px+env(safe-area-inset-bottom,0px))]";
 
   // O álbum depende da LIA para explicar pacotinhos e figurinhas.
-  if (!liaVisible && !persistentHelp) return null;
+  if (location.pathname === "/tesouros" || (!liaVisible && !persistentHelp)) return null;
 
   if (!expanded) {
     return (
