@@ -29,7 +29,7 @@ export default function Devocionais() {
           <div className="flex items-center justify-center gap-2 mb-3">
             <span className="rounded-full bg-primary px-4 py-1.5 font-display font-bold text-sm text-primary-foreground">Dia {currentDay}</span>
           </div>
-          <img src={selected.reading} alt={`Leitura completa do devocional do dia ${currentDay}`} className="mx-auto w-full max-w-4xl h-auto object-contain border border-border rounded-md bg-background shadow-sm" />
+          <img src={selected.reading} decoding="async" alt={`Leitura completa do devocional do dia ${currentDay}`} className="mx-auto w-full max-w-4xl h-auto object-contain border border-border rounded-md bg-background shadow-sm" />
           <div className="mx-auto mt-4 flex max-w-4xl justify-center">
             <button type="button" disabled={completed} onClick={finishReading} className="rounded-full bg-primary px-6 py-3 font-display font-bold text-primary-foreground shadow-sm disabled:opacity-70">{completed ? "✓ Leitura concluída" : "Concluir leitura"}</button>
           </div>
