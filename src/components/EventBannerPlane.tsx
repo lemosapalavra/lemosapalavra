@@ -2,7 +2,7 @@ import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useState } from "react";
 import { loadEventBanner, isBannerActive, type EventBannerConfig } from "@/data/eventBannerConfig";
 import { Button } from "@/components/ui/button";
-import ColonialVideoFrame from "@/components/ColonialVideoFrame";
+import { createPortal } from "react-dom";
 import VideoSideActions from "@/components/VideoSideActions";
 
 /**
@@ -44,7 +44,17 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
     return () => { clearInterval(t1); clearTimeout(t2); };
   }, [cfg, planeVisible]);
 
-  if (!planeVisible || !isBannerActive(cfg)) return null;
+  useEffect(() => {
+    if (!open) return;
+    document.body.classList.add("lemos-video-playing");
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", escape);
+    return () => { document.body.classList.remove("lemos-video-playing"); document.body.style.overflow = previous; window.removeEventListener("keydown", escape); };
+  }, [open]);
+
+  if (!open && (!planeVisible || !isBannerActive(cfg))) return null;
 
   const videoUrl = "/Aben%C3%A7oado.mp4";
   const handleClick = () => { setVideoError(false); setOpen(true); };
@@ -55,7 +65,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
   return (
     <>
       <div className="pointer-events-none fixed inset-x-0 top-20 sm:top-24 z-[35] h-[22rem] overflow-hidden">
-        {flying && (
+        {flying && !open && (
           <div
             key={dir}
             className="absolute top-0"
@@ -71,7 +81,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
                 tabIndex={0}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleClick(); } }}
                 alt={dir === "rtl" ? "Aviãozinho voando da direita para a esquerda" : "Aviãozinho voando da esquerda para a direita"}
-                className="plane-clickable pointer-events-auto cursor-pointer relative h-56 sm:h-64 md:h-72 w-auto select-none opacity-100 transition-[filter] duration-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400"
+                className="plane-clickable pointer-events-auto cursor-pointer relative h-48 sm:h-56 md:h-60 w-auto select-none opacity-100 transition-[filter] duration-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400"
                 style={{ animation: "banner-wind 3.2s ease-in-out infinite", transformOrigin: dir === "rtl" ? "100% 50%" : "0% 50%" }}
                 draggable={false}
               />
@@ -82,13 +92,13 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
         )}
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/80 p-4" onClick={() => setOpen(false)}>
-          <div className="relative w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
-            <Button variant="secondary" size="icon" onClick={() => setOpen(false)} aria-label="Fechar vídeo" className="absolute -top-12 right-0 rounded-full">✕</Button>
-            <div className="relative mx-auto w-fit"><ColonialVideoFrame aspect="16/9"><video key={videoUrl} src={videoUrl}  onError={() => setVideoError(true)} controls autoPlay playsInline preload="auto" className="h-full w-full bg-black object-contain" /></ColonialVideoFrame>{videoError && <p role="alert" className="bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}<VideoSideActions videoId={`14bis:${videoUrl}`} /></div>
-          </div>
-        </div>
+      {open && createPortal(
+        <div role="dialog" aria-modal="true" aria-label="Vídeo Abençoado" className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-black">
+          <video key={videoUrl} src={videoUrl} onError={() => setVideoError(true)} onEnded={() => setOpen(false)} controls autoPlay playsInline preload="auto" className="absolute inset-0 h-full w-full bg-black object-contain" />
+          <Button variant="secondary" size="icon" onClick={() => setOpen(false)} aria-label="Fechar vídeo" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-20 rounded-full">✕</Button>
+          <div className="absolute bottom-16 right-3 z-10"><VideoSideActions videoId={`14bis:${videoUrl}`} /></div>
+          {videoError && <p role="alert" className="relative z-20 bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}
+        </div>, document.body
       )}
 
       <style>{`
