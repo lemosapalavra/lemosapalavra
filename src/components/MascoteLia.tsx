@@ -1,7 +1,7 @@
 import { useLiaHighlight } from "@/lib/useLiaHighlight";
 import { getLiaFeminineVoice } from "@/lib/liaVoice";
 import { useIconVisible } from "@/lib/iconVisibility";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { useLocation } from "react-router-dom";
 const liaForPages = "/lia-paginas.webp";
@@ -83,6 +83,51 @@ export default function MascoteLia() {
   const liaSize = compactLia ? "w-[clamp(132px,36vw,164px)] h-[clamp(132px,36vw,164px)]" : "w-[clamp(120px,41.28vw,196.8px)] h-[clamp(120px,41.28vw,196.8px)]";
   
   const [expanded, setExpanded] = useState(false);
+  const [position, setPosition] = useState<{x:number;y:number} | null>(() => {
+    try { const p = JSON.parse(localStorage.getItem("lemos_lia_position") || "null"); return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : null; } catch { return null; }
+  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{id:number;x:number;y:number;left:number;top:number;moved:boolean} | null>(null);
+  const suppressClick = useRef(false);
+  const clampPosition = (x:number,y:number) => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    return { x: Math.max(0, Math.min(x, window.innerWidth - (rect?.width || 170))), y: Math.max(0, Math.min(y, window.innerHeight - (rect?.height || 170))) };
+  };
+  useEffect(() => {
+    const resize = () => setPosition(p => p ? clampPosition(p.x,p.y) : null);
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [location.pathname]);
+  const startDrag = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return;
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    suppressClick.current = false;
+    drag.current = {id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,moved:false};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const moveDrag = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX-d.x, dy = e.clientY-d.y;
+    if (!d.moved && Math.hypot(dx,dy)<7) return;
+    d.moved = true;
+    suppressClick.current = true;
+    setPosition(clampPosition(d.left+dx,d.top+dy));
+  };
+  const endDrag = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (d.moved) {
+      const p = clampPosition(d.left+e.clientX-d.x,d.top+e.clientY-d.y);
+      setPosition(p);
+      try { localStorage.setItem("lemos_lia_position",JSON.stringify(p)); } catch {}
+    }
+    drag.current = null;
+  };
+  const dragProps = { onPointerDown:startDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:() => {drag.current=null;},onClickCapture:(e:ReactMouseEvent<HTMLButtonElement>) => {if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}} };
+  const floatingStyle = position ? {left:position.x,top:position.y,bottom:"auto",right:"auto"} : undefined;
   const [speaking,setSpeaking] = useState(false);
   const [boundaryIndex,setBoundaryIndex] = useState<number | null>(null);
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -227,17 +272,17 @@ export default function MascoteLia() {
 
   if (!expanded) {
     return (
-      <div data-lemos-lia="" className={`fixed z-[9998] flex flex-col items-center gap-2 ${compactLia ? "left-0 sm:left-1" : "left-[-16px] sm:left-[-12px]"} ${liaPosition}`}>
+      <div ref={rootRef} style={floatingStyle} data-lemos-lia="" className={`fixed z-[9998] flex flex-col items-center gap-2 ${compactLia ? "left-0 sm:left-1" : "left-[-16px] sm:left-[-12px]"} ${liaPosition}`}>
       <Button variant="ghost"
-        onMouseEnter={(event) => { if (!persistentHelp && (event.nativeEvent as PointerEvent).pointerType !== "touch") setExpanded(true); }}
-        onFocus={() => { if (!persistentHelp) setExpanded(true); }}
+        {...dragProps}
+        
         onClick={() => setExpanded(true)}
         aria-label="Falar com a LIA, sua ajudante"
-        title="Falar com a LIA, sua ajudante"
-        className="h-auto flex flex-col items-center gap-1 !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
+        title="Toque para falar ou arraste para mover a LIA"
+        className="touch-none cursor-grab active:cursor-grabbing h-auto flex flex-col items-center gap-1 !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
       >
         <span className={`${liaSize} block animate-[liaFloat_3.4s_ease-in-out_infinite] drop-shadow-[0_0_12px_rgba(255,215,70,.95)]`}>
-          <img src={avatar} alt="LIA" className="w-full h-full object-contain object-bottom" loading="eager" onError={(e) => { if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }} />
+          <img src={avatar} alt="LIA" className="w-full h-full object-contain object-bottom" draggable={false} loading="eager" onError={(e) => { if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }} />
         </span>
         <span className={"sr-only"}>
           Oi, sou a LIA
@@ -250,10 +295,10 @@ export default function MascoteLia() {
   }
 
   return (
-    <div data-lemos-lia="" onMouseLeave={(event) => { if (!onHome && !persistentHelp && location.pathname !== "/atividades" && (event.nativeEvent as PointerEvent).pointerType !== "touch") setExpanded(false); }}
+    <div ref={rootRef} style={floatingStyle} data-lemos-lia="" 
       className={`fixed z-[9998] flex flex-col items-start gap-1 ${compactLia ? "left-0 sm:left-1" : "left-[-16px] sm:left-[-12px]"} ${liaPosition}`}>
       {/* Balão de fala padrão da LIA: branco, borda dourada e ponta voltada à mascote. */}
-      <div role="dialog" aria-label="Ajuda da LIA" className={`pointer-events-auto absolute left-[38px] bottom-[calc(100%-12px)] z-[9999] w-[min(320px,calc(100vw-54px))] max-h-[min(42dvh,300px)] break-words rounded-[26px] border-[3px] border-amber-400 bg-white/95 p-3 text-slate-900 shadow-[0_5px_22px_rgba(115,66,0,.35)]`}>
+      <div role="dialog" aria-label="Ajuda da LIA" style={position ? {position:"fixed",left:Math.max(8,Math.min(position.x,window.innerWidth-328)),top:position.y>window.innerHeight/2?Math.max(8,position.y-Math.min(window.innerHeight*.42,300)-12):Math.min(window.innerHeight- Math.min(window.innerHeight*.42,300)-8,position.y+(rootRef.current?.offsetHeight || 170)),bottom:"auto"} : undefined} className={`pointer-events-auto absolute left-[38px] bottom-[calc(100%-12px)] z-[9999] w-[min(320px,calc(100vw-54px))] max-h-[min(42dvh,300px)] break-words rounded-[26px] border-[3px] border-amber-400 bg-white/95 p-3 text-slate-900 shadow-[0_5px_22px_rgba(115,66,0,.35)]`}>
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-[15px] left-[27px] h-[26px] w-[26px] rotate-45 border-b-[3px] border-r-[3px] border-amber-400 bg-white" />
         <div className="relative flex items-center justify-end gap-2 border-b border-amber-200 pb-2">
           <div className="flex items-center gap-1">
@@ -266,10 +311,11 @@ export default function MascoteLia() {
 
       <div className="flex flex-col items-center gap-2">
       <Button variant="ghost"
+        {...dragProps}
         onClick={() => { setExpanded(false); recordedAudioRef.current?.pause(); recordedAudioRef.current=null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); }}
         aria-label="Recolher a LIA"
         title="Toque para recolher a LIA"
-        className="pointer-events-auto h-auto flex-col !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
+        className="touch-none cursor-grab active:cursor-grabbing pointer-events-auto h-auto flex-col !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
       >
         <img
           src={avatar}
