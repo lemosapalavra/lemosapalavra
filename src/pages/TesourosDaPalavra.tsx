@@ -25,10 +25,10 @@ export default function TesourosDaPalavra() {
   const [panel, setPanel] = useState<"levels" | "rewards" | null>(null);
   const progress = storedPoints === null ? 0 : next ? Math.max(0, Math.min(100, points / next.min * 100)) : 100;
   return (
-    <main className="relative min-h-[100dvh] overflow-hidden bg-gradient-to-b from-[#d8f3ff] via-[#fff0bf] to-[#f5d18c] px-4 pb-28 pt-24 text-amber-950">
-      <div className="relative mx-auto max-w-4xl">
-        <div className="relative isolate overflow-hidden rounded-2xl shadow-xl">
-          <img src="/images/tesouros-da-palavra-novo.webp" alt="Tesouros da Palavra — cenário ilustrado" className="block h-auto w-full" />
+    <main className="relative min-h-[100dvh] overflow-hidden bg-[#f5d18c] px-0 pb-[calc(65px+env(safe-area-inset-bottom,0px))] pt-24 text-amber-950">
+      <div className="relative mx-auto w-full max-w-[min(100%,calc((100dvh-161px-env(safe-area-inset-bottom,0px))*9/16))] max-sm:max-w-none">
+        <div className="relative isolate h-[calc(100dvh-161px-env(safe-area-inset-bottom,0px))] min-h-[360px] w-full overflow-hidden">
+          <img src="/images/tesouros-da-palavra-novo.webp" alt="Tesouros da Palavra — cenário ilustrado" className="absolute inset-0 block h-full w-full object-fill" />
           <button type="button" aria-label="Voltar" onClick={() => window.history.back()} className="absolute left-0 top-0 h-[7%] w-[9%] rounded-full focus-visible:ring-4 focus-visible:ring-blue-500"/>
           <div className="absolute right-[1%] top-[1%] flex h-[5%] w-[14%] items-center justify-center rounded-full border border-yellow-400 bg-amber-950 text-center text-[clamp(8px,2vw,16px)] font-bold text-white">Tesouros</div>
           <div className="absolute left-[3%] top-[27.8%] grid h-[15%] w-[94%] grid-cols-6 items-center gap-[1%] rounded-2xl bg-gradient-to-b from-[#35548b] to-[#e4bd80] px-[2%]">
@@ -44,7 +44,7 @@ export default function TesourosDaPalavra() {
           <button type="button" aria-label={speaking?"Parar LIA":"Ouvir LIA"} onClick={toggleAudio} className="absolute bottom-0 left-0 h-[19%] w-[25%] rounded-xl focus-visible:ring-4 focus-visible:ring-blue-500"/>
         </div>
         {panel && <div className="mt-4 flex items-center justify-between rounded-xl bg-white p-3 font-bold"><span>{panel==="levels"?"Minhas conquistas":"Minhas premiações"}</span><button type="button" onClick={()=>setPanel(null)} aria-label="Fechar"><X/></button></div>}
-        <div className={panel==="levels"?"block":"hidden"}>
+        <div className={panel==="levels"?"block px-3":"hidden"}>
         <div className="mb-3 mt-8 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-[#7e3f16] to-[#a85e20] px-4 py-3 text-center text-[#ffe4a1] shadow-lg"><Trophy className="mr-2 inline h-6 w-6"/><h2 className="inline text-xl font-black">Níveis de Conquista</h2></div>
         <p className="mb-4 text-sm text-amber-900">Cada medalha conta um novo capítulo da sua aventura!</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -55,7 +55,7 @@ export default function TesourosDaPalavra() {
           </div>})}
         </div>
         </div>
-        <div className={panel==="rewards"?"block":"hidden"}>
+        <div className={panel==="rewards"?"block px-3":"hidden"}>
         <div className="relative mt-7 mb-4" onMouseEnter={() => setDownloadHelp(true)} onMouseLeave={() => { stopAudio(); setDownloadHelp(false); }}>
           <button type="button" onClick={() => document.getElementById("biblioteca-premiacoes")?.scrollIntoView({ behavior: "smooth", block: "start" })} onFocus={() => setDownloadHelp(true)} aria-describedby="downloads-explicacao" aria-label="Como funcionam os downloads" className="inline-flex items-center gap-2 rounded-full border-2 border-amber-400 bg-white px-4 py-2 font-extrabold text-amber-900 shadow"><Download size={21}/> Downloads</button>
           {downloadHelp && <div id="downloads-explicacao" role="tooltip" aria-label="Explicação dos downloads" className="relative mt-4 max-w-sm rounded-[20px] border-[3px] border-amber-400 bg-white p-4 text-slate-900 shadow-[0_0_14px_rgba(255,200,35,.8)]">
