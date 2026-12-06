@@ -22,8 +22,8 @@ export function defaultEventBanner(): EventBannerConfig {
   return {
     enabled: true,
     callToAction: "Clique aqui",
-    message: "Ele é o meu irmão",
-    videoUrl: bisVideo.url,
+    message: "Abençoado",
+    videoUrl: "/Aben%C3%A7oado.mp4",
     scheduleEnabled: false,
     startMonth: 1,
     endMonth: 12,
@@ -41,8 +41,9 @@ export function loadEventBanner(): EventBannerConfig {
     const parsed = JSON.parse(raw) as Partial<EventBannerConfig>;
     // Atualizações do vídeo do 14 Bis: substitui URLs antigas salvas pelo painel.
     const cfg = { ...defaultEventBanner(), ...parsed };
-    if (cfg.videoUrl && cfg.videoUrl !== bisVideo.url && cfg.videoUrl.includes("ele-e-o-meu-irmao")) {
-      cfg.videoUrl = bisVideo.url;
+    if (cfg.videoUrl === bisVideo.url || cfg.videoUrl?.includes("ele-e-o-meu-irmao")) {
+      cfg.videoUrl = "/Aben%C3%A7oado.mp4";
+      cfg.message = "Abençoado";
     }
     return cfg;
   } catch {
