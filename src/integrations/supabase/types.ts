@@ -22,6 +22,7 @@ export type Database = {
           user_id: string | null
           visited_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           page: string
@@ -47,6 +48,7 @@ export type Database = {
           points: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_key: string
           completion_key: string
@@ -77,6 +79,7 @@ export type Database = {
           role: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age_range?: string | null
           avatar?: string | null
@@ -107,6 +110,7 @@ export type Database = {
           unlocked_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achievement_key: string
           unlocked_at?: string
@@ -125,6 +129,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           total_points?: number
           updated_at?: string
@@ -144,6 +149,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
