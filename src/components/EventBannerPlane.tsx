@@ -1,8 +1,6 @@
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useState } from "react";
 import { loadEventBanner, isBannerActive, type EventBannerConfig } from "@/data/eventBannerConfig";
-import planeRtl from "@/assets/14-bis/14bis-rtl.png.asset.json";
-import planeLtr from "@/assets/14-bis/14bis-ltr.png.asset.json";
 import bisCover from "@/assets/14-bis/ele-e-o-meu-irmao/ele-e-o-meu-irmao-cover.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 import ColonialVideoFrame from "@/components/ColonialVideoFrame";
@@ -49,11 +47,9 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
   if (!planeVisible || !isBannerActive(cfg)) return null;
 
   const handleClick = () => { if (cfg.videoUrl) setOpen(true); };
-  const planeSrc = dir === "rtl" ? planeRtl.url : planeLtr.url;
+  const planeSrc = dir === "rtl" ? "/images/aviao-rtl.webp" : "/images/aviao-ltr.webp";
   const animName = dir === "rtl" ? "plane-rtl" : "plane-ltr";
 
-  // Puffs de fumaça atrás do avião (lado oposto ao sentido do voo)
-  const puffs = [0, 1, 2, 3, 4, 5];
 
   return (
     <>
@@ -65,28 +61,6 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
             style={{ animation: `${animName} 14s linear forwards`, willChange: "transform", left: 0 }}
           >
             <div className="relative">
-              {/* Rastro de fumaça */}
-              <div
-                className="pointer-events-none absolute top-1/2 -translate-y-1/2"
-                style={dir === "rtl" ? { left: "100%" } : { right: "100%" }}
-              >
-                <div className="relative flex items-center" style={{ flexDirection: dir === "rtl" ? "row" : "row-reverse" }}>
-                  {puffs.map((i) => (
-                    <span
-                      key={i}
-                      className="block rounded-full bg-white/70"
-                      style={{
-                        width: 10 + i * 6,
-                        height: 10 + i * 6,
-                        marginLeft: 4,
-                        marginRight: 4,
-                        filter: "blur(3px)",
-                        animation: `smoke-puff 1.6s ${i * 0.18}s ease-out infinite`,
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
 
               {cfg.videoUrl && <img src="/images/maozinha-14bis.png" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute z-10 w-10 sm:w-12 h-auto select-none plane-hand-pulse" style={{ top: "48%", left: "50%", transform: "translate(-50%, -50%)", filter: "drop-shadow(0 2px 4px rgba(0,0,0,.45))" }} />}
               <img loading="lazy" decoding="async"
@@ -118,13 +92,13 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
 
       <style>{`
         .plane-clickable {
-          filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white) drop-shadow(0 5px 12px rgba(0,0,0,.55));
+          filter: drop-shadow(0 3px 6px rgba(0,0,0,.25));
         }
         .plane-clickable:hover, .plane-clickable:focus-visible {
-          filter: drop-shadow(3px 0 0 white) drop-shadow(-3px 0 0 white) drop-shadow(0 3px 0 white) drop-shadow(0 -3px 0 white) drop-shadow(0 0 18px rgba(255,255,255,.95)) brightness(1.12);
+          filter: brightness(1.08);
         }
         .plane-clickable:active {
-          filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white) brightness(1.25);
+          filter: drop-shadow(0 3px 6px rgba(0,0,0,.25));
         }
         @keyframes plane-hand-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .9; } 50% { transform: translate(-50%, -50%) scale(1.24); opacity: 1; } }
         .plane-hand-pulse { animation: plane-hand-pulse 1.3s ease-in-out infinite; }
