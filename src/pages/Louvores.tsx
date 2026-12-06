@@ -67,11 +67,11 @@ export default function Louvores() {
 
   const renderSection = (title: string, items: PlayEntry[], category: ListenCategory) => (
     <section className="mb-9" aria-label={title}>
-      <h2 className="text-xl sm:text-3xl font-extrabold px-5 sm:px-12 mb-4">{title}</h2>
+      <h2 className="text-xl sm:text-3xl font-extrabold px-5 sm:px-12 mb-4">{title} <span className="text-sm font-normal text-zinc-300">({items.length})</span></h2>
       {items.length ? (
-        <div className="flex gap-3 sm:gap-5 overflow-x-auto px-5 sm:px-12 pb-5 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5 px-5 sm:px-12 pb-5">
           {items.map(item => (
-            <div key={item.id} className="shrink-0 w-[148px] sm:w-[195px] rounded-xl bg-zinc-900/80 p-2 hover:bg-zinc-800 transition">
+            <div key={item.id} className="min-w-0 w-full rounded-xl bg-zinc-900/80 p-2 hover:bg-zinc-800 transition">
               <button onClick={() => openVideo(item, category)} className="w-full text-left group">
                 <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-800 relative">
                   {item.poster ? <img src={item.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover group-hover:scale-105 transition-transform ${viewed[`ouca:${item.id}`] ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
