@@ -18,7 +18,7 @@ export interface HiddenVideo {
 }
 
 export const HIDDEN_VIDEOS: HiddenVideo[] = [
-  { id: "abencoado", title: "Abençoado", src: "/Aben%C3%A7oado.mp4", poster: "/images/aviao-ltr.webp" },
+  { id: "abencoado", title: "Abençoado", src: "/Aben%C3%A7oado.mp4", poster: "/Aben%C3%A7oado-Cover.jpg" },
   { id: "feliz-aniversario", title: "Feliz Aniversário", src: felizAniversarioVideo.url, poster: felizAniversarioPoster.url },
   { id: "dia-dos-pais", title: "Dia dos Pais", src: diaDosPaisVideo.url, poster: diaDosPaisPoster.url },
   { id: "trem-da-vida", title: "Trem da Vida", src: tremDaVidaVideo.url, poster: tremDaVidaPoster.url },
