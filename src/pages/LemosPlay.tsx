@@ -101,7 +101,7 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
             return (
               <button key={item.id} onClick={() => onPlay(item)} className="relative shrink-0 w-[140px] sm:w-[180px] aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
                 {item.poster ? (
-                  <img src={item.poster} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+                  <img src={item.poster} alt={item.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                     <Play className="w-12 h-12 text-white/40" />
@@ -175,7 +175,7 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
                 </span>
                 <button onClick={() => onPlay(item)} className="relative w-[120px] sm:w-[160px] aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
                   {item.poster ? (
-                    <img src={item.poster} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={item.poster} alt={item.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                       <Play className="w-10 h-10 text-white/40" />
@@ -488,20 +488,8 @@ export default function LemosPlay() {
       <section className="relative w-full overflow-hidden bg-black">
         <div className="relative w-full h-[70vh] min-h-[420px] sm:h-[85vh] sm:min-h-[560px]">
           {/* Prévia em vídeo ocupando todo o espaço do destaque */}
-          {!playing && hero?.src && /\.(mp4|webm|mov)(\?|$)/i.test(hero.src) ? (
-            <video
-              key={`hero-vid-${hero.id}`}
-              src={hero.src}
-              poster={hero.poster}
-              className="absolute inset-0 w-full h-full object-cover animate-fade-in"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="none"
-            />
-          ) : hero?.poster ? (
-            <img loading="lazy" decoding="async" key={`hero-img-${hero.id}`} src={hero.poster} alt={hero.title} className="absolute inset-0 w-full h-full object-cover animate-fade-in" />
+          {hero?.poster ? (
+            <img loading="eager" decoding="async" key={`hero-img-${hero.id}`} src={hero.poster} alt={hero.title} className="absolute inset-0 w-full h-full object-cover animate-fade-in" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-black" />
           )}
