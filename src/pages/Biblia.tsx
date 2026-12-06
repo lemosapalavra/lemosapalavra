@@ -162,6 +162,17 @@ export default function Biblia() {
     }
   }, []);
 
+  // Seta global de voltar: capítulo -> livro -> lista -> ícones da Bíblia.
+  useEffect(() => {
+    const onBack = (e: Event) => {
+      if (selectedChapter) { setSelectedChapter(null); e.preventDefault(); }
+      else if (selectedBook) { setSelectedBook(null); e.preventDefault(); }
+      else if (!showBibleMenu) { setShowBibleMenu(true); e.preventDefault(); }
+    };
+    window.addEventListener("lemos:back", onBack);
+    return () => window.removeEventListener("lemos:back", onBack);
+  }, [selectedChapter, selectedBook, showBibleMenu]);
+
   // Stop any TTS when leaving chapter or unmounting.
   useEffect(() => {
     return () => {
@@ -327,6 +338,12 @@ export default function Biblia() {
           </div>
         ) : (
           <>
+            {!selectedBook && (
+              <button type="button" onClick={() => setShowBibleMenu(true)}
+                className="mb-4 rounded-xl border-2 border-amber-400 bg-white px-4 py-3 font-bold text-amber-900 shadow-lg hover:bg-amber-50">
+                ← Voltar aos ícones
+              </button>
+            )}
             {!selectedBook && tab !== "dicionario" && (
               <input type="text" placeholder="Pesquisar livro..." value={search} onChange={(e) => setSearch(e.target.value)}
                 className="mb-6 w-full rounded-xl border-2 border-amber-400 bg-white px-4 py-3 text-slate-900 shadow-lg focus:outline-none focus:ring-4 focus:ring-amber-200" />

@@ -108,7 +108,6 @@ export default function SmsLogin() {
         <button type="button" disabled={busy} onClick={confirmCode} className="w-full rounded-xl bg-amber-600 p-3 font-bold text-white disabled:opacity-50">{busy ? "Verificando..." : "Confirmar e entrar"}</button>
         <div className="flex justify-between text-sm"><button type="button" onClick={() => { setSent(false); setCode(""); }} className="underline">Alterar número</button><button type="button" disabled={busy} onClick={sendCode} className="underline">Reenviar SMS</button></div>
       </div>}
-      <button type="button" onClick={() => navigate("/")} className="mt-5 w-full text-center text-sm underline">Continuar como visitante</button>
     </section>
   </main>;
 }
