@@ -69,9 +69,9 @@ export default function Louvores() {
     <section className="mb-9" aria-label={title}>
       <h2 className="text-xl sm:text-3xl font-extrabold px-3 sm:px-12 mb-4">{title} <span className="text-sm font-normal text-zinc-300">({items.length})</span></h2>
       {items.length ? (
-        <div className="lemos-listen-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-5 px-2 sm:px-12 pb-5">
+        <div className="lemos-listen-grid flex flex-nowrap gap-3 sm:gap-5 px-3 sm:px-12 pb-5 overflow-x-auto snap-x snap-proximity">
           {items.map(item => (
-            <div key={item.id} className="min-w-0 w-full rounded-xl bg-zinc-900/80 p-1 sm:p-2 hover:bg-zinc-800 transition">
+            <div key={item.id} className="shrink-0 w-[clamp(112px,34vw,180px)] sm:w-[195px] snap-start rounded-xl bg-zinc-900/80 p-1 sm:p-2 hover:bg-zinc-800 transition">
               <button onClick={() => openVideo(item, category)} className="block min-w-0 w-full text-left group">
                 <div className="aspect-[9/16] rounded-lg overflow-hidden bg-zinc-800 relative">
                   {item.poster ? <img src={item.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-contain group-hover:scale-105 transition-transform ${viewed[`ouca:${item.id}`] ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
@@ -133,9 +133,9 @@ export default function Louvores() {
           <Lock className="w-5 h-5 text-amber-300" />
         )}
       </h2>
-      <div className="lemos-listen-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-5 px-2 sm:px-12 pb-5">
+      <div className="lemos-listen-grid flex flex-nowrap gap-3 sm:gap-5 px-3 sm:px-12 pb-5 overflow-x-auto snap-x snap-proximity">
         {HIDDEN_VIDEOS.map(video => (
-          <div key={video.id} className="min-w-0 w-full rounded-xl bg-zinc-900/80 p-1 sm:p-2 hover:bg-zinc-800 transition">
+          <div key={video.id} className="shrink-0 w-[clamp(112px,34vw,180px)] sm:w-[195px] snap-start rounded-xl bg-zinc-900/80 p-1 sm:p-2 hover:bg-zinc-800 transition">
             <button onClick={() => handleHiddenClick(video)} className="block min-w-0 w-full text-left group">
               <div className="aspect-[9/16] rounded-lg overflow-hidden bg-zinc-800 relative">
                 <img src={video.poster} alt="" loading="lazy" decoding="async" className={`h-full w-full object-contain transition-transform ${hiddenUnlocked ? "group-hover:scale-105" : "grayscale"}`} />
@@ -157,7 +157,7 @@ export default function Louvores() {
 
   return (
     <div className="lemos-media-page min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-black text-white">
-      <style>{`@media (max-width: 639px) { .lemos-media-page .lemos-listen-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; width:100%; max-width:100%; overflow:visible; box-sizing:border-box; } .lemos-media-page .lemos-listen-grid > div { min-width:0; width:100%; max-width:100%; } .lemos-media-page .lemos-listen-grid img { object-fit:contain; } } html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
+      <style>{` .lemos-media-page .lemos-listen-grid { display:flex; flex-wrap:nowrap; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#a78b45 #27272a; -webkit-overflow-scrolling:touch; } .lemos-media-page .lemos-listen-grid > div { flex-shrink:0; } html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
       <PageHeader title="Ouça" subtitle="Músicas e Louvores" />
       <section className="relative min-h-[140px] sm:min-h-[210px] flex items-center overflow-hidden bg-gradient-to-br from-amber-950 via-zinc-900 to-black">
         {featured?.src && <div className="absolute inset-0"><img src={featured.poster || "/images/aviao-ltr.webp"} alt="" decoding="async" className="w-full h-full object-cover opacity-65" /><div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/10" /></div>}
