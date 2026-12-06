@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Download, Gift, LockKeyhole, Sparkles, Star, Trophy, X, Volume2, VolumeX } from "lucide-react";
+import { Download, Gift, LockKeyhole, Trophy, X, Volume2, VolumeX } from "lucide-react";
 import { MATERIAIS, STATUS, statusForPoints } from "@/data/tesourosDaPalavra";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
 
@@ -22,40 +22,29 @@ export default function TesourosDaPalavra() {
   const points = storedPoints ?? 0;
   const current = statusForPoints(points);
   const next = STATUS.find(s => s.min > points);
+  const [panel, setPanel] = useState<"levels" | "rewards" | null>(null);
+  const progress = storedPoints === null ? 0 : next ? Math.max(0, Math.min(100, points / next.min * 100)) : 100;
   return (
     <main className="relative min-h-[100dvh] overflow-hidden bg-gradient-to-b from-[#d8f3ff] via-[#fff0bf] to-[#f5d18c] px-4 pb-28 pt-24 text-amber-950">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"><div className="absolute -left-24 top-32 h-72 w-72 rounded-full bg-amber-200/35 blur-3xl"/><div className="absolute -right-24 top-[40%] h-80 w-80 rounded-full bg-sky-200/35 blur-3xl"/></div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-[url('/images/tesouros-da-palavra.png')] bg-cover bg-top bg-no-repeat opacity-35" />
       <div className="relative mx-auto max-w-4xl">
-        <div className="relative mb-5 overflow-hidden rounded-[30px] border-[5px] border-[#d69a31] bg-gradient-to-b from-[#62c7f4] via-[#b9ebcb] to-[#f8d684] px-4 pb-5 pt-7 text-center shadow-[0_15px_30px_rgba(98,62,16,.28)]">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[url('/images/tesouros-da-palavra.png')] bg-cover bg-center opacity-35"/>
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40" style={{backgroundImage:"radial-gradient(circle at 20% 25%, #fff 0 2px, transparent 4px), radial-gradient(circle at 80% 15%, #fff9b4 0 4px, transparent 8px), radial-gradient(circle at 65% 72%, #fff 0 2px, transparent 5px)",backgroundSize:"85px 95px"}}/>
-          <div className="relative mx-auto w-fit rounded-[24px] border-4 border-[#e9b451] bg-gradient-to-b from-[#9b561e] to-[#61300e] px-5 py-3 shadow-[0_8px_0_#8b4c16,0_12px_20px_#6c471f80]"><span className="absolute -top-7 left-1/2 -translate-x-1/2 text-4xl drop-shadow-lg">👑</span><h1 className="font-display text-3xl font-black leading-tight text-[#ffdc72] [text-shadow:2px_3px_0_#6d350c] sm:text-5xl">Tesouros<br/>da Palavra</h1></div>
-          <p className="relative mx-auto mt-5 max-w-sm rounded-xl bg-white/85 px-3 py-2 text-sm font-extrabold text-amber-950 shadow-sm">Conquiste, aprenda e descubra os tesouros da Bíblia!</p>
-          <div className="relative mx-auto mt-3 flex max-w-md items-center justify-center gap-3"><span aria-hidden="true" className="text-5xl drop-shadow-lg sm:text-7xl">📖</span><div className="relative text-7xl drop-shadow-[0_0_18px_rgba(255,208,0,.9)] sm:text-8xl" aria-hidden="true">🧰<Sparkles className="absolute -right-2 -top-2 h-10 w-10 animate-pulse text-yellow-300"/></div><span aria-hidden="true" className="text-5xl drop-shadow-lg sm:text-7xl">🏆</span></div>
-          <p className="relative mt-2 text-sm font-black text-[#75410e]">Cada descoberta é um novo tesouro!</p>
-        </div>
-        <div className="relative overflow-hidden rounded-[30px] border-4 border-amber-400 bg-gradient-to-br from-[#fffef6] via-[#fff0c5] to-[#f9d68a] p-5 shadow-[0_12px_30px_rgba(135,83,14,.18)]">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/60 blur-2xl"/>
-          <div className="relative flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
-            <div className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-[28px] border-2 border-amber-300 bg-white/75 shadow-lg sm:h-32 sm:w-32">
-              <BookOpen className="absolute bottom-3 h-16 w-16 text-amber-800" strokeWidth={1.6}/>
-              <Sparkles className="absolute right-3 top-2 h-8 w-8 animate-pulse text-yellow-500"/>
-              <Star className="absolute left-3 top-4 h-6 w-6 fill-yellow-400 text-yellow-500"/>
-              <Trophy className="absolute top-5 h-11 w-11 text-amber-600 drop-shadow" strokeWidth={2.2}/>
-            </div>
-            <div><p className="mb-1 text-xs font-black uppercase tracking-[.2em] text-amber-700">Uma aventura de fé e descobertas</p><h1 className="font-display text-2xl font-black leading-tight sm:text-3xl">Tesouros da Palavra <Sparkles className="inline h-6 w-6 text-amber-500"/></h1>
-              <p className="mt-2 text-sm font-medium">Cada história aprendida é uma conquista! Explore a Bíblia, avance de nível e descubra presentes especiais.</p>
-            </div>
+        <div className="relative isolate overflow-hidden rounded-2xl shadow-xl">
+          <img src="/images/tesouros-da-palavra-novo.webp" alt="Tesouros da Palavra — cenário ilustrado" className="block h-auto w-full" />
+          <button type="button" aria-label="Voltar" onClick={() => window.history.back()} className="absolute left-0 top-0 h-[7%] w-[9%] rounded-full focus-visible:ring-4 focus-visible:ring-blue-500"/>
+          <div className="absolute right-[1%] top-[1%] flex h-[5%] w-[14%] items-center justify-center rounded-full border border-yellow-400 bg-amber-950 text-center text-[clamp(8px,2vw,16px)] font-bold text-white">Tesouros</div>
+          <div className="absolute left-[3%] top-[27.8%] grid h-[15%] w-[94%] grid-cols-6 items-center gap-[1%] rounded-2xl bg-gradient-to-b from-[#35548b] to-[#e4bd80] px-[2%]">
+            {STATUS.map(s => <button key={s.id} type="button" onClick={()=>setPanel("levels")} aria-label={s.name+" — "+s.title} className="flex min-w-0 flex-col items-center justify-center text-center font-black text-white"><img src={"/images/conquistas/nivel-"+s.id+".webp"} alt="" className={"w-[85%] object-contain "+(storedPoints===null||points<s.min?"grayscale opacity-60":"drop-shadow-lg")}/><span className="text-[clamp(7px,1.7vw,16px)] leading-tight">{s.name}</span></button>)}
           </div>
-          <div className="relative mt-5 rounded-2xl border-2 border-amber-300 bg-white/90 p-4 shadow-sm">
-            <p className="font-bold">Seu status: {storedPoints === null ? "Aguardando ativação" : `${current.name} — ${current.title}`}</p>
-            <p className="mt-1 text-sm">{storedPoints === null ? (loading ? "Carregando seus pontos..." : "Pontuação indisponível até a ativação do sistema.") : `${points} pontos de experiência`}</p>
-            {storedPoints !== null && next && <p className="mt-1 text-xs">Próximo status: {next.name}, aos {next.min} pontos</p>}
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-amber-100"><div className="h-full rounded-full bg-amber-500" style={{ width: next ? `${Math.max(0,Math.min(100,(points-current.min)/(next.min-current.min)*100))}%` : "100%" }}/></div>
-            <p className="mt-2 text-xs text-amber-800">Os pontos são independentes das moedinhas. A concessão automática por atividades será ativada após validação.</p>
+          <div className="absolute left-[5%] top-[47%] flex h-[8%] w-[89%] items-center gap-[3%] rounded-xl bg-[#fff0cc] px-[3%] text-amber-950">
+            <div className="w-[27%] text-center font-black text-[clamp(9px,2.5vw,24px)]"><span className="block text-[clamp(7px,1.6vw,14px)]">Meus pontos</span>{storedPoints===null?"—":points.toLocaleString("pt-BR")}</div>
+            <div className="flex-1 text-center"><p className="font-bold text-[clamp(7px,1.6vw,15px)]">{storedPoints===null?(loading?"Carregando...":"Pontuação indisponível"):next?"Faltam "+(next.min-points)+" pontos!":"Nível máximo conquistado!"}</p><div className="relative mt-1 h-[clamp(12px,3vw,28px)] overflow-hidden rounded-full border-2 border-amber-500 bg-amber-950"><div className="h-full rounded-full bg-gradient-to-b from-lime-300 to-green-600" style={{width:progress+"%"}}/><span className="absolute inset-0 flex items-center justify-center text-[clamp(8px,1.8vw,16px)] font-black text-white [text-shadow:0_1px_3px_#000]">{storedPoints===null?"—":points+" / "+(next?.min??current.min)}</span></div></div>
           </div>
+          <div className="absolute left-[5%] top-[61%] grid h-[17%] w-[90%] grid-cols-3 grid-rows-2 gap-[2%] rounded-xl bg-[#fff0cc] p-[1%]">
+            {MATERIAIS.map((m,i)=>{const required=STATUS.find(s=>s.id===m.requiredStatus)!;const available=storedPoints!==null&&points>=required.min&&!!m.url&&m.url.startsWith("/premios/");return <button key={m.id} type="button" onClick={()=>setPanel("rewards")} className="flex min-h-0 flex-col items-center justify-center rounded-lg border border-amber-400 bg-white/90 px-1 text-center font-bold leading-tight text-[clamp(7px,1.6vw,15px)]"><span aria-hidden="true" className="text-[clamp(12px,3vw,30px)]">{["🎨","🔤","📚","👪","🎁","💎"][i]}</span>{m.title}<span className={available?"text-green-700":"text-amber-800"}>{available?"Disponível":"🔒 Consultar"}</span></button>})}
+          </div>
+          <button type="button" aria-label={speaking?"Parar LIA":"Ouvir LIA"} onClick={toggleAudio} className="absolute bottom-0 left-0 h-[19%] w-[25%] rounded-xl focus-visible:ring-4 focus-visible:ring-blue-500"/>
         </div>
+        {panel && <div className="mt-4 flex items-center justify-between rounded-xl bg-white p-3 font-bold"><span>{panel==="levels"?"Minhas conquistas":"Minhas premiações"}</span><button type="button" onClick={()=>setPanel(null)} aria-label="Fechar"><X/></button></div>}
+        <div className={panel==="levels"?"block":"hidden"}>
         <div className="mb-3 mt-8 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-[#7e3f16] to-[#a85e20] px-4 py-3 text-center text-[#ffe4a1] shadow-lg"><Trophy className="mr-2 inline h-6 w-6"/><h2 className="inline text-xl font-black">Níveis de Conquista</h2></div>
         <p className="mb-4 text-sm text-amber-900">Cada medalha conta um novo capítulo da sua aventura!</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -65,6 +54,8 @@ export default function TesourosDaPalavra() {
             <p className="font-black">{s.name}</p><p className="text-xs">{s.title}</p><p className="mt-1 text-xs font-semibold">{s.min} pontos</p><p className={`mt-2 text-[11px] font-bold ${achieved ? "text-emerald-700" : "text-amber-700"}`}>{achieved ? "★ Conquistado!" : "☆ A conquistar"}</p>
           </div>})}
         </div>
+        </div>
+        <div className={panel==="rewards"?"block":"hidden"}>
         <div className="relative mt-7 mb-4" onMouseEnter={() => setDownloadHelp(true)} onMouseLeave={() => { stopAudio(); setDownloadHelp(false); }}>
           <button type="button" onClick={() => document.getElementById("biblioteca-premiacoes")?.scrollIntoView({ behavior: "smooth", block: "start" })} onFocus={() => setDownloadHelp(true)} aria-describedby="downloads-explicacao" aria-label="Como funcionam os downloads" className="inline-flex items-center gap-2 rounded-full border-2 border-amber-400 bg-white px-4 py-2 font-extrabold text-amber-900 shadow"><Download size={21}/> Downloads</button>
           {downloadHelp && <div id="downloads-explicacao" role="tooltip" aria-label="Explicação dos downloads" className="relative mt-4 max-w-sm rounded-[20px] border-[3px] border-amber-400 bg-white p-4 text-slate-900 shadow-[0_0_14px_rgba(255,200,35,.8)]">
@@ -84,6 +75,7 @@ export default function TesourosDaPalavra() {
               {available ? <a href={m.url} download className="mt-3 block rounded-xl bg-emerald-700 p-2 text-center font-bold text-white">Baixar arquivo</a> : <p className="mt-3 rounded-xl bg-amber-50 p-2 text-center text-xs font-bold text-amber-900">{unlocked ? "Material em preparação" : `Desbloqueia em ${required.name} • material em preparação`}</p>}
             </article>;
           })}
+        </div>
         </div>
       </div>
     </main>
