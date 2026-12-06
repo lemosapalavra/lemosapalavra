@@ -86,7 +86,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/80 p-4" onClick={() => setOpen(false)}>
           <div className="relative w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
             <Button variant="secondary" size="icon" onClick={() => setOpen(false)} aria-label="Fechar vídeo" className="absolute -top-12 right-0 rounded-full">✕</Button>
-            <div className="relative mx-auto w-fit"><ColonialVideoFrame aspect="16/9"><video key={videoUrl} src={videoUrl} poster="/images/aviao-ltr.webp" onError={() => setVideoError(true)} controls autoPlay playsInline preload="auto" className="h-full w-full bg-black object-contain" /></ColonialVideoFrame>{videoError && <p role="alert" className="bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}<VideoSideActions videoId={`14bis:${videoUrl}`} /></div>
+            <div className="relative mx-auto w-fit"><ColonialVideoFrame aspect="16/9"><video key={videoUrl} src={videoUrl}  onError={() => setVideoError(true)} controls autoPlay playsInline preload="auto" className="h-full w-full bg-black object-contain" /></ColonialVideoFrame>{videoError && <p role="alert" className="bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}<VideoSideActions videoId={`14bis:${videoUrl}`} /></div>
           </div>
         </div>
       )}
