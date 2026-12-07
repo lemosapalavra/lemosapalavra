@@ -164,9 +164,10 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
   const [progress, setProgress] = useState(0);
   const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const weights = dedicatoriaTexts.map(item => item.pt.replace(/\{\{\/?signature\}\}/g, "").split(/\s+/).length + 2);
+  const weights = dedicatoriaTexts.map(item => item.pt.replace(/\{\{\/?signature\}\}/g, "").trim().split(/\s+/).length + 2);
   const totalWeight = weights.reduce((a,b) => a+b, 0);
   const activeParagraph = weights.findIndex((_, i) => weights.slice(0,i+1).reduce((a,b)=>a+b,0) > progress * totalWeight);
+  const activeWord = activeParagraph < 0 ? -1 : Math.floor(progress * totalWeight - weights.slice(0, activeParagraph).reduce((a,b)=>a+b,0));
   useEffect(() => {
     if (!open) return;
     setTranslatedCount(dedicatoriaTexts.length);
@@ -329,7 +330,15 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
                               textAlign: "justify",
                             }}
                           >
-                            <p>{renderRich(item.pt)}</p>
+                            <p>{item.pt.includes("{{signature}}") ? renderRich(item.pt) : (() => {
+                              let wordIndex = -1;
+                              return item.pt.split(/(\s+)/).map((token, j) => {
+                                if (!token.trim()) return token;
+                                wordIndex++;
+                                const current = speaking && i === activeParagraph && wordIndex === activeWord;
+                                return <span key={j} className={current ? "dedicatoria-word-active" : undefined}>{token}</span>;
+                              });
+                            })()}</p>
                           </div>
                         </div>
                       );
@@ -350,6 +359,19 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=Allura&family=Pinyon+Script&family=Yellowtail&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap');
+        .dedicatoria-word-active {
+          display:inline-block;
+          color:#b45309;
+          font-weight:700;
+          text-shadow:0 0 8px #ffdc73;
+          animation:dedicatoriaWordJump .35s ease-out both;
+        }
+        @keyframes dedicatoriaWordJump {
+          0% { transform:translateY(0) scale(1); }
+          45% { transform:translateY(-5px) scale(1.16); }
+          100% { transform:translateY(-2px) scale(1.08); }
+        }
+        @media(prefers-reduced-motion:reduce) { .dedicatoria-word-active { animation:none; } }
         @keyframes scrollOpen {
           0% { transform: scaleY(0.01) scaleX(0.6); opacity: 0; }
           40% { transform: scaleY(0.4) scaleX(0.85); opacity: 0.7; }
