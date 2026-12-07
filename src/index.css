@@ -314,8 +314,8 @@ body.lemos-video-playing [data-lemos-bottom-nav] { display: none !important; }
 .lemos-scenery { opacity: var(--lemos-scenery-opacity) !important; }
 
 /* Shared circular navigation artwork */
-.lemos-unified-orbit-button { width: clamp(76px,25vw,125px) !important; height: clamp(76px,25vw,125px) !important; border-radius: 50% !important; }
-@media (min-width:700px) { .lemos-unified-orbit-button { width:135px !important; height:135px !important; } }
+.lemos-unified-orbit-button { --orbit-diameter: min(clamp(108px,39vw,190px), 18dvh); width: var(--orbit-diameter) !important; height: var(--orbit-diameter) !important; border-radius: 50% !important; }
+@media (min-width:700px) { .lemos-unified-orbit-button { --orbit-diameter: min(210px, 18dvh); } }
 @keyframes lemosUnifiedOrbit {
   0%,100% { translate: 0 0; rotate: -2deg; scale: 1; }
   25% { translate: 2px -4px; rotate: 0deg; scale: 1.035; }
@@ -329,3 +329,8 @@ body.lemos-video-playing [data-lemos-bottom-nav] { display: none !important; }
 .lemos-unified-orbit-button .lemos-unified-orbit-image { width:100%; height:100%; border-radius:50%; object-fit:contain; transform-origin:50% 50%; animation:lemosUnifiedOrbit 3.6s ease-in-out infinite,lemosUnifiedGlow 3.6s ease-in-out infinite !important; animation-delay:var(--orbit-delay,0s) !important; filter:drop-shadow(0 0 12px #ffd237); }
 .lemos-unified-orbit-button .lemos-unified-orbit-image.lemos-orbit-unavailable { animation:lemosUnifiedOrbit 3.6s ease-in-out infinite !important; filter:grayscale(1) drop-shadow(0 0 10px #cbd5e1) !important; }
 @media(prefers-reduced-motion:reduce) { .lemos-unified-orbit-button .lemos-unified-orbit-image { animation:none !important; } }
+
+/* Full viewport scenery, independent of content width and root padding. */
+.lemos-home-viewport, #aprenda-novo { width:100% !important; max-width:none !important; min-height:100dvh; height:100dvh !important; margin:0 !important; padding:0 !important; }
+body:has(.lemos-home-viewport) #root, body:has(#aprenda-novo) #root { width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
+.lemos-home-viewport > img.lemos-scenery, #aprenda-novo > img.lemos-scenery { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:none !important; object-fit:cover !important; object-position:center !important; }
