@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Volume2, Square } from "lucide-react";
-import dedicatoriaBg from "@/assets/pergaminho.png";
+import { createPortal } from "react-dom";
 import { awardOnce } from "@/hooks/useCoins";
 import { speakSoftly } from "@/lib/speak";
 import { DEDICATORIA_COINS } from "@/data/coinRewards";
@@ -99,6 +99,12 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
   const isControlled = externalOpen !== undefined;
   const open = isControlled ? externalOpen : internalOpen;
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
 
   const startAnimation = useCallback(() => {
     setTranslatedCount(0);
@@ -163,35 +169,22 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
   return (
     <>
-      {open && (
+      {open && createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/70 backdrop-blur-sm p-4 pt-24 sm:pt-28 overflow-y-auto"
+          role="dialog" aria-modal="true" aria-label="Dedicatória" className="fixed inset-0 z-[10001] flex items-start justify-center bg-transparent overflow-hidden"
           onClick={handleClose}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-2xl w-full max-h-[85vh]"
+            className="relative w-full h-[100dvh]"
             style={{ animation: "scrollOpen 0.9s ease-out forwards" }}
           >
             <div
-              className="relative"
-              style={{ filter: "drop-shadow(0 25px 35px rgba(0,0,0,0.55))" }}
+              className="relative h-full"
             >
-              {/* Pergaminho como camada de fundo translúcida */}
-              <div
-                aria-hidden
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  backgroundImage: `url(${dedicatoriaBg})`,
-                  backgroundSize: "100% 100%",
-                  backgroundRepeat: "no-repeat",
-                  opacity: 0.88,
-                  mixBlendMode: "multiply",
-                }}
-              />
               <button
                 onClick={handleClose}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold hover:scale-110 transition-transform z-20"
+                className="absolute top-[max(16px,env(safe-area-inset-top))] right-4 w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold hover:scale-110 transition-transform z-20"
                 style={{ background: "#6b3a0a", color: "#f7e9c9", boxShadow: "0 2px 6px rgba(0,0,0,0.4)" }}
                 aria-label="Fechar"
               >
@@ -200,13 +193,13 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
               <div
                 ref={scrollRef}
-                className="overflow-y-auto relative"
+                className="overflow-y-auto overscroll-contain relative h-full"
                 style={{
-                  maxHeight: "78vh",
-                  padding: "12% 10% 12% 10%",
+                  padding: "max(64px, env(safe-area-inset-top)) clamp(20px, 7vw, 100px) max(32px, env(safe-area-inset-bottom))",
+                  textShadow: "0 0 4px #fff, 0 0 8px #fff, 0 1px 2px #fff",
                 }}
               >
-                <div className="relative z-10">
+                <div className="relative z-10 mx-auto max-w-4xl">
                   <div className="text-center mb-6">
                     <h2
                       className="text-3xl sm:text-4xl font-bold mb-1"
@@ -293,7 +286,7 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
               </div>
             </div>
           </div>
-        </div>
+        </div>, document.body
       )}
 
       <style>{`
