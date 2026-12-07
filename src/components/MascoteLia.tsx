@@ -134,12 +134,6 @@ export default function MascoteLia() {
   const recordedAudioRef = useRef<HTMLAudioElement | null>(null);
   const [context, setContext] = useState<string | null>(null);
 
-  useEffect(() => {
-    const openFromArtwork = () => setExpanded(true);
-    window.addEventListener("lemos:lia-open", openFromArtwork);
-    return () => window.removeEventListener("lemos:lia-open", openFromArtwork);
-  }, []);
-
   // Recolhe ao trocar de página
   useEffect(() => { setExpanded(false); setContext(null); recordedAudioRef.current?.pause(); recordedAudioRef.current = null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); }, [location.pathname]);
   useEffect(() => () => { recordedAudioRef.current?.pause(); window.speechSynthesis?.cancel(); }, []);
@@ -232,7 +226,7 @@ export default function MascoteLia() {
       return;
     }
     if (location.pathname === "/login" || location.pathname === "/" || location.pathname === "/biblia" || location.pathname === "/devocionais" || location.pathname === "/pedidos-oracao" || location.pathname === "/veja" || location.pathname === "/ouca" || location.pathname === "/atividades" || location.pathname === "/album") {
-      const audioPath = location.pathname === "/" ? "/audio/lia/lia-inicio.mp3" : location.pathname === "/biblia" ? "/audio/lia/lia-biblia.mp3" : location.pathname === "/devocionais" ? "/audio/lia/lia-devocional.mp3" : location.pathname === "/pedidos-oracao" ? "/audio/lia/lia-orar.mp3" : location.pathname === "/veja" ? "/audio/lia/lia-veja.mp3" : location.pathname === "/ouca" ? "/audio/lia/lia-ouca.mp3" : location.pathname === "/atividades" && currentContext === "jigsaw" ? "/audio/lia/lia-quebra-cabeca.mp3" : location.pathname === "/atividades" && currentContext === "memory" ? "/audio/lia/lia-memoria.mp3" : location.pathname === "/atividades" && currentContext === "wordbuilder" ? "/audio/lia/lia-construtor-palavras.mp3" : location.pathname === "/atividades" && (currentContext === "activity:Quiz Bíblico" || currentContext === "quiz") ? "/audio/lia/lia-quiz-biblico.mp3" : location.pathname === "/atividades" && currentContext === "activity:Quem Sou Eu? — Parte 3" ? "/audio/lia/lia-quem-sou-eu-parte-3.mp3" : location.pathname === "/atividades" ? (currentContext ? "" : "/audio/lia/lia-aprenda.mp3") : location.pathname === "/album" ? (currentContext === "album:pages" ? "/audio/lia/lia-album-vol1.mp3" : "/audio/lia/lia-album.mp3") : "/audio/lia/lia-login.mp3";
+      const audioPath = location.pathname === "/" ? "/audio/lia/lia-inicio.mp3" : location.pathname === "/biblia" ? "/audio/lia/lia-biblia.mp3" : location.pathname === "/devocionais" ? "/audio/lia/lia-devocional.mp3" : location.pathname === "/pedidos-oracao" ? "/audio/lia/lia-orar.mp3" : location.pathname === "/veja" ? "/audio/lia/lia-veja.mp3" : location.pathname === "/ouca" ? "/audio/lia/lia-ouca.mp3" : location.pathname === "/atividades" && currentContext === "jigsaw" ? "/audio/lia/lia-quebra-cabeca.mp3" : location.pathname === "/atividades" && currentContext === "memory" ? "/audio/lia/lia-memoria.mp3" : location.pathname === "/atividades" && currentContext === "wordbuilder" ? "/audio/lia/lia-construtor-palavras.mp3" : location.pathname === "/atividades" && (currentContext === "activity:Quiz Bíblico" || currentContext === "quiz") ? "/audio/lia/lia-quiz-biblico.mp3" : location.pathname === "/atividades" && currentContext === "activity:Quem Sou Eu? — Parte 3" ? "/audio/lia/lia-quem-sou-eu-parte-3.mp3" : location.pathname === "/atividades" ? (currentContext ? "" : "/audio/lia/lia-aprenda.mp3") : location.pathname === "/album" ? (currentContext === "album:pages" ? "/audio/lia/lia-album-vol1.mp3" : currentContext && currentContext !== "album:cover" ? "" : "/audio/lia/lia-album.mp3") : "/audio/lia/lia-login.mp3";
       if (!audioPath) { speakBrowserVoice(); return; }
       const audio = new Audio(audioPath);
       recordedAudioRef.current = audio;
@@ -259,6 +253,11 @@ export default function MascoteLia() {
     speech.onend=speech.onerror=()=>{ if(speechRef.current===speech){speechRef.current=null;setSpeaking(false);} };
     speechRef.current=speech;setSpeaking(true);window.speechSynthesis.speak(speech);
   };
+  useEffect(() => {
+    const openFromArtwork = () => { setExpanded(true); if (!speaking) toggleSpeech(); };
+    window.addEventListener("lemos:lia-open", openFromArtwork);
+    return () => window.removeEventListener("lemos:lia-open", openFromArtwork);
+  });
   const avatar = liaForPages;
   const liaVisible = useIconVisible("lia");
   const liaPosition = location.pathname === "/atividades"
@@ -276,7 +275,7 @@ export default function MascoteLia() {
       <Button variant="ghost"
         {...dragProps}
         
-        onClick={() => setExpanded(true)}
+        onClick={() => { setExpanded(true); if (!speaking) toggleSpeech(); }}
         aria-label="Falar com a LIA, sua ajudante"
         title="Toque para falar ou arraste para mover a LIA"
         className="touch-none cursor-grab active:cursor-grabbing h-auto flex flex-col items-center gap-1 !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
