@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Download, Gift, LockKeyhole, Trophy, X, Volume2, VolumeX } from "lucide-react";
 import { MATERIAIS, STATUS, statusForPoints } from "@/data/tesourosDaPalavra";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
@@ -23,6 +24,13 @@ export default function TesourosDaPalavra() {
   const current = statusForPoints(points);
   const next = STATUS.find(s => s.min > points);
   const [panel, setPanel] = useState<"levels" | "rewards" | null>(null);
+  const { search } = useLocation();
+  useEffect(() => {
+    if (new URLSearchParams(search).get("painel") === "downloads") {
+      setPanel("rewards");
+      requestAnimationFrame(() => document.getElementById("biblioteca-premiacoes")?.scrollIntoView({behavior:"smooth",block:"start"}));
+    }
+  }, [search]);
   const progress = storedPoints === null ? 0 : next ? Math.max(0, Math.min(100, points / next.min * 100)) : 100;
   return (
     <main className="relative min-h-[100dvh] overflow-hidden bg-[var(--lemos-scenery-base)] px-0 pb-[calc(65px+env(safe-area-inset-bottom,0px))] pt-24 text-amber-950">
