@@ -66,7 +66,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-20 sm:top-24 z-[35] h-[22rem] overflow-hidden">
+      <div className="pointer-events-none fixed inset-x-0 top-12 sm:top-16 z-[35] h-[22rem] overflow-hidden">
         {flying && !open && (
           <div
             key={dir}
