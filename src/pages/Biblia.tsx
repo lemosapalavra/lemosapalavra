@@ -319,7 +319,7 @@ export default function Biblia() {
     <div className="min-h-screen py-6 px-4" style={{ background: "transparent" }}>
       <div className="max-w-4xl mx-auto">
         {showBibleMenu && !selectedBook ? (
-          <div className="fixed inset-0 z-40 bg-cover bg-center" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.20),rgba(255,255,255,.20)), url('/Bíblia.webp')" }}>
+          <div className="fixed inset-0 z-40 bg-cover bg-center" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.70),rgba(255,255,255,.70)), url('/Bíblia.webp')" }}>
             <div className="absolute inset-0 flex items-center justify-center pt-16">
               <div className="relative w-[min(88vw,480px)] aspect-square">
                 {tabs.map((t, i) => {
@@ -361,7 +361,7 @@ export default function Biblia() {
                     padding: "clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem)",
                   }
                 : {
-                    backgroundImage: `url(${pergaminhoBg})`,
+                    backgroundImage: `linear-gradient(rgba(255,255,255,.70),rgba(255,255,255,.70)), url(${pergaminhoBg})`,
                     backgroundSize: "100% 100%",
                     backgroundRepeat: "no-repeat",
                     minHeight: "600px",
