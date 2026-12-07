@@ -32,7 +32,7 @@ const avatarNames: Record<string, string> = {
   lia: "/lia-mascote.png", marta: avatar_maria, noe: avatar_moises,
   paulo: avatar_davi, daniel: avatar_daniel, matheus: avatar_daniel,
 };
-function resolveAvatar(value?: string): string {
+export function resolveAvatar(value?: string): string {
   const raw = (value || "").trim();
   if (!raw) return iconUsuario;
   const key = raw.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
