@@ -24,10 +24,10 @@ const cleanSpeechText = (text: string) => text.replace(/[^\p{L}\p{N}\p{P}\p{Zs}\
 const PAGE_TIPS: Record<string, string> = {
   "/": "Aqui é tudo bem facinho!\n\nEscolha um ícone flutuante e comece sua aventura bíblica!\n\nLá no alto, ganhe moedinhas fazendo tarefinhas superfáceis!\n\nNo seu ícone, acompanhe sua categoria e conquistas!\n\nE no menu de baixo, descubra maneiras de viver e compartilhar sua fé!\n\nProntinho! Vamos aprender e nos divertir com a Palavra de Deus!",
   "/biblia": "Olha! Esta é a Bíblia, o seu guia de vida!\n\nEscolha o Antigo ou o Novo Testamento e embarque numa linda aventura pela Palavra de Deus!\n\nE sabe o que é mais legal? Enquanto você lê e aprende, também ganha moedinhas!\n\nA cada página, uma nova descoberta. Cada palavrinha é uma sementinha de amor que Jesus planta em seu coração!",
-  "/louvores": "Lá, lá, lá! 🎶 Escolha um louvor e cante comigo! 🎤",
+  "/louvores": "Oi, que tal cantarmos?\n\nEscolha uma música, solte a voz e espalhe alegria por todo lugar!\n\nSabia que cantar louvores é uma linda maneira de agradecer e demonstrar nosso amor a Deus?\n\nCante com o coração, divirta-se e ganhe moedinhas!",
   "/veja": "Hoje tem cinema!\n\nEscolha um vídeo e embarque numa aventura cheia de histórias incríveis da Bíblia!\n\nCada história traz uma linda lição de fé, amor e amizade com Deus!\n\nAssista, aprenda e ainda ganhe moedinhas!",
   "/ouca": "Oi, que tal cantarmos?\n\nEscolha uma música, solte a voz e espalhe alegria por todo lugar!\n\nSabia que cantar louvores é uma linda maneira de agradecer e demonstrar nosso amor a Deus?\n\nCante com o coração, divirta-se e ganhe moedinhas!",
-  "/musicas": "Iupiii! 🎤 Escolha uma música e solte a voz! 🎶",
+  "/musicas": "Oi, que tal cantarmos?\n\nEscolha uma música, solte a voz e espalhe alegria por todo lugar!\n\nSabia que cantar louvores é uma linda maneira de agradecer e demonstrar nosso amor a Deus?\n\nCante com o coração, divirta-se e ganhe moedinhas!",
   "/lemosplay": "Ebaaa, cinema! 🎬 Escolha um vídeo, assista e ganhe moedinhas! 🪙",
   "/jogos": "Vamos brincar e aprender! 🧩 Escolha Memória, Quiz, Quebra-Cabeça ou Palavras. Depois volte ao Aprenda para mais descobertas! ✨",
   "/atividades": "Olá! Que tal brincarmos e aprendermos um pouquinho a mais com a Bíblia?\n\nEscolha um joguinho ou encare o desafio Quem Sou Eu de hoje!\n\nCada desafio é uma aventura cheia de descobertas sobre a Palavra de Deus!\n\nDivirta-se, complete as atividades e ganhe muitas moedinhas!",
@@ -225,10 +225,11 @@ export default function MascoteLia() {
       void audio.play().catch(() => { if (recordedAudioRef.current === audio) { recordedAudioRef.current = null; setSpeaking(false); speakBrowserVoice(); } });
       return;
     }
-    if (location.pathname === "/login" || location.pathname === "/" || location.pathname === "/biblia" || location.pathname === "/devocionais" || location.pathname === "/pedidos-oracao" || location.pathname === "/veja" || location.pathname === "/ouca" || location.pathname === "/atividades" || location.pathname === "/album") {
-      const audioPath = location.pathname === "/" ? "/audio/lia/lia-inicio.mp3" : location.pathname === "/biblia" ? "/audio/lia/lia-biblia.mp3" : location.pathname === "/devocionais" ? "/audio/lia/lia-devocional.mp3" : location.pathname === "/pedidos-oracao" ? "/audio/lia/lia-orar.mp3" : location.pathname === "/veja" ? "/audio/lia/lia-veja.mp3" : location.pathname === "/ouca" ? "/audio/lia/lia-ouca.mp3" : location.pathname === "/atividades" && currentContext === "jigsaw" ? "/audio/lia/lia-quebra-cabeca.mp3" : location.pathname === "/atividades" && currentContext === "memory" ? "/audio/lia/lia-memoria.mp3" : location.pathname === "/atividades" && currentContext === "wordbuilder" ? "/audio/lia/lia-construtor-palavras.mp3" : location.pathname === "/atividades" && (currentContext === "activity:Quiz Bíblico" || currentContext === "quiz") ? "/audio/lia/lia-quiz-biblico.mp3" : location.pathname === "/atividades" && currentContext === "activity:Quem Sou Eu? — Parte 3" ? "/audio/lia/lia-quem-sou-eu-parte-3.mp3" : location.pathname === "/atividades" ? (currentContext ? "" : "/audio/lia/lia-aprenda.mp3") : location.pathname === "/album" ? (currentContext === "album:pages" ? "/audio/lia/lia-album-vol1.mp3" : currentContext && currentContext !== "album:cover" ? "" : "/audio/lia/lia-album.mp3") : "/audio/lia/lia-login.mp3";
+    if (location.pathname === "/login" || location.pathname === "/" || location.pathname === "/biblia" || location.pathname === "/devocionais" || location.pathname === "/pedidos-oracao" || location.pathname === "/veja" || location.pathname === "/lemosplay" || location.pathname === "/musicas" || location.pathname === "/louvores" || location.pathname === "/ouca" || location.pathname === "/atividades" || location.pathname === "/album") {
+      const audioPath = location.pathname === "/" ? "/audio/lia/lia-inicio.mp3" : location.pathname === "/biblia" ? "/audio/lia/lia-biblia.mp3" : location.pathname === "/devocionais" ? "/audio/lia/lia-devocional.mp3" : location.pathname === "/pedidos-oracao" ? "/audio/lia/lia-orar.mp3" : ["/veja", "/lemosplay"].includes(location.pathname) ? "/audio/lia/lia-veja.mp3" : ["/ouca", "/musicas", "/louvores"].includes(location.pathname) ? "/audio/lia/lia-ouca.mp3?v=20261207" : location.pathname === "/atividades" && currentContext === "jigsaw" ? "/audio/lia/lia-quebra-cabeca.mp3" : location.pathname === "/atividades" && currentContext === "memory" ? "/audio/lia/lia-memoria.mp3" : location.pathname === "/atividades" && currentContext === "wordbuilder" ? "/audio/lia/lia-construtor-palavras.mp3" : location.pathname === "/atividades" && (currentContext === "activity:Quiz Bíblico" || currentContext === "quiz") ? "/audio/lia/lia-quiz-biblico.mp3" : location.pathname === "/atividades" && currentContext === "activity:Quem Sou Eu? — Parte 3" ? "/audio/lia/lia-quem-sou-eu-parte-3.mp3" : location.pathname === "/atividades" ? (currentContext ? "" : "/audio/lia/lia-aprenda.mp3") : location.pathname === "/album" ? (currentContext === "album:pages" ? "/audio/lia/lia-album-vol1.mp3" : currentContext && currentContext !== "album:cover" ? "" : "/audio/lia/lia-album.mp3") : "/audio/lia/lia-login.mp3";
       if (!audioPath) { speakBrowserVoice(); return; }
       const audio = new Audio(audioPath);
+      audio.loop = false;
       recordedAudioRef.current = audio;
       audio.onended = () => { if (recordedAudioRef.current === audio) { recordedAudioRef.current = null; setSpeaking(false); } };
       audio.onerror = () => { if (recordedAudioRef.current === audio) { recordedAudioRef.current = null; setSpeaking(false); speakBrowserVoice(); } };
@@ -254,7 +255,7 @@ export default function MascoteLia() {
     speechRef.current=speech;setSpeaking(true);window.speechSynthesis.speak(speech);
   };
   useEffect(() => {
-    const openFromArtwork = () => { setExpanded(true); if (!speaking) toggleSpeech(); };
+    const openFromArtwork = () => { setExpanded(true); if (!speaking && !recordedAudioRef.current && !speechRef.current) toggleSpeech(); };
     window.addEventListener("lemos:lia-open", openFromArtwork);
     return () => window.removeEventListener("lemos:lia-open", openFromArtwork);
   });
@@ -311,9 +312,9 @@ export default function MascoteLia() {
       <div className="flex flex-col items-center gap-2">
       <Button variant="ghost"
         {...dragProps}
-        onClick={() => { setExpanded(false); recordedAudioRef.current?.pause(); recordedAudioRef.current=null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); }}
-        aria-label="Recolher a LIA"
-        title="Toque para recolher a LIA"
+        onClick={() => { if (!recordedAudioRef.current && !speechRef.current && !speaking) toggleSpeech(); }}
+        aria-label="Ouvir a LIA"
+        title="Toque para ouvir a LIA"
         className="touch-none cursor-grab active:cursor-grabbing pointer-events-auto h-auto flex-col !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
       >
         <img
