@@ -7,7 +7,7 @@ import avatar_jose from "@/assets/avatar-jose.png";
 import avatar_daniel from "@/assets/avatar-daniel.png";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useRef, useState } from "react";
-import { Volume2, X } from "lucide-react";
+import { Volume2, X, Trophy } from "lucide-react";
 import MeuMural from "@/components/MeuMural";
 import { useCoins } from "@/hooks/useCoins";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
@@ -50,7 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
  */
 export default function UserCorner() {
   const { coins } = useCoins();
-  const { points } = useRewardExperience();
+  const { points, loading } = useRewardExperience();
   const achievement = points !== null && Number.isFinite(points) ? statusForPoints(points) : null;
   const navigate = useNavigate();
   const pathname = useLocation().pathname;
@@ -102,11 +102,19 @@ export default function UserCorner() {
       <section role="dialog" aria-label="Usuário" className="w-full max-w-sm rounded-t-2xl border-2 border-amber-400 bg-white p-4 text-amber-950 shadow-xl" onClick={e=>e.stopPropagation()}>
         <div className="flex items-center gap-3 mb-3">
           <img src={resolveAvatar(user?.avatar)} alt="" className="h-12 w-12 rounded-full object-contain"/>
-          <div className="flex-1"><strong>{user?.name || "Visitante"}</strong><p className="text-sm">🪙 {coins} {achievement ? " · "+achievement.name : ""}</p></div>
+          <div className="flex-1"><strong>{user?.name || "Visitante"}</strong><p className="text-sm">🪙 {coins} moedas</p></div>
           <button aria-label="Fechar" onClick={()=>setMenu(false)}><X/></button>
         </div>
         <div className="grid gap-2">
-          <div className="rounded-lg bg-amber-100 p-3 font-bold">Status: {profileStatus(user)}</div>
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-amber-100 p-3">
+            <div className="min-w-0"><p className="font-bold">Status: {profileStatus(user)}</p>
+              <p className="text-xs">{achievement ? achievement.title : loading ? "Consultando conquista…" : "Conquista não disponível"}</p>
+            </div>
+            {achievement && <div className="flex shrink-0 flex-col items-center gap-1" aria-label={`Conquista ${achievement.name}`}>
+              <Trophy size={34} strokeWidth={1.8} fill={achievement.color} color="#704214" style={{filter:`drop-shadow(0 0 4px ${achievement.color})`}} />
+              <span className="text-xs font-bold" style={{color:"#704214"}}>{achievement.name}</span>
+            </div>}
+          </div>
           <Button variant="outline" onClick={()=>{setMenu(false);setOpen(true);}}>Mural</Button>
           <Button variant="outline" onClick={()=>{setMenu(false);navigate("/tesouros");}}>Premiações</Button>
           <Button variant="outline" onClick={()=>{setMenu(false);navigate("/tesouros?painel=downloads");}}>Downloads</Button>
