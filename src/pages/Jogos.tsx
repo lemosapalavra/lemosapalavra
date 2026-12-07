@@ -35,11 +35,11 @@ export default function Jogos() {
   }, [selectedGame]);
   const games = ALL_GAMES.filter((game) => isAllowed("jogos", game.id));
   return (
-    <main id="faca-cenario" className="relative isolate h-[100dvh] w-full overflow-hidden bg-[#bdebf7]">
+    <main id="faca-cenario" className="relative isolate h-[100dvh] w-full overflow-hidden bg-[var(--lemos-scenery-base)]">
       <img
         src={facaBg}
         alt="FAÇA — cenário bíblico ilustrado"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center opacity-30"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center lemos-scenery"
       />
       <h1 className="sr-only">FAÇA — Jogos e atividades bíblicas</h1>
       <div className="pointer-events-none absolute inset-0 z-20">
