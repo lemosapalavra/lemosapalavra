@@ -334,3 +334,6 @@ body.lemos-video-playing [data-lemos-bottom-nav] { display: none !important; }
 .lemos-home-viewport, #aprenda-novo { width:100% !important; max-width:none !important; min-height:100dvh; height:100dvh !important; margin:0 !important; padding:0 !important; }
 body:has(.lemos-home-viewport) #root, body:has(#aprenda-novo) #root { width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
 .lemos-home-viewport > img.lemos-scenery, #aprenda-novo > img.lemos-scenery { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:none !important; object-fit:cover !important; object-position:center !important; }
+
+/* Home icons: 45px radius, preserving other pages. */
+.lemos-home-viewport .lemos-unified-orbit-button { --orbit-diameter: 90px; }
