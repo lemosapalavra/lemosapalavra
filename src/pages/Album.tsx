@@ -227,13 +227,13 @@ export default function Album() {
         style={{ backgroundImage: `linear-gradient(rgba(255,255,255,.70), rgba(255,255,255,.70)), url("${albumBackground}")` }}
       >
         <PageHeader title="Álbum" />
-        {/* Volume 1 no eixo central, acima da logomarca impressa no cenário. */}
+        {/* Volumes lado a lado, alinhados na mesma altura. */}
         <div className="absolute inset-0 pointer-events-none">
           <button
             type="button"
             onClick={() => { setPageIdx(0); setView("pages"); }}
             aria-label="Abrir álbum Volume 1"
-            className="pointer-events-auto absolute left-1/2 top-[29%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,32vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
+            className="pointer-events-auto absolute left-[28%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
           >
             <img src={albumVolume1} alt="Álbum Heróis da Fé — Volume 1" className="w-full h-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,.65)]" />
             <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-yellow-200 bg-gradient-to-b from-amber-400 to-orange-600 px-3 py-0.5 text-[11px] sm:text-sm font-black text-white shadow-[0_3px_8px_rgba(0,0,0,.65)]">VOL. 1</span>
@@ -242,12 +242,12 @@ export default function Album() {
             type="button"
             onClick={() => toast(completed ? "Volume 2 em preparação." : "O Volume 2 estará disponível somente depois de completar o Volume 1.", { duration: 5500 })}
             aria-label={completed ? "Volume 2 em preparação" : "Volume 2 bloqueado até concluir o Volume 1"}
-            className="pointer-events-auto absolute left-1/2 bottom-[7%] -translate-x-1/2 w-[clamp(98px,28vw,158px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
+            className="pointer-events-auto absolute left-[72%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
           >
             <img src={albumVolume2} alt="Álbum Heróis da Fé — Volume 2" className="w-full h-full object-contain grayscale drop-shadow-[0_8px_18px_rgba(0,0,0,.65)]" />
             <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-gray-200 bg-gradient-to-b from-gray-500 to-gray-800 px-3 py-0.5 text-[11px] sm:text-sm font-black text-white shadow-[0_3px_8px_rgba(0,0,0,.65)]">VOL. 2</span>
           </button>
-          {completed && <div role="status" className="pointer-events-none absolute bottom-[0.5%] left-1/2 -translate-x-1/2 w-[min(80vw,360px)] rounded-lg border border-amber-400 bg-white/95 px-2 py-1 text-center shadow-xl">
+          {completed && <div role="status" className="pointer-events-none absolute top-[65%] left-1/2 -translate-x-1/2 w-[min(80vw,360px)] rounded-lg border border-amber-400 bg-white/95 px-2 py-1 text-center shadow-xl">
             <p className="text-[10px] sm:text-xs font-extrabold text-emerald-800">🏆 Volume 1 concluído!</p>
             <p className="text-[9px] sm:text-[11px] font-bold text-amber-900">Volume 2 em preparação.</p>
           </div>}
