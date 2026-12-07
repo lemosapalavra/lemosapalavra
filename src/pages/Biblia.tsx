@@ -7,9 +7,9 @@ import PageHeader from "@/components/PageHeader";
 import CategoryOrbit from "@/components/CategoryOrbit";
 import iconBiblia from "@/assets/icon-biblia.png";
 import pergaminhoBg from "@/assets/pergaminho-bg.png";
-const iconVT = "/Velho-testamento.webp";
-const iconNT = "/Novo-Testamento.webp";
-const iconDic = "/Dicionario.webp";
+const iconVT = "/Velho-testamento.webp?v=20261207";
+const iconNT = "/Novo-Testamento.webp?v=20261207";
+const iconDic = "/Dicionario.webp?v=20261207";
 import { bookChapters, chapterThemes } from "@/data/bibleStructure";
 
 const antigoTestamento = [
@@ -327,9 +327,9 @@ export default function Biblia() {
                   return (
                     <button key={t.key} title={t.label} aria-label={t.label}
                       onClick={() => { setTab(t.key); setShowBibleMenu(false); }}
-                      className="absolute flex w-[clamp(112px,27vw,168px)] flex-col items-center -translate-x-1/2 -translate-y-1/2 rounded-2xl p-1 transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400"
+                      className="lemos-unified-orbit-button absolute flex items-center justify-center -translate-x-1/2 -translate-y-1/2 rounded-full p-0 bg-transparent border-0 transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400"
                       style={{ left: `${50 + 43 * Math.cos(angle)}%`, top: `${50 + 43 * Math.sin(angle)}%` }}>
-                      <img src={t.icon} alt="" className="w-full h-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,.35)]" />
+                      <img src={t.icon} alt="" className="lemos-unified-orbit-image block h-full w-full rounded-full object-contain" />
                     </button>
                   );
                 })}
