@@ -2,48 +2,103 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Volume2, Square } from "lucide-react";
 import { createPortal } from "react-dom";
 import { awardOnce } from "@/hooks/useCoins";
-import { speakSoftly } from "@/lib/speak";
+
 import { DEDICATORIA_COINS } from "@/data/coinRewards";
 
 
 const dedicatoriaTexts: { aramaic: string; pt: string }[] = [
   {
-    aramaic: "ܗܢܐ ܥܒܕܐ ܐܬܝܠܕ ܡܢ ܣܘܟܝܐ ܫܪܝܪܐ ܕܢܚܘܐ ܚ̈ܝܐ ܘܝܘ̈ܠܦܢܐ ܕܝܫܘܥ",
-    pt: "Esta obra nasce do desejo sincero de apresentar a **vida** e os ensinamentos de **Jesus Cristo**, aquele que é o Caminho, a Verdade e a Vida, ontem, hoje e sempre.",
+    "aramaic": "",
+    "pt": "Esta obra nasceu de um coração que mesmo marcado pelas adversidades da vida, jamais deixou de acreditar no amor de Deus."
   },
   {
-    aramaic: "ܡܩܪܒ ܐܢܐ ܗܢܐ ܥܒܕܐ ܠܐܠܗܐ ܐܚܝܕ ܟܠ ܘܠܝܫܘܥ ܡܫܝܚܐ ܡܪܝ ܘܦܪܘܩܝ",
-    pt: "Dedico-a a **Deus** Todo-Poderoso e a **Jesus Cristo**, meu Senhor e Salvador, cuja graça, misericórdia e amor têm sustentado minha **vida**.",
+    "aramaic": "",
+    "pt": "Nasceu do desejo de compartilhar a vida e os ensinamentos de Jesus Cristo, Aquele que é o Caminho, a Verdade e a Vida."
   },
   {
-    aramaic: "ܒܪܡ ܐܠܗܐ ܒܪ̈ܚܡܘܗܝ ܟܬܒ ܠܝ ܩܦܠܐܘܢ ܚܕܬܐ",
-    pt: "Após sobreviver a cinco AVCs, aos olhos humanos, poderia ter sido o fim. Mas **Deus**, em Sua infinita misericórdia, escreveu um novo capítulo em minha história, transformando minha vida em um testemunho de Sua fidelidade, de Seu amor e de Seu poder.",
+    "aramaic": "",
+    "pt": "Dedico a Deus Todo-Poderoso e a Jesus Cristo, meu Senhor e Salvador, que me sustentou quando minhas forças faltaram, me amparou nos momentos de fragilidade e renovou minha esperança diante das incertezas da vida."
   },
   {
-    aramaic: "ܠܐܢܬܬܝ ܡܪܬܐ ܘܠܒܪܝ ܡܬܝ ܬܘܕܝܬܐ ܕܠܥܠܡ",
-    pt: "Minha eterna gratidão à minha esposa, **Marta** *(a cuidadora)*;\nao meu filho, **Matheus** *(Semper Fi)*;\naos profissionais da saúde que cuidaram de mim e contribuíram para minha recuperação;\nà minha irmã, **Marisa** *(por consideração)*;\nà minha mãe, **Rejane** *(por consideração)*;\nà minha grande amiga, **Eliete** *(a Salvadora)*, e a seu esposo, Sr. **Livaldo**, do 54;\ne, com especial carinho, à memória do Sr. **Arlindo Francisco de Lemos** *(Arlindo de Jé)*.",
+    "aramaic": "",
+    "pt": "Após sobreviver a cinco AVC´s quando, aos olhos humanos, minha história poderia ter chegado ao fim. Deus, em Sua infinita misericórdia, mostrou-me que ainda havia um propósito, páginas a escrever e uma missão a cumprir."
   },
   {
-    aramaic: "ܨܒܝܢܝ ܕܢܡܛܐ ܗܢܐ ܥܒܕܐ ܠܛܠ̈ܝܐ ܘܠܥܠܝ̈ܡܐ ܘܠܫܪ̈ܒܬܐ",
-    pt: "Que esta obra alcance crianças, jovens e famílias, levando cada coração a conhecer os ensinamentos de **Jesus Cristo** e a descobrir que Sua Palavra permanece viva, transformando vidas, renovando a esperança e restaurando corações.",
+    "aramaic": "",
+    "pt": "Transformou minhas lágrimas em esperança, minhas provações em testemunho e minha vida em uma expressão de Seu infinito amor."
   },
   {
-    aramaic: "ܘܐܢ ܚܕ ܢܦܫܐ ܬܬܩܪܒ ܠܡܫܝܚܐ ܟܠܗ ܥܡܠܐ ܫܘܐ ܗܘܐ",
-    pt: "Se, por meio desta obra, uma única **vida** se aproximar de **Jesus**, então todas as provações e tribulações enfrentadas ao longo do meu caminho terão valido a pena.",
+    "aramaic": "",
+    "pt": "E nessa caminhada, Deus manifestou Seu cuidado também por meio de pessoas especiais, às quais dedico minha eterna gratidão."
   },
   {
-    aramaic: "",
-    pt: "**Lemos a Palavra — Onde a Palavra ganha Vida, a fé encontra espaço para crescer e cada criança descobre o valor do amor de Deus.**",
+    "aramaic": "",
+    "pt": "À minha esposa, Marta, a Cuidadora, por seu amor, sua dedicação e por segurar minha mão nos momentos em que mais precisei."
   },
   {
-    aramaic: "ܠܐܠܗܐ ܫܘܒܚܐ ܘܐܝܩܪܐ ܘܬܫܒܘܚܬܐ ܠܥܠܡ ܥܠܡܝܢ ܐܡܝܢ",
-    pt: "**A Deus toda a honra, toda a glória e todo o louvor, pelos séculos dos séculos. Amém.**",
+    "aramaic": "",
+    "pt": "Ao meu filho, Matheus o Semper Fy, parte do meu coração, símbolo de amor, força e fidelidade."
   },
-
   {
-    aramaic: "",
-    pt: "{{signature}}Marcello Borbas{{/signature}}\n*Visionário Amante das escrituras sagradas*",
+    "aramaic": "",
+    "pt": "Aos profissionais da saúde, cujas mãos, dedicação e conhecimento contribuíram para minha recuperação."
   },
+  {
+    "aramaic": "",
+    "pt": "À minha irmã, Marisa, e à minha mãe, Rejane, ambas por consideração, porque os mais belos laços da vida nem sempre são escritos pelo sangue, mas pelo amor."
+  },
+  {
+    "aramaic": "",
+    "pt": "À minha grande amiga, Eliete, a Salvadora, e a seu esposo, Sr. Livaldo, do 54, minha profunda e eterna gratidão. palavras jamais serão suficientes para expressar."
+  },
+  {
+    "aramaic": "",
+    "pt": "E com o coração envolvido pela saudade, à memória do Sr. Arlindo Francisco de Lemos, o eterno Arlindo de Jé. Existem pessoas que partem de nossa presença, mas jamais deixam de viver dentro de nós."
+  },
+  {
+    "aramaic": "",
+    "pt": "Que esta obra seja uma pequena semente de fé, plantada no coração de cada criança, de cada jovem e de cada família."
+  },
+  {
+    "aramaic": "",
+    "pt": "Que por meio dela, muitos descubram que Jesus continua transformando vidas, enxugando lágrimas, restaurando corações e renovando esperanças."
+  },
+  {
+    "aramaic": "",
+    "pt": "Se, através desta obra, uma única criança aprender a amar Jesus, um coração ferido reencontrar a esperança ou uma única alma se aproximar de Deus..."
+  },
+  {
+    "aramaic": "",
+    "pt": "Então, cada lágrima derramada, cada batalha enfrentada e cada provação vivida terão valido a pena."
+  },
+  {
+    "aramaic": "",
+    "pt": "Esta obra carrega um pouco da minha história, das minhas lágrimas, da minha fé e de toda a minha gratidão."
+  },
+  {
+    "aramaic": "",
+    "pt": "É mais do que um projeto.\nÉ a minha fé transformada em missão.\nÉ o testemunho da misericórdia de Deus em minha vida.\nÉ a minha maneira de dizer:"
+  },
+  {
+    "aramaic": "",
+    "pt": "Obrigado Senhor, por me permitir ainda estar aqui e servir-Te."
+  },
+  {
+    "aramaic": "",
+    "pt": "Que jamais seja para a minha glória, mas sempre para a Tua."
+  },
+  {
+    "aramaic": "",
+    "pt": "A Deus, toda a honra, toda a glória e todo o louvor, hoje, amanhã e pelos séculos dos séculos."
+  },
+  {
+    "aramaic": "",
+    "pt": "Amém!"
+  },
+  {
+    "aramaic": "",
+    "pt": "{{signature}}Marcello Borbas{{/signature}}"
+  }
 ];
 
 
@@ -112,11 +167,11 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
     setTimeout(() => setAllAramaicVisible(true), 300);
 
-    const startDelay = 2600;
+    const startDelay = 300;
     dedicatoriaTexts.forEach((_, i) => {
       setTimeout(() => {
         setTranslatedCount((prev) => Math.max(prev, i + 1));
-      }, startDelay + i * 1000);
+      }, startDelay + i * 250);
     });
   }, []);
 
@@ -134,9 +189,7 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
   const [speaking, setSpeaking] = useState(false);
   const stopRef = useRef<null | (() => void)>(null);
 
-  const plainText = dedicatoriaTexts
-    .map((t) => t.pt.replace(/\{\{\/?signature\}\}/g, "").replace(/\*\*|__|\*/g, ""))
-    .join("\n");
+
 
   const stopSpeech = useCallback(() => {
     stopRef.current?.();
@@ -147,11 +200,12 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
   const toggleSpeech = () => {
     if (speaking) { stopSpeech(); return; }
     setSpeaking(true);
-    stopRef.current = speakSoftly(plainText, {
-      gender: "female",
-      onEnd: () => setSpeaking(false),
-      onError: () => setSpeaking(false),
-    });
+    const audio = new Audio("/audio/dedicatoria.mp3?v=20261207");
+    const finish = () => { setSpeaking(false); stopRef.current = null; };
+    audio.onended = finish;
+    audio.onerror = finish;
+    stopRef.current = () => { audio.pause(); audio.onended = null; audio.onerror = null; };
+    void audio.play().catch(finish);
   };
 
   useEffect(() => {
