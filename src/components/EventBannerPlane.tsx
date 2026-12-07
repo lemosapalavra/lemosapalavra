@@ -74,8 +74,6 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
             style={{ animation: `${animName} 14s linear forwards`, willChange: "transform", left: 0 }}
           >
             <div className="relative">
-
-              {videoUrl && <img src="/images/maozinha-14bis.png" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute z-10 w-10 sm:w-12 h-auto select-none plane-hand-pulse" style={{ top: "48%", left: "50%", transform: "translate(-50%, -50%)", filter: "drop-shadow(0 2px 4px rgba(0,0,0,.45))" }} />}
               <img loading="lazy" decoding="async"
                 src={planeSrc}
                 onClick={handleClick}
@@ -83,7 +81,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
                 tabIndex={0}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleClick(); } }}
                 alt={dir === "rtl" ? "Aviãozinho voando da direita para a esquerda" : "Aviãozinho voando da esquerda para a direita"}
-                className="plane-clickable pointer-events-auto cursor-pointer relative h-48 sm:h-56 md:h-60 w-auto select-none opacity-100 transition-[filter] duration-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400"
+                className="plane-clickable pointer-events-auto cursor-pointer relative h-[150px] w-auto select-none opacity-100 transition-[filter] duration-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400"
                 style={{ animation: "banner-wind 3.2s ease-in-out infinite", transformOrigin: dir === "rtl" ? "100% 50%" : "0% 50%" }}
                 draggable={false}
               />
