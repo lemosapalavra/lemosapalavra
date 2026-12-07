@@ -266,7 +266,7 @@ main::-webkit-scrollbar, section::-webkit-scrollbar, div::-webkit-scrollbar {
 #faca-cenario > img.pointer-events-none,
 #aprenda-novo > img.pointer-events-none,
 .lemos-home-viewport > picture[aria-hidden="true"] img {
-  opacity: .30;
+  opacity: var(--lemos-scenery-opacity);
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.home-image-hotspot, #faca-cenario button[aria-label], #aprenda-novo button[aria-label]) img { transition: none; }
@@ -310,7 +310,7 @@ body.lemos-video-playing [data-lemos-lia],
 body.lemos-video-playing [data-lemos-bottom-nav] { display: none !important; }
 
 /* Shared decorative scenery standard, independent of foreground content. */
-:root { --lemos-scenery-opacity: .30; --lemos-scenery-base: #8bc8eb; }
+:root { --lemos-scenery-opacity: .40; --lemos-scenery-base: #8bc8eb; }
 .lemos-scenery { opacity: var(--lemos-scenery-opacity) !important; }
 
 /* Shared circular navigation artwork */
