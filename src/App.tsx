@@ -263,7 +263,8 @@ const GlobalBackArrow = () => {
 
 const AuthAwareDecorations = () => {
   const location = useLocation();
-  if (location.pathname === "/login" || location.pathname === "/login-sms") return null;
+  if (location.pathname === "/login") return null;
+  if (location.pathname === "/login-sms") return <MascoteLia />;
   return <><MascoteLia /><UserCorner /></>;
 };
 
