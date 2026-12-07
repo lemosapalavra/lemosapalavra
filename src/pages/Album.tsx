@@ -782,7 +782,7 @@ function CategoryPage({
       {bg && (
         <img aria-hidden src={bg} alt="" loading="eager" decoding="async"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-xl"
-          style={{ opacity: 0.3 }} />
+          style={{ opacity: "var(--lemos-scenery-opacity)" }} />
       )}
       <div className="absolute inset-0 bg-amber-50/20 pointer-events-none rounded-xl" />
       <div className="relative h-full min-h-0 p-1 sm:p-3 flex items-center justify-center">
