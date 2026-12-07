@@ -200,7 +200,7 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
   const toggleSpeech = () => {
     if (speaking) { stopSpeech(); return; }
     setSpeaking(true);
-    const audio = new Audio("/audio/dedicatoria.mp3?v=20261207");
+    const audio = new Audio("/audio/lia/dedicatoria.mp3?v=20261207");
     const finish = () => { setSpeaking(false); stopRef.current = null; };
     audio.onended = finish;
     audio.onerror = finish;
