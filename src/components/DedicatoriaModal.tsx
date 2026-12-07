@@ -164,10 +164,23 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
   const [progress, setProgress] = useState(0);
   const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const weights = dedicatoriaTexts.map(item => item.pt.replace(/\{\{\/?signature\}\}/g, "").trim().split(/\s+/).length + 2);
-  const totalWeight = weights.reduce((a,b) => a+b, 0);
-  const activeParagraph = weights.findIndex((_, i) => weights.slice(0,i+1).reduce((a,b)=>a+b,0) > progress * totalWeight);
-  const activeWord = activeParagraph < 0 ? -1 : Math.floor(progress * totalWeight - weights.slice(0, activeParagraph).reduce((a,b)=>a+b,0));
+  // Speech intervals measured from the original 213.168-second recording.
+  const intervals = [
+    [[0.18,7.95]], [[8.79,16.23]], [[17.10,30.39]],
+    [[31.23,38.10],[38.91,47.01]], [[47.82,55.59]], [[56.40,64.71]],
+    [[65.43,74.31]], [[75.12,82.26]], [[83.10,90.06]], [[90.90,102.24]],
+    [[103.05,115.98]], [[116.79,124.20],[125.01,130.89]],
+    [[131.73,139.59]], [[140.43,148.14]], [[149.07,151.29],[152.10,162.21]],
+    [[163.02,170.22]], [[171.03,177.96]], [[178.77,180.54],[181.38,188.04],[188.85,190.77]],
+    [[191.58,196.29]], [[197.07,200.82]], [[201.63,208.65]], [[209.49,210.12]], [[210.90,212.76]]
+  ];
+  const time = progress * 213.168;
+  const activeParagraph = intervals.findIndex(parts => time >= parts[0][0] && time < parts[parts.length-1][1]);
+  const parts = intervals[activeParagraph] || [];
+  const speechLength = parts.reduce((sum,[a,b])=>sum+b-a,0);
+  const spokenTime = parts.reduce((sum,[a,b])=>sum+Math.max(0,Math.min(time,b)-a),0);
+  const wordCount = activeParagraph < 0 ? 0 : dedicatoriaTexts[activeParagraph].pt.trim().split(/\s+/).length;
+  const activeWord = parts.some(([a,b])=>time>=a && time<b) && speechLength > 0 ? Math.min(wordCount-1,Math.floor(spokenTime/speechLength*wordCount)) : -1;
   useEffect(() => {
     if (!open) return;
     setTranslatedCount(dedicatoriaTexts.length);
@@ -191,11 +204,14 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
     setProgress(0);
     setSpeaking(true);
     const audio = new Audio("/audio/lia/dedicatoria.mp3?v=20261207");
-    const finish = () => { setSpeaking(false); stopRef.current = null; };
-    audio.ontimeupdate = () => { if (Number.isFinite(audio.duration) && audio.duration > 0) setProgress(Math.min(1, audio.currentTime / audio.duration)); };
+    const finish = () => { cancelAnimationFrame(frame); setSpeaking(false); stopRef.current = null; };
+    let frame = 0;
+    const tick = () => { if (Number.isFinite(audio.duration) && audio.duration > 0) setProgress(Math.min(1, audio.currentTime / audio.duration)); frame = requestAnimationFrame(tick); };
+    audio.onplaying = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); };
+    audio.onpause = () => cancelAnimationFrame(frame);
     audio.onended = () => { setProgress(1); finish(); awardOnce("dedicatoria:lida", DEDICATORIA_COINS, "Você leu a Dedicatória!"); };
     audio.onerror = finish;
-    stopRef.current = () => { audio.pause(); audio.onended = null; audio.onerror = null; audio.ontimeupdate = null; };
+    stopRef.current = () => { audio.pause(); audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.onpause = null; cancelAnimationFrame(frame); };
     void audio.play().catch(finish);
   }, []);
   const toggleSpeech = () => { if (speaking) stopSpeech(); else startSpeech(); };
