@@ -279,11 +279,6 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
                   </div>
 
 
-                  <div className="sticky top-0 z-20 mb-4 rounded-lg bg-[#f5e2b8] px-3 py-2 text-[#704214]">
-                    <div className="flex items-center justify-between text-sm font-semibold"><span>{speaking ? "Leitura em andamento" : progress >= 1 ? "Leitura concluída" : "Dedicatória"}</span><span>{Math.round(progress * 100)}%</span></div>
-                    <div role="progressbar" aria-label="Progresso da locução" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="mt-1 h-1.5 rounded-full bg-[#d8b989]"><div className="h-full rounded-full bg-[#704214] transition-all duration-300" style={{width: `${progress * 100}%`}} /></div>
-                    {speaking && <button onClick={toggleSpeech} className="mt-1 text-sm underline">Parar locução</button>}
-                  </div>
                   <div className="space-y-5">
                     {dedicatoriaTexts.map((item, i) => {
                       const isTranslated = i < translatedCount;
@@ -296,8 +291,8 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
                           style={{
                             opacity: allAramaicVisible ? 1 : 0,
                             transform: allAramaicVisible ? "translateY(0)" : "translateY(15px)",
-                            backgroundColor: speaking && i === activeParagraph ? "rgba(255,210,100,0.35)" : "transparent",
-                            boxShadow: speaking && i === activeParagraph ? "inset 3px 0 #a66a27" : "none",
+                            backgroundColor: "transparent",
+                            boxShadow: "none",
                           }}
                         >
                           {item.aramaic && (
