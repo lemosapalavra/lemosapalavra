@@ -147,6 +147,17 @@ export default function Album() {
 
 
   const [pageIdx, setPageIdx] = useState(0);
+  useEffect(() => {
+    const back = (event: Event) => {
+      if (selected) { event.preventDefault(); setSelected(null); }
+      else if (packResult) { event.preventDefault(); setPackResult(null); }
+      else if (showCompletion) { event.preventDefault(); setShowCompletion(false); }
+      else if (view === "trade") { event.preventDefault(); setView("pages"); }
+      else if (view === "pages" && isAlbumComplete(allStickers.filter(s => (owned[s.id] || 0) > 0).length, allStickers.length)) { event.preventDefault(); setView("cover"); }
+    };
+    window.addEventListener("lemos:back", back);
+    return () => window.removeEventListener("lemos:back", back);
+  }, [selected, packResult, showCompletion, view, owned]);
   const totalPages = pages.length;
   // Direção da virada de página ("next" | "prev") para animar a folha girando.
   const [flip, setFlip] = useState<"next" | "prev" | null>(null);
