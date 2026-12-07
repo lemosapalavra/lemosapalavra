@@ -61,6 +61,7 @@ const activityIcons = ["📖","⛵","🌳","❤️","🦁","🌈","👑","🐟",
 function shuffle<T,>(arr:T[]):T[]{return [...arr].sort(()=>Math.random()-.5);}
 export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;onGameSelect?:(game:"memory"|"jigsaw"|"wordbuilder"|"quiz"|"verse")=>void}) {
  const [index,setIndex]=useState<number|null>(null);
+ const [failedIcons,setFailedIcons]=useState<Record<string,boolean>>({});
  const [params,setParams]=useSearchParams();
  const today = new Date();
  const weekday = today.getDay();
@@ -148,11 +149,17 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
    <section className="absolute inset-x-0 top-[80px] bottom-[calc(85px+env(safe-area-inset-bottom,0px))] z-20 pointer-events-none overflow-hidden">
     {games.map((game,n)=>(
       <button key={game.id} type="button" onClick={() => { playIconClick(); game.action(); }} aria-label={game.label} title={game.label}
-       className="lemos-aprenda-orbit-button absolute pointer-events-auto flex aspect-square w-[clamp(68px,21vw,110px)] -translate-x-1/2 -translate-y-1/2 items-center justify-center border-0 bg-transparent p-0 shadow-none ring-0 outline-none"
-       style={positions[n]}>
-       {game.icon ? <img src={game.icon} alt={game.label} className="lemos-aprenda-orbit-image block h-full w-full object-contain [filter:none!important] [box-shadow:none!important] [border:none!important]" /> : <span className="lemos-aprenda-orbit-image flex h-full w-full flex-col items-center justify-center rounded-full border-[4px] border-yellow-400 bg-gradient-to-br from-purple-500 via-indigo-700 to-violet-950 text-white shadow-[0_4px_14px_rgba(0,0,0,.3)]"><span aria-hidden="true" className="text-[clamp(28px,8vw,48px)] leading-none">📖</span><span className="mt-1 px-1 text-center text-[clamp(9px,2.4vw,13px)] font-black uppercase leading-tight [text-shadow:1px_2px_1px_#402160]">Complete<br/>o Versículo</span></span>}
+       className="lemos-aprenda-orbit-button absolute pointer-events-auto flex aspect-square w-[min(clamp(76px,25vw,125px),18dvh)] sm:w-[min(135px,18dvh)] -translate-x-1/2 -translate-y-1/2 items-center justify-center border-0 bg-transparent p-0 shadow-none ring-0 outline-none"
+       style={{...positions[n], animationDelay: `${n * -.7}s`}}>
+       {game.icon && !failedIcons[game.id] ? <img src={game.icon} alt={game.label} onError={()=>setFailedIcons(prev=>({...prev,[game.id]:true}))} className="lemos-aprenda-orbit-image block h-full w-full object-contain" /> : <span className="lemos-aprenda-orbit-image flex h-full w-full flex-col items-center justify-center rounded-full border-[4px] border-yellow-400 bg-gradient-to-br from-purple-500 via-indigo-700 to-violet-950 text-white shadow-[0_4px_14px_rgba(0,0,0,.3)]"><span aria-hidden="true" className="text-[clamp(28px,8vw,48px)] leading-none">📖</span><span className="mt-1 px-1 text-center text-[clamp(9px,2.4vw,13px)] font-black uppercase leading-tight [text-shadow:1px_2px_1px_#402160]">{game.label}</span></span>}
       </button>
     ))}
+    <style>{`
+      @keyframes lemosAprendaFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+      #aprenda-novo .lemos-aprenda-orbit-image { animation: lemosAprendaFloat 3.6s ease-in-out infinite; animation-delay: inherit; filter: drop-shadow(0 0 15px rgba(255,210,55,.95)) !important; opacity: 1 !important; }
+      #aprenda-novo .lemos-aprenda-orbit-button:hover .lemos-aprenda-orbit-image, #aprenda-novo .lemos-aprenda-orbit-button:focus-visible .lemos-aprenda-orbit-image { filter: drop-shadow(0 0 25px #ffe16c) brightness(1.25) !important; }
+      @media (prefers-reduced-motion: reduce) { #aprenda-novo .lemos-aprenda-orbit-image { animation: none; } }
+    `}</style>
    </section>
   );
  }
