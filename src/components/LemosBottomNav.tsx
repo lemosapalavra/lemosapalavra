@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
+import { resolveAvatar } from "@/components/UserCorner";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +15,14 @@ const items = [
 
 export default function LemosBottomNav() {
   const { pathname } = useLocation();
+  const [avatar, setAvatar] = useState<string | null>(null);
+  useEffect(() => {
+    const sync = () => { try { const u = JSON.parse(localStorage.getItem("lemos_user") || "null"); setAvatar(u ? resolveAvatar((u.id && localStorage.getItem(`lemos_avatar_${u.id}`)) || u.avatar) : null); } catch { setAvatar(null); } };
+    sync();
+    const events = ["storage","focus","pageshow","lemos:coins","lemos_admin_change"];
+    events.forEach(e=>window.addEventListener(e,sync));
+    return ()=>events.forEach(e=>window.removeEventListener(e,sync));
+  }, [pathname]);
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     let active = true;
@@ -49,7 +58,7 @@ export default function LemosBottomNav() {
         {(
           <button type="button" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} aria-label="Usuário" title="Usuário"
             className="group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[#f7edce] transition-all duration-200 hover:text-[#ffe5a1] active:scale-95">
-            <span className="flex h-9 w-10 items-center justify-center rounded-xl group-hover:bg-white/10"><UserRound size={25} strokeWidth={2.1} /></span>
+            <span className="flex h-9 w-10 items-center justify-center rounded-xl group-hover:bg-white/10">{avatar ? <img src={avatar} alt="" className="h-9 w-9 rounded-full border-2 border-amber-300 object-cover" onError={()=>setAvatar(null)}/> : <UserRound size={25} strokeWidth={2.1} />}</span>
             <span className="text-[10px] font-bold leading-none sm:text-xs">Usuário</span>
           </button>
         )}
