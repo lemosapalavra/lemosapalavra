@@ -242,7 +242,7 @@ export default function Album() {
         <div className="absolute inset-0 pointer-events-none album-orbit-field">
           <style>{`
             .album-orbit-field { --album-radius: max(70px, min(32vw, calc((100dvh - 340px) / 2), 210px)); }
-            .album-orbit-field .album-orbit { left:50%; top:50%; animation: albumRevolve 90s linear infinite; transform-origin:center; }
+            .album-orbit-field .album-orbit { left:var(--lemos-orbit-center-x); top:var(--lemos-orbit-center-y); animation: albumRevolve 90s linear infinite; transform-origin:center; }
             .album-orbit-field .album-orbit-second { animation-delay:-45s; }
             @keyframes albumRevolve { from { transform:translate(-50%,-50%) rotate(0deg) translateX(var(--album-radius)) rotate(0deg); } to { transform:translate(-50%,-50%) rotate(360deg) translateX(var(--album-radius)) rotate(-360deg); } }
             .album-orbit-field:has(.album-orbit:hover) .album-orbit, .album-orbit-field:focus-within .album-orbit { animation-play-state:paused; }
