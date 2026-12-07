@@ -30,9 +30,9 @@ export default function Index() {
         {homeIcons.map(({ label, src, route, x, y }, index) => (
           <button key={label} type="button" onClick={() => navigate(route)}
             aria-label={`Abrir ${label}`} title={`Abrir ${label}`}
-            className="lemos-home-orbit-button"
+            className="lemos-home-orbit-button lemos-unified-orbit-button"
             style={{ position: "absolute", left: `${x}%`, top: `${y}%`, transform: "translate(-50%, -50%)", width: "clamp(76px, 25vw, 125px)", height: "clamp(76px, 25vw, 125px)", padding: 0, border: 0, borderRadius: "50%", background: "transparent", cursor: "pointer", pointerEvents: "auto", touchAction: "manipulation" }}>
-            <img src={src} alt={label} draggable={false} loading="eager" className="lemos-home-orbit-image"
+            <img src={src} alt={label} draggable={false} loading="eager" className="lemos-home-orbit-image lemos-unified-orbit-image"
               style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", filter: "drop-shadow(0 0 15px rgba(255,210,55,.95))", animationDelay: `${index * -.7}s` }} />
           </button>
         ))}
