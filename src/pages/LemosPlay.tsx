@@ -251,6 +251,16 @@ export default function LemosPlay() {
   const [openGroup, setOpenGroup] = useState<(typeof seriesGroupItems)[number] | null>(null);
   const [progress, setProgress] = useState<ProgressMap>(() => loadProgress());
   const [resumePrompt, setResumePrompt] = useState<{ item: PlayItem; groupId: string | null; seconds: number } | null>(null);
+  useEffect(() => {
+    const back = (event: Event) => {
+      if (resumePrompt) { event.preventDefault(); setResumePrompt(null); }
+      else if (playing) { event.preventDefault(); setProgress(loadProgress()); setPlaying(null); if (playingGroupId) setOpenGroup(seriesGroupItems.find(g => g.id === playingGroupId) || null); }
+      else if (openGroup) { event.preventDefault(); setOpenGroup(null); }
+      else if (adminOpen) { event.preventDefault(); setAdminOpen(false); }
+    };
+    window.addEventListener("lemos:back", back);
+    return () => window.removeEventListener("lemos:back", back);
+  }, [resumePrompt, playing, playingGroupId, openGroup, adminOpen, seriesGroupItems]);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerContainerRef = useRef<HTMLDivElement>(null);
   /** Vídeos já premiados nesta sessão — evita disparar recompensa/toast
