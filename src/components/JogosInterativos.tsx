@@ -66,6 +66,11 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
   const next=[...turned,i];setTurned(next);
   if(next.length===2 && deck[next[0]]===deck[next[1]]){setFound(prev=>[...prev,...next]);setTurned([]);}
  };
+ useEffect(() => {
+  if (game !== "memory" || turned.length !== 2) return;
+  const timer = window.setTimeout(() => setTurned([]), 1100);
+  return () => window.clearTimeout(timer);
+ }, [game, turned]);
  const chooseTile=(i:number)=>{
   if(chosen===null){setChosen(i);return;}
   if(chosen!==i){setTiles(prev=>{const next=[...prev];[next[chosen],next[i]]=[next[i],next[chosen]];return next;});}
@@ -157,12 +162,12 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
     <p className="mb-3">Encontre os pares de imagens dos personagens bíblicos.</p>
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{deck.map((id,i)=>{
      const face=turned.includes(i)||found.includes(i);
-     return <button key={i} onClick={()=>flip(i)} aria-label={face?pictures[id].name:"Virar carta"} className={`aspect-square overflow-hidden rounded-xl border-4 ${found.includes(i)?"border-green-500": "border-amber-400"} bg-sky-100`}>
+     return <button type="button" key={i} disabled={found.includes(i) || turned.includes(i) || turned.length === 2} onClick={()=>flip(i)} aria-label={face?pictures[id].name:"Virar carta"} className={`aspect-square overflow-hidden rounded-xl border-4 ${found.includes(i)?"border-green-500": "border-amber-400"} bg-sky-100`}>
       {face?<img src={pictures[id].src} alt={pictures[id].name} className="h-full w-full object-contain"/>:<span className="text-5xl">📖</span>}
      </button>;
     })}</div>
-    {turned.length===2 && <button onClick={()=>setTurned([])} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Continuar</button>}
-    {found.length===deck.length && <p className="mt-3 font-bold text-green-700">Parabéns! Você encontrou todas as imagens!</p>}
+    <p aria-live="polite" className="mt-3 text-center font-bold text-amber-900">Pares encontrados: {found.length / 2} de {deck.length / 2}{turned.length === 2 ? " — Tente novamente!" : ""}</p>
+    {deck.length > 0 && found.length===deck.length && <><p className="mt-3 font-bold text-green-700">Parabéns! Você encontrou todas as imagens!</p><button type="button" onClick={reset} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Jogar novamente</button></>}
    </>}
    {game==="jigsaw" && <>
     <p className="mb-3">Toque em duas peças para trocar de posição e montar a imagem de Jesus.</p>
