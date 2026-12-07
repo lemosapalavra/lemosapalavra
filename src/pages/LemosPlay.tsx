@@ -383,6 +383,7 @@ export default function LemosPlay() {
     const onLoad = () => setTimeout(subscribe, 500);
     iframeRef.current?.addEventListener("load", onLoad);
     const onMsg = (e: MessageEvent) => {
+      if (e.source !== iframeRef.current?.contentWindow) return;
       if (typeof e.data !== "string") return;
       try {
         const data = JSON.parse(e.data);
@@ -391,7 +392,7 @@ export default function LemosPlay() {
           const d = Number(data.value.duration);
           if (!isNaN(t) && !isNaN(d) && d > 0) {
             writeProgress(currentId, t, d);
-            if (t / d >= 0.9) awardVideoOnce(currentId, playing.category, playing.title);
+
           }
         }
         if (data.event === "ended") awardVideoOnce(currentId, playing.category, playing.title);
@@ -659,9 +660,6 @@ export default function LemosPlay() {
                         // gravações/re-renders enquanto o vídeo encerra.
                         if (v.currentTime < v.duration - 1.5) {
                           writeProgress(playing.id, v.currentTime, v.duration);
-                        }
-                        if (v.currentTime / v.duration >= 0.9) {
-                          awardVideoOnce(playing.id, playing.category, playing.title);
                         }
                       }
                     }}
