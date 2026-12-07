@@ -339,3 +339,5 @@ body:has(.lemos-home-viewport) #root, body:has(#aprenda-novo) #root { width:100%
 
 /* Hide Lovable editor badge in the published interface. */
 #lovable-badge, lovable-badge, [data-lovable-badge] { display: none !important; }
+
+:root { --lemos-orbit-center-x: 50%; --lemos-orbit-center-y: 53%; }
