@@ -54,7 +54,7 @@ export default function Index() {
         .lemos-home-orbit-image { animation: lemosHomeFloat 3.6s ease-in-out infinite; }
         .lemos-home-orbit-button:hover .lemos-home-orbit-image, .lemos-home-orbit-button:focus-visible .lemos-home-orbit-image { filter: drop-shadow(0 0 25px #ffe16c) brightness(1.25) !important; }
         .lemos-home-orbit-button:active { scale: 1.08; }
-        @media (min-width: 700px) { .lemos-home-orbit-button { width: 135px !important; height: 135px !important; } }
+
         @media (prefers-reduced-motion: reduce) { .lemos-home-orbit-image, .lemos-home-dedication { animation: none; } }
       `}</style>
     </main>
