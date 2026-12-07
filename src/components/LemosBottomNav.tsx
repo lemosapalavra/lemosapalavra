@@ -17,13 +17,14 @@ export default function LemosBottomNav() {
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     let active = true;
-    const check = async () => {
-      const { data: session } = await supabase.auth.getSession();
-      const email = session.session?.user?.email?.trim().toLowerCase();
-      if (active) setIsAdmin(!!session.session?.user?.id && email === "marcelloborbas@gmail.com");
-    };
-    void check();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => { void check(); });
+    let authChanged = false;
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      authChanged = true;
+      if (active) setIsAdmin(!!session?.user?.id && session.user.email?.trim().toLowerCase() === "marcelloborbas@gmail.com");
+    });
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (active && !authChanged) setIsAdmin(!error && !!data.session?.user?.id && data.session.user.email?.trim().toLowerCase() === "marcelloborbas@gmail.com");
+    }).catch(() => { if (active && !authChanged) setIsAdmin(false); });
     return () => { active = false; sub.subscription.unsubscribe(); };
   }, []);
   const logout = async () => {
@@ -37,7 +38,7 @@ export default function LemosBottomNav() {
   return createPortal(
     <nav data-lemos-bottom-nav="" aria-label="Menu principal Lemos a Palavra" className="fixed inset-x-0 bottom-0 z-[9999] border-t-[3px] border-amber-400 bg-gradient-to-br from-[#a9652c] via-[#794015] to-[#49250c] shadow-[0_-4px_16px_rgba(0,0,0,.5)]" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="mx-auto flex h-[65px] max-w-[640px] items-stretch justify-around">
-        {items.filter(item => isAdmin || item.label !== "Adm").map(({ label, path, Icon }) => (
+        {items.filter(item => isAdmin || item.path !== "/config").map(({ label, path, Icon }) => (
           <NavLink key={path} to={path} end={path === "/"} aria-label={label}
             className={({ isActive }) => `group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 transition-all duration-200 active:scale-95 ${isActive ? "text-[#ffdc71]" : "text-[#f7edce] hover:text-[#ffe5a1]"}`}>
             {({ isActive }) => (
