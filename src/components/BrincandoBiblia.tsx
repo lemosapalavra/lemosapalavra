@@ -1,10 +1,6 @@
 import { awardProgress } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
 import quemSouEu1 from "@/assets/aprenda/quem-sou-eu-1.webp";
-import palavrasIcon from "@/assets/jogos/construa-palavras-icon.webp";
-import memoriaIcon from "@/assets/jogos/memoria-icon.webp";
-import quebraIcon from "@/assets/jogos/quebra-cabeca-icon.webp";
-import quizIcon from "@/assets/jogos/quiz-biblico-icon.webp";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -122,12 +118,12 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
  // Cinco ícones orgânicos, sem recipiente quadrado ou halo branco.
  // Quem Sou Eu abre o desafio diário já existente e conserva sua locução própria.
  const games = [
-  { id: "who", label: "Quem Sou Eu?", icon: quemSouEu1, action: () => open(dailyWho.activityIndex) },
-  { id: "memory", label: "Memória Bíblica", icon: memoriaIcon, action: () => onGameSelect?.("memory") },
-  { id: "jigsaw", label: "Quebra-Cabeça", icon: quebraIcon, action: () => onGameSelect?.("jigsaw") },
-  { id: "wordbuilder", label: "Construtor de Palavras", icon: palavrasIcon, action: () => onGameSelect?.("wordbuilder") },
-  { id: "quiz", label: "Quiz Bíblico", icon: quizIcon, action: () => onGameSelect?.("quiz") },
-  { id: "verse", label: "Complete o Versículo", icon: "/Complete%20o%20Vers%C3%ADculo%20B%C3%ADblico.png", action: () => onGameSelect?.("verse") },
+  { id: "who", label: "Quem Sou Eu?", icon: "/images/quem-sou-eu.webp", action: () => open(dailyWho.activityIndex) },
+  { id: "memory", label: "Memória Bíblica", icon: "/images/memoria-biblica.webp", action: () => onGameSelect?.("memory") },
+  { id: "jigsaw", label: "Quebra-Cabeça", icon: "/images/quebra-cabeca.webp", action: () => onGameSelect?.("jigsaw") },
+  { id: "wordbuilder", label: "Construtor de Palavras", icon: "/images/construtor-de-palavras.webp", action: () => onGameSelect?.("wordbuilder") },
+  { id: "quiz", label: "Quiz Bíblico", icon: "/images/quiz-biblico.webp", action: () => onGameSelect?.("quiz") },
+  { id: "verse", label: "Complete o Versículo", icon: "/images/complete-o-versiculo.webp", action: () => onGameSelect?.("verse") },
  ];
   const playIconClick = () => {
     try {
