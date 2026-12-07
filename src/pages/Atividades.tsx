@@ -24,8 +24,8 @@ export default function Atividades() {
   }, [selectedGame]);
 
   return (
-    <main id="aprenda-novo" className="relative isolate h-[100dvh] w-full overflow-hidden bg-[#bdebf7]">
-      <img src="/Aprenda.webp" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center opacity-30" />
+    <main id="aprenda-novo" className="relative isolate h-[100dvh] w-full overflow-hidden bg-[var(--lemos-scenery-base)]">
+      <img src="/Aprenda.webp" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center lemos-scenery" />
       <BrincandoBiblia onBack={() => navigate("/")} onGameSelect={setSelectedGame} />
       {selectedGame === "verse" ? <CompleteVersiculo onClose={()=>setSelectedGame(null)} /> : selectedGame && <JogosInterativos game={selectedGame} onClose={()=>setSelectedGame(null)} />}
     </main>
