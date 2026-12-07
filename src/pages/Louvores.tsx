@@ -160,7 +160,7 @@ export default function Louvores() {
       <style>{` .lemos-media-page .lemos-listen-grid { display:flex; flex-wrap:nowrap; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#a78b45 #27272a; -webkit-overflow-scrolling:touch; } .lemos-media-page .lemos-listen-grid > div { flex-shrink:0; } html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
       <PageHeader title="Ouça" subtitle="Músicas e Louvores" />
       <section className="relative min-h-[140px] sm:min-h-[210px] flex items-center overflow-hidden bg-gradient-to-br from-amber-950 via-zinc-900 to-black">
-        {featured?.src && <div className="absolute inset-0"><img src={featured.poster || "/images/aviao-ltr.webp"} alt="" decoding="async" className="w-full h-full object-cover opacity-30" /><div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/10" /></div>}
+        {featured?.src && <div className="absolute inset-0"><img src={featured.poster || "/images/aviao-ltr.webp"} alt="" decoding="async" className="w-full h-full object-cover lemos-scenery" /></div>}
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-12 py-5">
           <p className="text-amber-300 font-bold tracking-widest uppercase text-xs mb-2">Lemos a Palavra</p>
