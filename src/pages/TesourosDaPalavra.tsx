@@ -28,7 +28,7 @@ export default function TesourosDaPalavra() {
     <main className="relative min-h-[100dvh] overflow-hidden bg-[#f5d18c] px-0 pb-[calc(65px+env(safe-area-inset-bottom,0px))] pt-24 text-amber-950">
       <div className="relative mx-auto w-full max-w-[min(100%,calc((100dvh-161px-env(safe-area-inset-bottom,0px))*9/16))] max-sm:max-w-none">
         <div className="relative isolate h-[calc(100dvh-161px-env(safe-area-inset-bottom,0px))] min-h-[360px] w-full overflow-hidden">
-          <img src="/images/tesouros-da-palavra-novo.webp?v=2" alt="Tesouros da Palavra — cenário ilustrado" className="absolute inset-0 block h-full w-full object-fill" />
+          <img src="/images/tesouros-da-palavra-novo.webp?v=2" alt="Tesouros da Palavra — cenário ilustrado" className="absolute inset-0 block h-full w-full object-fill opacity-30" />
           <button type="button" aria-label="Voltar" onClick={() => window.history.back()} className="absolute left-0 top-0 h-[7%] w-[9%] rounded-full focus-visible:ring-4 focus-visible:ring-blue-500"/>
           <div className="absolute right-[1%] top-[1%] flex h-[5%] w-[14%] items-center justify-center rounded-full border border-yellow-400 bg-amber-950 text-center text-[clamp(8px,2vw,16px)] font-bold text-white">Tesouros</div>
           <div className="absolute left-[3%] top-[30.5%] grid h-[13.4%] w-[94%] grid-cols-6 items-center gap-[1%] rounded-2xl bg-gradient-to-b from-[#35548b] to-[#e4bd80] px-[2%]">
