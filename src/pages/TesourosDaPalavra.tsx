@@ -41,7 +41,7 @@ export default function TesourosDaPalavra() {
           <div className="absolute left-[3%] top-[62%] grid h-[15.1%] w-[94%] grid-cols-3 grid-rows-2 gap-[2%] rounded-xl bg-[#fff0cc] p-[1%]">
             {MATERIAIS.map((m,i)=>{const required=STATUS.find(s=>s.id===m.requiredStatus)!;const available=storedPoints!==null&&points>=required.min&&!!m.url&&m.url.startsWith("/premios/");return <button key={m.id} type="button" onClick={()=>{if(available&&m.url){const a=document.createElement("a");a.href=m.url;a.download="";a.click();return;}setPanel("rewards");requestAnimationFrame(()=>document.getElementById("tesouros-detalhes")?.scrollIntoView({behavior:"smooth",block:"start"}));}} className="flex min-h-0 flex-col items-center justify-center rounded-lg border border-amber-400 bg-white/90 px-1 text-center font-bold leading-tight text-[clamp(7px,1.6vw,15px)]"><span aria-hidden="true" className="text-[clamp(12px,3vw,30px)]">{["🎨","🔤","📚","👪","🎁","💎"][i]}</span>{m.title}<span className={available?"text-green-700":"text-amber-800"}>{available?"Disponível":"🔒 Consultar"}</span></button>})}
           </div>
-          <button type="button" aria-label={speaking?"Parar LIA":"Ouvir LIA"} onClick={toggleAudio} className="absolute bottom-[5%] left-0 h-[17%] w-[34%] rounded-xl focus-visible:ring-4 focus-visible:ring-blue-500"/>
+          <button type="button" aria-label={speaking?"Parar LIA":"Ouvir LIA"} onClick={() => { setDownloadHelp(true); if (!speaking) toggleAudio(); }} className="absolute bottom-[5%] left-0 h-[17%] w-[34%] rounded-xl focus-visible:ring-4 focus-visible:ring-blue-500"/>
         </div>
         {panel && <div id="tesouros-detalhes" className="scroll-mt-24 mt-4 flex items-center justify-between rounded-xl bg-white p-3 font-bold"><span>{panel==="levels"?"Minhas conquistas":"Minhas premiações"}</span><button type="button" onClick={()=>setPanel(null)} aria-label="Fechar"><X/></button></div>}
         <div className={panel==="levels"?"block px-3":"hidden"}>
@@ -56,7 +56,7 @@ export default function TesourosDaPalavra() {
         </div>
         </div>
         <div className={panel==="rewards"?"block px-3":"hidden"}>
-        <div className="relative mt-7 mb-4" onMouseEnter={() => setDownloadHelp(true)} onMouseLeave={() => { stopAudio(); setDownloadHelp(false); }}>
+        <div className="relative mt-7 mb-4">
           <button type="button" onClick={() => document.getElementById("biblioteca-premiacoes")?.scrollIntoView({ behavior: "smooth", block: "start" })} onFocus={() => setDownloadHelp(true)} aria-describedby="downloads-explicacao" aria-label="Como funcionam os downloads" className="inline-flex items-center gap-2 rounded-full border-2 border-amber-400 bg-white px-4 py-2 font-extrabold text-amber-900 shadow"><Download size={21}/> Downloads</button>
           {downloadHelp && <div id="downloads-explicacao" role="tooltip" aria-label="Explicação dos downloads" className="relative mt-4 max-w-sm rounded-[20px] border-[3px] border-amber-400 bg-white p-4 text-slate-900 shadow-[0_0_14px_rgba(255,200,35,.8)]">
             <span aria-hidden="true" className="absolute -top-[13px] left-8 h-[22px] w-[22px] rotate-45 border-l-[3px] border-t-[3px] border-amber-400 bg-white"/>
