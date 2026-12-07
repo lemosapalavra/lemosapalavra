@@ -266,7 +266,7 @@ main::-webkit-scrollbar, section::-webkit-scrollbar, div::-webkit-scrollbar {
 #faca-cenario > img.pointer-events-none,
 #aprenda-novo > img.pointer-events-none,
 .lemos-home-viewport > picture[aria-hidden="true"] img {
-  opacity: .72;
+  opacity: .30;
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.home-image-hotspot, #faca-cenario button[aria-label], #aprenda-novo button[aria-label]) img { transition: none; }
