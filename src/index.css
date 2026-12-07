@@ -308,3 +308,7 @@ main::-webkit-scrollbar, section::-webkit-scrollbar, div::-webkit-scrollbar {
 /* Modo cinema: oculta LIA e rodapé somente enquanto o player está aberto. */
 body.lemos-video-playing [data-lemos-lia],
 body.lemos-video-playing [data-lemos-bottom-nav] { display: none !important; }
+
+/* Shared decorative scenery standard, independent of foreground content. */
+:root { --lemos-scenery-opacity: .30; --lemos-scenery-base: #8bc8eb; }
+.lemos-scenery { opacity: var(--lemos-scenery-opacity) !important; }
