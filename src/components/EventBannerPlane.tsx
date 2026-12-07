@@ -96,7 +96,7 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
         <div role="dialog" aria-modal="true" aria-label="Vídeo Abençoado" className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-black">
           <video key={videoUrl} src={videoUrl} onError={() => setVideoError(true)} onEnded={() => { awardOnce("ouca:oculto:abencoado", COINS.musica, "Vídeo Abençoado concluído!"); setOpen(false); }} controls autoPlay playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" />
           <Button variant="secondary" size="icon" onClick={() => setOpen(false)} aria-label="Fechar vídeo" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-20 rounded-full">✕</Button>
-          <div className="absolute bottom-16 right-3 z-10"><VideoSideActions videoId={`14bis:${videoUrl}`} /></div>
+          <VideoSideActions videoId="ouca:abencoado" title="Abençoado" />
           {videoError && <p role="alert" className="relative z-20 bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}
         </div>, document.body
       )}
