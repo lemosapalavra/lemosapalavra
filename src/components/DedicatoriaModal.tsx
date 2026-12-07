@@ -119,7 +119,7 @@ function renderRich(text: string) {
             fontFamily: "'Authentic Signature', 'Authentic', 'Mrs Saint Delafield', 'Yellowtail', 'Allura', cursive",
             fontSize: "2.4em",
             fontWeight: 400,
-            color: "#3d2208",
+            color: "#704214",
             display: "inline-block",
             lineHeight: 1.1,
             letterSpacing: "0.01em",
@@ -162,30 +162,17 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
     return () => { document.body.style.overflow = previous; };
   }, [open]);
 
-  const startAnimation = useCallback(() => {
-    setTranslatedCount(0);
-    setAllAramaicVisible(false);
-
-    setTimeout(() => setAllAramaicVisible(true), 300);
-
-    const startDelay = 300;
-    dedicatoriaTexts.forEach((_, i) => {
-      setTimeout(() => {
-        setTranslatedCount((prev) => Math.max(prev, i + 1));
-      }, startDelay + i * 250);
-    });
-  }, []);
-
+  const [progress, setProgress] = useState(0);
+  const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const weights = dedicatoriaTexts.map(item => item.pt.replace(/\{\{\/?signature\}\}/g, "").split(/\s+/).length + 2);
+  const totalWeight = weights.reduce((a,b) => a+b, 0);
+  const activeParagraph = weights.findIndex((_, i) => weights.slice(0,i+1).reduce((a,b)=>a+b,0) > progress * totalWeight);
   useEffect(() => {
     if (!open) return;
-    startAnimation();
-  }, [open, startAnimation]);
-
-  useEffect(() => {
-    if (translatedCount >= dedicatoriaTexts.length) {
-      awardOnce("dedicatoria:lida", DEDICATORIA_COINS, "Você leu a Dedicatória!");
-    }
-  }, [translatedCount]);
+    setTranslatedCount(dedicatoriaTexts.length);
+    setAllAramaicVisible(true);
+    setProgress(0);
+  }, [open]);
 
   const [speaking, setSpeaking] = useState(false);
   const stopRef = useRef<null | (() => void)>(null);
@@ -200,12 +187,14 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
   const startSpeech = useCallback(() => {
     if (stopRef.current) return;
+    setProgress(0);
     setSpeaking(true);
     const audio = new Audio("/audio/lia/dedicatoria.mp3?v=20261207");
     const finish = () => { setSpeaking(false); stopRef.current = null; };
-    audio.onended = finish;
+    audio.ontimeupdate = () => { if (Number.isFinite(audio.duration) && audio.duration > 0) setProgress(Math.min(1, audio.currentTime / audio.duration)); };
+    audio.onended = () => { setProgress(1); finish(); awardOnce("dedicatoria:lida", DEDICATORIA_COINS, "Você leu a Dedicatória!"); };
     audio.onerror = finish;
-    stopRef.current = () => { audio.pause(); audio.onended = null; audio.onerror = null; };
+    stopRef.current = () => { audio.pause(); audio.onended = null; audio.onerror = null; audio.ontimeupdate = null; };
     void audio.play().catch(finish);
   }, []);
   const toggleSpeech = () => { if (speaking) stopSpeech(); else startSpeech(); };
@@ -215,6 +204,10 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
     else stopSpeech();
     return () => stopSpeech();
   }, [open, startSpeech, stopSpeech]);
+
+  useEffect(() => {
+    if (open && speaking && activeParagraph >= 0) paragraphRefs.current[activeParagraph]?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  }, [open, speaking, activeParagraph]);
 
   const handleClose = () => {
     stopSpeech();
@@ -254,7 +247,8 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
                 className="overflow-y-auto overscroll-contain relative h-full"
                 style={{
                   padding: "max(64px, env(safe-area-inset-top)) clamp(20px, 7vw, 100px) max(32px, env(safe-area-inset-bottom))",
-                  textShadow: "0 0 4px #fff, 0 0 8px #fff, 0 1px 2px #fff",
+                  color: "#704214",
+                  textShadow: "0 1px 1px rgba(255,235,200,0.35)",
                 }}
               >
                 <div className="relative z-10 mx-auto max-w-4xl">
@@ -284,6 +278,11 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
                   </div>
 
 
+                  <div className="sticky top-0 z-20 mb-4 rounded-lg bg-[#f5e2b8] px-3 py-2 text-[#704214]">
+                    <div className="flex items-center justify-between text-sm font-semibold"><span>{speaking ? "Leitura em andamento" : progress >= 1 ? "Leitura concluída" : "Dedicatória"}</span><span>{Math.round(progress * 100)}%</span></div>
+                    <div role="progressbar" aria-label="Progresso da locução" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="mt-1 h-1.5 rounded-full bg-[#d8b989]"><div className="h-full rounded-full bg-[#704214] transition-all duration-300" style={{width: `${progress * 100}%`}} /></div>
+                    {speaking && <button onClick={toggleSpeech} className="mt-1 text-sm underline">Parar locução</button>}
+                  </div>
                   <div className="space-y-5">
                     {dedicatoriaTexts.map((item, i) => {
                       const isTranslated = i < translatedCount;
@@ -291,11 +290,13 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
                       return (
                         <div
                           key={i}
-                          className="transition-all duration-700 relative"
+                          ref={el => { paragraphRefs.current[i] = el; }}
+                          className="transition-all duration-700 relative rounded-lg px-2"
                           style={{
                             opacity: allAramaicVisible ? 1 : 0,
                             transform: allAramaicVisible ? "translateY(0)" : "translateY(15px)",
-                            transitionDelay: `${i * 80}ms`,
+                            backgroundColor: speaking && i === activeParagraph ? "rgba(255,210,100,0.35)" : "transparent",
+                            boxShadow: speaking && i === activeParagraph ? "inset 3px 0 #a66a27" : "none",
                           }}
                         >
                           {item.aramaic && (
@@ -319,7 +320,7 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
                           <div
                             className="text-lg sm:text-xl leading-[1.7] whitespace-pre-line transition-all duration-1000 overflow-hidden"
                             style={{
-                              color: "#3d2208",
+                              color: "#704214",
                               fontFamily: "'Calibri', 'Carlito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
                               fontWeight: 500,
                               opacity: isTranslated ? 1 : 0,
