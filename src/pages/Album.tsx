@@ -235,7 +235,7 @@ export default function Album() {
     return (
       <div
         className="fixed inset-0 z-40 flex items-center justify-center bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `linear-gradient(rgba(255,255,255,.70), rgba(255,255,255,.70)), url("${albumBackground}")` }}
+        style={{ backgroundImage: `linear-gradient(rgba(255,255,255,calc(1 - var(--lemos-scenery-opacity))), rgba(255,255,255,calc(1 - var(--lemos-scenery-opacity)))), url("${albumBackground}")` }}
       >
         <PageHeader title="Álbum" />
         {/* Volumes lado a lado, alinhados na mesma altura. */}
@@ -294,12 +294,12 @@ export default function Album() {
   const currentCatName = currentPage?.kind === "category" ? currentPage.cat.name : "";
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-amber-50">
+    <div className="fixed inset-x-0 top-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-40 flex flex-col bg-amber-50 overflow-y-auto">
 
       {/* O cabeçalho global já mostra navegação e usuário. Evita duplicação e sobreposição. */}
 
       {/* Floating icon-only toolbar (no brown bar) */}
-      <div className="flex items-center justify-between gap-2 px-3 pt-[112px] sm:pt-[128px] pb-2 z-10 shrink-0">
+      <div className="flex items-center justify-between gap-2 px-3 pt-[72px] sm:pt-[84px] pb-1 z-10 shrink-0">
         <div className="text-center min-w-0 px-2 bg-transparent">
           <div className="text-[10px] uppercase tracking-wider font-bold text-amber-900/70 leading-tight">Figurinhas Coletadas</div>
           <div className="text-sm font-display font-extrabold text-amber-900 tabular-nums">{totalOwned} / {allStickers.length}</div>
@@ -325,7 +325,7 @@ export default function Album() {
           </button>
           <button onClick={() => setView("trade")}
             aria-label="Sala de Troca de figurinhas" title="Sala de Troca de figurinhas"
-            className="relative flex items-center gap-1.5 pl-2 pr-3 h-11 rounded-full bg-emerald-500 hover:bg-emerald-600 shadow-lg text-white transition mt-5">
+            className="relative flex items-center gap-1.5 pl-2 pr-3 h-11 rounded-full bg-emerald-500 hover:bg-emerald-600 shadow-lg text-white transition mt-2">
             <Repeat className="w-5 h-5" />
             <span className="font-display font-bold text-[10px] leading-tight text-left max-w-[86px]">
               Sala de Troca de figurinhas
@@ -342,9 +342,9 @@ export default function Album() {
       </div>
 
       {/* Título da seção em texto nítido, sem faixas ilustradas ou logomarca. */}
-      <div className="text-center px-3 py-3 sm:py-4 flex items-center justify-center shrink-0">
+      <div className="text-center px-3 py-1 sm:py-2 flex items-center justify-center shrink-0">
         <h2 key={currentCatName}
-          className="font-display font-black text-3xl sm:text-4xl md:text-5xl leading-tight tracking-wide text-amber-950 drop-shadow-sm animate-[chapterPulse_2.2s_ease-in-out_infinite]">
+          className="font-display font-black text-xl sm:text-3xl md:text-4xl leading-tight tracking-wide text-amber-950 drop-shadow-sm animate-[chapterPulse_2.2s_ease-in-out_infinite]">
           {currentPage?.kind === "category" ? currentCatName : "Resumo do Álbum"}
         </h2>
       </div>
@@ -370,7 +370,7 @@ export default function Album() {
 
       {/* Single page area + evolução do álbum ao lado */}
       <div
-        className="flex-1 flex items-stretch justify-center gap-3 p-2 sm:p-4 overflow-hidden select-none"
+        className="flex-1 min-h-[220px] flex items-stretch justify-center gap-3 p-1 sm:p-2 overflow-hidden select-none"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         style={{ perspective: "1600px" }}
@@ -393,7 +393,7 @@ export default function Album() {
 
 
 
-      <div className="flex items-center justify-between px-4 pb-4 gap-3 shrink-0">
+      <div className="flex items-center justify-between px-2 sm:px-4 pb-2 pt-1 gap-2 shrink-0">
         <button onClick={goPrev} disabled={pageIdx === 0}
           className="bg-amber-900/90 disabled:opacity-30 text-white font-display font-bold px-4 py-2 rounded-full shadow flex items-center gap-1">
           <ChevronLeft className="w-4 h-4" /> Anterior
@@ -403,8 +403,8 @@ export default function Album() {
             aria-label="Abrir pacotinho por 3 moedas"
             className="group flex flex-col items-center gap-1 disabled:opacity-50 hover:scale-105 transition-transform">
             <img src={pacote1} alt="Pacotinho de figurinhas Heróis da Fé"
-              className="h-24 w-20 sm:h-28 sm:w-24 object-contain drop-shadow-xl" loading="lazy" />
-            <span className="text-amber-950 text-xs sm:text-sm font-bold text-center leading-snug">$3 moedas cada</span>
+              className="h-16 w-16 sm:h-20 sm:w-20 object-contain drop-shadow-xl" loading="lazy" />
+            <span className="text-amber-950 text-xs sm:text-sm font-bold text-center leading-snug">3 moedas cada</span>
           </button>
           <div className="mt-1 text-[10px] opacity-70">página {pageIdx + 1} de {totalPages}</div>
         </div>
@@ -836,13 +836,13 @@ function CategoryPage({
                     <span className="absolute top-6 right-1 z-20 text-[9px] bg-red-500 text-white px-1.5 rounded-full leading-tight font-bold shadow">×{owned[s.id]}</span>
                   )}
 
-                  {/* Image area — mostra a figurinha inteira, sem cortes */}
+                  {/* Image area — preenche o recipiente sem deformar a imagem */}
                   <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-gradient-to-b from-white to-amber-50/50">
                     {has && s.image ? (
                       <img
                         src={s.image}
                         alt={s.name}
-                        className="absolute inset-0 w-full h-full object-contain p-1"
+                        className="absolute inset-0 w-full h-full object-cover"
                         loading="lazy"
                         decoding="async"
                       />
