@@ -266,8 +266,8 @@ export default function Album() {
             <img src={albumVolume2} alt="Álbum Heróis da Fé — Volume 2" className="lemos-unified-orbit-image lemos-orbit-unavailable w-full h-full rounded-full object-contain grayscale" />
 
           </button>
-          {completed && <div role="status" className="pointer-events-none absolute right-1 top-[112px] sm:top-[120px] w-[min(245px,calc(100vw-16px))] rounded-xl border-2 border-amber-400 bg-white/95 px-2 py-2 text-center shadow-[0_0_18px_rgba(245,158,11,.8)] motion-safe:animate-pulse">
-            <p className="text-base sm:text-lg font-extrabold text-emerald-800">🏆 Volume 1 concluído!</p>
+          {completed && <div role="status" className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-3 sm:top-4 w-[min(70vw,360px)] px-2 py-2 text-center motion-safe:animate-pulse">
+            <p className="text-lg sm:text-2xl font-extrabold text-emerald-900 [text-shadow:0_1px_3px_white,0_0_10px_#ffd700]">🏆 Volume 1 concluído!</p>
             <p className="text-xs sm:text-sm font-bold text-amber-900">Volume 2 em preparação.</p>
           </div>}
         </div>
