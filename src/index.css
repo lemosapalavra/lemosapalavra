@@ -314,8 +314,8 @@ body.lemos-video-playing [data-lemos-bottom-nav] { display: none !important; }
 .lemos-scenery { opacity: var(--lemos-scenery-opacity) !important; }
 
 /* Shared circular navigation artwork */
-.lemos-unified-orbit-button { --orbit-diameter: min(clamp(108px,39vw,190px), 18dvh); width: var(--orbit-diameter) !important; height: var(--orbit-diameter) !important; border-radius: 50% !important; }
-@media (min-width:700px) { .lemos-unified-orbit-button { --orbit-diameter: min(210px, 18dvh); } }
+.lemos-unified-orbit-button { --orbit-diameter: 150px; width: var(--orbit-diameter) !important; height: var(--orbit-diameter) !important; border-radius: 50% !important; }
+
 @keyframes lemosUnifiedOrbit {
   0%,100% { translate: 0 0; rotate: -2deg; scale: 1; }
   25% { translate: 2px -4px; rotate: 0deg; scale: 1.035; }
