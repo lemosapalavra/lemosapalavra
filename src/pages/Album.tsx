@@ -224,7 +224,7 @@ export default function Album() {
     return (
       <div
         className="fixed inset-0 z-40 flex items-center justify-center bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `linear-gradient(rgba(255,255,255,.20), rgba(255,255,255,.20)), url("${albumBackground}")` }}
+        style={{ backgroundImage: `linear-gradient(rgba(255,255,255,.70), rgba(255,255,255,.70)), url("${albumBackground}")` }}
       >
         <PageHeader title="Álbum" />
         {/* Volume 1 no eixo central, acima da logomarca impressa no cenário. */}
@@ -782,7 +782,7 @@ function CategoryPage({
       {bg && (
         <img aria-hidden src={bg} alt="" loading="eager" decoding="async"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-xl"
-          style={{ opacity: 0.32 }} />
+          style={{ opacity: 0.3 }} />
       )}
       <div className="absolute inset-0 bg-amber-50/20 pointer-events-none rounded-xl" />
       <div className="relative h-full min-h-0 p-1 sm:p-3 flex items-center justify-center">
