@@ -26,7 +26,7 @@ export default function Atividades() {
   return (
     <main id="aprenda-novo" className="relative isolate h-[100dvh] w-full overflow-hidden bg-[var(--lemos-scenery-base)]">
       <img src="/Aprenda.webp" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center lemos-scenery" />
-      <BrincandoBiblia onBack={() => navigate("/")} onGameSelect={setSelectedGame} />
+      <BrincandoBiblia onBack={() => { if (window.history.state?.idx > 0) navigate(-1); else navigate("/", { replace: true }); }} onGameSelect={setSelectedGame} />
       {selectedGame === "verse" ? <CompleteVersiculo onClose={()=>setSelectedGame(null)} /> : selectedGame && <JogosInterativos game={selectedGame} onClose={()=>setSelectedGame(null)} />}
     </main>
   );
