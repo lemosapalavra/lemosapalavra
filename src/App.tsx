@@ -250,7 +250,7 @@ const GlobalBackArrow = () => {
         window.dispatchEvent(backEvent);
         if (backEvent.defaultPrevented) return;
         if (window.history.state?.idx > 0) navigate(-1);
-        else navigate("/");
+        else if (location.pathname !== "/") navigate("/", { replace: true });
       }}
       aria-label="Voltar à página anterior"
       title="Voltar à página anterior"
