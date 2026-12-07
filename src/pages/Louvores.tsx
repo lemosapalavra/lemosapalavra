@@ -27,6 +27,14 @@ export default function Louvores() {
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState(false);
   const [pendingHidden, setPendingHidden] = useState<string | null>(null);
+  useEffect(() => {
+    const back = (event: Event) => {
+      if (askingPassword) { event.preventDefault(); setAskingPassword(false); setPendingHidden(null); }
+      else if (playing) { event.preventDefault(); setPlaying(null); }
+    };
+    window.addEventListener("lemos:back", back);
+    return () => window.removeEventListener("lemos:back", back);
+  }, [askingPassword, playing]);
 
   useEffect(() => { markSeen("louvores", louvoresTitles); lockHiddenVideos(); }, []);
   useEffect(() => {
