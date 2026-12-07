@@ -41,7 +41,7 @@ export default function Index() {
       {dedicatoryVisible && (
         <button type="button" onClick={() => setDedicatoriaOpen(true)} aria-label="Abrir Dedicatória" title="Dedicatória"
           className="lemos-home-dedication transition-transform duration-200 hover:scale-110 active:scale-95"
-          style={{ position: "absolute", right: 8, bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", zIndex: 90, width: 84, height: 84, padding: 0, background: "transparent", border: 0, cursor: "pointer", filter: "drop-shadow(0 0 15px #ffdb58) drop-shadow(0 0 7px #fff2a3)" }}>
+          style={{ position: "absolute", right: 8, bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", zIndex: 90, width: 100, height: 100, padding: 0, background: "transparent", border: 0, cursor: "pointer", filter: "drop-shadow(0 0 22px #ffdb58) drop-shadow(0 0 12px #fff2a3)" }}>
           <img src="/dedicatoria.webp" alt="Dedicatória" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
         </button>
       )}
@@ -49,11 +49,13 @@ export default function Index() {
       <DedicatoriaModal open={dedicatoriaOpen} onOpenChange={setDedicatoriaOpen} />
       <style>{`
         @keyframes lemosHomeFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+        @keyframes lemosDedicationPulse { 0%,100% { scale: 1; filter: brightness(1.15) drop-shadow(0 0 12px #ffd700) drop-shadow(0 0 8px #fff4a3); } 50% { scale: 1.14; filter: brightness(1.5) drop-shadow(0 0 28px #ffdf45) drop-shadow(0 0 16px #fff9d0); } }
+        .lemos-home-dedication { animation: lemosDedicationPulse 1.8s ease-in-out infinite; }
         .lemos-home-orbit-image { animation: lemosHomeFloat 3.6s ease-in-out infinite; }
         .lemos-home-orbit-button:hover .lemos-home-orbit-image, .lemos-home-orbit-button:focus-visible .lemos-home-orbit-image { filter: drop-shadow(0 0 25px #ffe16c) brightness(1.25) !important; }
         .lemos-home-orbit-button:active { scale: 1.08; }
         @media (min-width: 700px) { .lemos-home-orbit-button { width: 135px !important; height: 135px !important; } }
-        @media (prefers-reduced-motion: reduce) { .lemos-home-orbit-image { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .lemos-home-orbit-image, .lemos-home-dedication { animation: none; } }
       `}</style>
     </main>
   );
