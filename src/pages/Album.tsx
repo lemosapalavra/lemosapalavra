@@ -238,13 +238,21 @@ export default function Album() {
         style={{ backgroundImage: `linear-gradient(rgba(255,255,255,calc(1 - var(--lemos-scenery-opacity))), rgba(255,255,255,calc(1 - var(--lemos-scenery-opacity)))), url("${albumBackground}")` }}
       >
         <PageHeader title="Álbum" />
-        {/* Volumes lado a lado, alinhados na mesma altura. */}
-        <div className="absolute inset-0 pointer-events-none">
+        {/* Volumes orbitam o centro da tela. */}
+        <div className="absolute inset-0 pointer-events-none album-orbit-field">
+          <style>{`
+            .album-orbit-field { --album-radius: max(70px, min(32vw, calc((100dvh - 340px) / 2), 210px)); }
+            .album-orbit-field .album-orbit { left:50%; top:50%; animation: albumRevolve 90s linear infinite; transform-origin:center; }
+            .album-orbit-field .album-orbit-second { animation-delay:-45s; }
+            @keyframes albumRevolve { from { transform:translate(-50%,-50%) rotate(0deg) translateX(var(--album-radius)) rotate(0deg); } to { transform:translate(-50%,-50%) rotate(360deg) translateX(var(--album-radius)) rotate(-360deg); } }
+            .album-orbit-field:has(.album-orbit:hover) .album-orbit, .album-orbit-field:focus-within .album-orbit { animation-play-state:paused; }
+            @media(prefers-reduced-motion:reduce) { .album-orbit-field .album-orbit { animation-play-state:paused; } }
+          `}</style>
           <button
             type="button"
             onClick={() => { setPageIdx(0); setView("pages"); }}
             aria-label="Abrir álbum Volume 1"
-            className="lemos-unified-orbit-button pointer-events-auto absolute left-[28%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
+            className="lemos-unified-orbit-button pointer-events-auto absolute album-orbit w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
           >
             <img src={albumVolume1} alt="Álbum Heróis da Fé — Volume 1" className="lemos-unified-orbit-image w-full h-full rounded-full object-contain" />
 
@@ -253,14 +261,14 @@ export default function Album() {
             type="button"
             onClick={() => toast("Volume 2 em preparação. Ainda não disponível.", { duration: 5500 })}
             aria-label="Volume 2 em preparação, indisponível" aria-disabled="true"
-            className="lemos-unified-orbit-button pointer-events-auto absolute left-[72%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
+            className="lemos-unified-orbit-button pointer-events-auto absolute album-orbit album-orbit-second w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
           >
             <img src={albumVolume2} alt="Álbum Heróis da Fé — Volume 2" className="lemos-unified-orbit-image lemos-orbit-unavailable w-full h-full rounded-full object-contain grayscale" />
 
           </button>
-          {completed && <div role="status" className="pointer-events-none absolute top-[65%] left-1/2 -translate-x-1/2 w-[min(80vw,360px)] rounded-lg border border-amber-400 bg-white/95 px-2 py-1 text-center shadow-xl">
-            <p className="text-[10px] sm:text-xs font-extrabold text-emerald-800">🏆 Volume 1 concluído!</p>
-            <p className="text-[9px] sm:text-[11px] font-bold text-amber-900">Volume 2 em preparação.</p>
+          {completed && <div role="status" className="pointer-events-none absolute right-1 top-[112px] sm:top-[120px] w-[min(245px,calc(100vw-16px))] rounded-xl border-2 border-amber-400 bg-white/95 px-2 py-2 text-center shadow-[0_0_18px_rgba(245,158,11,.8)] motion-safe:animate-pulse">
+            <p className="text-base sm:text-lg font-extrabold text-emerald-800">🏆 Volume 1 concluído!</p>
+            <p className="text-xs sm:text-sm font-bold text-amber-900">Volume 2 em preparação.</p>
           </div>}
         </div>
       </div>
