@@ -2,7 +2,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { House, BookOpen, Heart, HandHeart, Settings, LogOut } from "lucide-react";
+import { House, BookOpen, Heart, HandHeart, Settings, UserRound } from "lucide-react";
 
 const items = [
   { label: "Início", path: "/", Icon: House },
@@ -27,12 +27,6 @@ export default function LemosBottomNav() {
     }).catch(() => { if (active && !authChanged) setIsAdmin(false); });
     return () => { active = false; sub.subscription.unsubscribe(); };
   }, []);
-  const logout = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem("lemos_user");
-    localStorage.removeItem("lemos_admin_mode");
-    window.location.assign("/login");
-  };
   if (pathname === "/login" || pathname === "/login-sms") return null;
 
   return createPortal(
@@ -52,11 +46,11 @@ export default function LemosBottomNav() {
             )}
           </NavLink>
         ))}
-        {!isAdmin && (
-          <button type="button" onClick={() => void logout()} aria-label="Sair" title="Sair"
+        {(
+          <button type="button" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} aria-label="Usuário" title="Usuário"
             className="group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[#f7edce] transition-all duration-200 hover:text-[#ffe5a1] active:scale-95">
-            <span className="flex h-9 w-10 items-center justify-center rounded-xl group-hover:bg-white/10"><LogOut size={25} strokeWidth={2.1} /></span>
-            <span className="text-[10px] font-bold leading-none sm:text-xs">Sair</span>
+            <span className="flex h-9 w-10 items-center justify-center rounded-xl group-hover:bg-white/10"><UserRound size={25} strokeWidth={2.1} /></span>
+            <span className="text-[10px] font-bold leading-none sm:text-xs">Usuário</span>
           </button>
         )}
       </div>
