@@ -31,6 +31,7 @@ export default function Login() {
     if (speaking) { stopSpeech(); return; }
     window.speechSynthesis?.cancel();
     const audio = new Audio("/audio/lia/lia-login.mp3");
+    audio.loop = false;
     audioRef.current = audio;
     setSpeaking(true);
     audio.onended = () => { if (audioRef.current === audio) { audioRef.current = null; setSpeaking(false); } };
@@ -166,7 +167,7 @@ export default function Login() {
                 <img src={emailIcon} alt="E-mail" className="login-motion google-login-floating h-full w-full object-contain drop-shadow-[0_0_18px_rgba(255,215,60,.95)] group-hover:brightness-125" style={{ animationDelay: ".7s" }} />
               </button>
             </div>
-            <button type="button" onClick={() => { playTap(); setLiaOpen(value => !value); }} aria-label="Conversar com a LIA — Posso Ajudar?" title="Posso Ajudar?" className="group relative mt-3 w-[min(62vw,245px)] border-0 bg-transparent p-0">
+            <button type="button" onClick={() => { playTap(); setLiaOpen(true); if (!speaking && !audioRef.current) toggleSpeech(); }} aria-label="Conversar com a LIA — Posso Ajudar?" title="Posso Ajudar?" className="group relative mt-3 w-[min(62vw,245px)] border-0 bg-transparent p-0">
               <img src={liaIcon} alt="LIA — Posso Ajudar?" className="login-artwork-float login-motion h-auto w-full object-contain drop-shadow-[0_0_10px_rgba(255,215,75,.5)] group-hover:brightness-110" />
             </button>
             {emailLoginOpen && (
