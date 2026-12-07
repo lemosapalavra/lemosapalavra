@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Volume2, Square } from "lucide-react";
 import { createPortal } from "react-dom";
+import dedicatoriaBg from "@/assets/pergaminho.png";
 import { awardOnce } from "@/hooks/useCoins";
 
 import { DEDICATORIA_COINS } from "@/data/coinRewards";
@@ -197,8 +198,8 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
     setSpeaking(false);
   }, []);
 
-  const toggleSpeech = () => {
-    if (speaking) { stopSpeech(); return; }
+  const startSpeech = useCallback(() => {
+    if (stopRef.current) return;
     setSpeaking(true);
     const audio = new Audio("/audio/lia/dedicatoria.mp3?v=20261207");
     const finish = () => { setSpeaking(false); stopRef.current = null; };
@@ -206,12 +207,14 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
     audio.onerror = finish;
     stopRef.current = () => { audio.pause(); audio.onended = null; audio.onerror = null; };
     void audio.play().catch(finish);
-  };
+  }, []);
+  const toggleSpeech = () => { if (speaking) stopSpeech(); else startSpeech(); };
 
   useEffect(() => {
-    if (!open) stopSpeech();
+    if (open) startSpeech();
+    else stopSpeech();
     return () => stopSpeech();
-  }, [open, stopSpeech]);
+  }, [open, startSpeech, stopSpeech]);
 
   const handleClose = () => {
     stopSpeech();
@@ -235,6 +238,7 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
           >
             <div
               className="relative h-full"
+              style={{ backgroundImage: `url(${dedicatoriaBg})`, backgroundSize: "100% 100%", backgroundRepeat: "no-repeat", backgroundPosition: "center" }}
             >
               <button
                 onClick={handleClose}
