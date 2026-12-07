@@ -233,18 +233,18 @@ export default function Album() {
             type="button"
             onClick={() => { setPageIdx(0); setView("pages"); }}
             aria-label="Abrir álbum Volume 1"
-            className="pointer-events-auto absolute left-[28%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
+            className="lemos-unified-orbit-button pointer-events-auto absolute left-[28%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
           >
-            <img src={albumVolume1} alt="Álbum Heróis da Fé — Volume 1" className="w-full h-full rounded-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,.65)]" />
+            <img src={albumVolume1} alt="Álbum Heróis da Fé — Volume 1" className="lemos-unified-orbit-image w-full h-full rounded-full object-contain" />
 
           </button>
           <button
             type="button"
-            onClick={() => toast(completed ? "Volume 2 em preparação." : "O Volume 2 estará disponível somente depois de completar o Volume 1.", { duration: 5500 })}
-            aria-label={completed ? "Volume 2 em preparação" : "Volume 2 bloqueado até concluir o Volume 1"}
-            className="pointer-events-auto absolute left-[72%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
+            onClick={() => toast("Volume 2 em preparação. Ainda não disponível.", { duration: 5500 })}
+            aria-label="Volume 2 em preparação, indisponível" aria-disabled="true"
+            className="lemos-unified-orbit-button pointer-events-auto absolute left-[72%] top-[42%] -translate-x-1/2 -translate-y-1/2 w-[clamp(108px,36vw,185px)] aspect-square rounded-full transition-all duration-200 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-300 z-10"
           >
-            <img src={albumVolume2} alt="Álbum Heróis da Fé — Volume 2" className={`w-full h-full rounded-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,.65)] ${completed ? "" : "grayscale"}`} />
+            <img src={albumVolume2} alt="Álbum Heróis da Fé — Volume 2" className="lemos-unified-orbit-image lemos-orbit-unavailable w-full h-full rounded-full object-contain grayscale" />
 
           </button>
           {completed && <div role="status" className="pointer-events-none absolute top-[65%] left-1/2 -translate-x-1/2 w-[min(80vw,360px)] rounded-lg border border-amber-400 bg-white/95 px-2 py-1 text-center shadow-xl">
