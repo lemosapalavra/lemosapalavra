@@ -337,3 +337,6 @@ body:has(.lemos-home-viewport) #root, body:has(#aprenda-novo) #root { width:100%
 
 /* Home icons: 45px radius, preserving other pages. */
 .lemos-home-viewport .lemos-unified-orbit-button { --orbit-diameter: 90px; }
+
+/* Hide Lovable editor badge in the published interface. */
+#lovable-badge, lovable-badge, [data-lovable-badge] { display: none !important; }
