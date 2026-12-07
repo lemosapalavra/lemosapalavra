@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import PageHeader from "@/components/PageHeader";
 import CoinBadge from "@/components/CoinBadge";
-import { awardOnce, todayKey } from "@/hooks/useCoins";
+import { awardOnce, todayKey, hasClaimed } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
 import { historiasDoDia, type HistoriaBiblica } from "@/data/historiasBiblicas";
 import iconHistoriasDia from "@/assets/historias/icone-historias.png.asset.json";
@@ -11,9 +11,8 @@ const HIST_COINS = COINS.devocional;
 function StoryCard({ historia, index }: { historia: HistoriaBiblica; index: number }) {
   const [open, setOpen] = useState(index === 0);
 
-  useEffect(() => {
-    if (open) awardOnce(todayKey(`historia:${historia.id}`), HIST_COINS, "História lida");
-  }, [open, historia.id]);
+  const rewardKey = todayKey(`historia:${historia.id}`);
+  const [finished, setFinished] = useState(() => hasClaimed(rewardKey));
 
   return (
     <article className="rounded-[28px] border-2 border-amber-200 bg-gradient-to-br from-amber-50 via-white to-sky-50 shadow-xl p-5 mb-6">
@@ -77,7 +76,7 @@ function StoryCard({ historia, index }: { historia: HistoriaBiblica; index: numb
           {historia.frase && (
             <p className="text-center font-display text-sm font-extrabold text-amber-900">✝️ {historia.frase}</p>
           )}
-
+          <button type="button" disabled={finished} onClick={() => { awardOnce(rewardKey, HIST_COINS, "História lida!"); setFinished(true); }} className="rounded-full bg-emerald-600 px-5 py-3 font-bold text-white disabled:opacity-60">{finished ? "Leitura concluída" : "Concluir leitura"}</button>
         </div>
       )}
     </article>
