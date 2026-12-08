@@ -383,20 +383,32 @@ export default function LemosPlay() {
   useEffect(() => {
     if (!playing) return;
     const currentId = playing.id;
+    const frame = iframeRef.current;
+    if (!frame || !playSrc) return;
+    const origin = new URL(playSrc, window.location.href).origin;
+    const youtube = playInfo?.kind === "youtube";
+    let timer: ReturnType<typeof setTimeout>;
     const subscribe = () => {
-      const win = iframeRef.current?.contentWindow;
+      const win = frame.contentWindow;
       if (!win) return;
+      if (youtube) {
+        win.postMessage(JSON.stringify({event:"listening"}), origin);
+        win.postMessage(JSON.stringify({event:"command",func:"addEventListener",args:["onStateChange"]}), origin);
+        return;
+      }
       ["timeupdate", "ended", "play", "ready"].forEach((evt) => {
-        win.postMessage(JSON.stringify({ method: "addEventListener", value: evt }), "*");
+        win.postMessage(JSON.stringify({ method: "addEventListener", value: evt }), origin);
       });
     };
-    const onLoad = () => setTimeout(subscribe, 500);
-    iframeRef.current?.addEventListener("load", onLoad);
+    const onLoad = () => { clearTimeout(timer); timer = setTimeout(subscribe, 500); };
+    frame.addEventListener("load", onLoad);
+    onLoad();
     const onMsg = (e: MessageEvent) => {
-      if (e.source !== iframeRef.current?.contentWindow) return;
-      if (typeof e.data !== "string") return;
+      if (e.source !== frame.contentWindow || e.origin !== origin) return;
       try {
-        const data = JSON.parse(e.data);
+        const data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+        if (!data) return;
+        if (youtube && ((data.event === "onStateChange" && data.info === 0) || (data.event === "infoDelivery" && data.info?.playerState === 0))) awardVideoOnce(currentId, playing.category, playing.title);
         if (data.event === "timeupdate" && data.value) {
           const t = Number(data.value.seconds);
           const d = Number(data.value.duration);
@@ -413,7 +425,8 @@ export default function LemosPlay() {
     window.addEventListener("message", onMsg);
     return () => {
       window.removeEventListener("message", onMsg);
-      iframeRef.current?.removeEventListener("load", onLoad);
+      clearTimeout(timer);
+      frame.removeEventListener("load", onLoad);
     };
   }, [playing]);
 
