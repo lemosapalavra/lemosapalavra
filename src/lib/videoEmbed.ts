@@ -48,6 +48,8 @@ export function normalizeVideo(rawUrl: string, autoplay = true): NormalizedVideo
       rel: "0",
       modestbranding: "1",
       playsinline: "1",
+      enablejsapi: "1",
+      ...(typeof window !== "undefined" ? { origin: window.location.origin } : {}),
       ...(autoplay ? { autoplay: "1", mute: "0" } : {}),
     });
     return {
