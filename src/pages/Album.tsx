@@ -206,8 +206,12 @@ export default function Album() {
     touchStart.current = null;
   };
 
+  const packOpening = useRef(false);
+  useEffect(() => { if (!packResult) packOpening.current = false; }, [packResult]);
   const buyPack = useCallback(() => {
-    if (!spendCoins(PACK_COST)) return;
+    if (packOpening.current) return;
+    packOpening.current = true;
+    if (!spendCoins(PACK_COST)) { packOpening.current = false; return; }
     const pack = buildPack();
     const next = { ...readOwned() };
     // build a global number index (1-based) across all stickers in order
@@ -407,7 +411,7 @@ export default function Album() {
           <ChevronLeft className="w-4 h-4" /> Anterior
         </button>
         <div className="text-center text-amber-950 font-display font-bold text-xs">
-          <button onClick={buyPack} disabled={coins < PACK_COST}
+          <button onClick={buyPack} disabled={coins < PACK_COST || Boolean(packResult)}
             aria-label="Abrir pacotinho por 3 moedas"
             className="group flex flex-col items-center gap-1 disabled:opacity-50 hover:scale-105 transition-transform">
             <img src={pacote1} alt="Pacotinho de figurinhas Heróis da Fé"
