@@ -439,7 +439,9 @@ export default function LemosPlay() {
   const [heroIdx, setHeroIdx] = useState(0);
   useEffect(() => {
     if (playing || heroPool.length < 2) return;
-    const id = window.setInterval(() => setHeroIdx((i) => (i + 1) % heroPool.length), 7000);
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") setHeroIdx((i) => (i + 1) % heroPool.length);
+    }, 7000);
     return () => window.clearInterval(id);
   }, [heroPool.length, playing]);
   const hero = heroPool[heroIdx % Math.max(1, heroPool.length)] ?? filmesPlay[0] ?? louvoresPlay[0] ?? musicasPlay[0];
@@ -656,7 +658,7 @@ export default function LemosPlay() {
                     onContextMenu={(e) => e.preventDefault()}
                     autoPlay
                     playsInline
-                    preload="auto"
+                    preload="metadata"
                     onLoadedMetadata={(e) => {
                       if (initialStart > 0 && initialStart < e.currentTarget.duration - 1) {
                         e.currentTarget.currentTime = initialStart;
