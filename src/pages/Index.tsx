@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useIconVisible } from "@/lib/iconVisibility";
-import DedicatoriaModal from "@/components/DedicatoriaModal";
+const DedicatoriaModal = lazy(() => import("@/components/DedicatoriaModal"));
 import EventBannerPlane from "@/components/EventBannerPlane";
 
 const homeIcons = [
@@ -19,7 +19,7 @@ export default function Index() {
   return (
     <main className="lemos-home-viewport" style={{ position: "relative", isolation: "isolate", width: "100%", height: "100dvh", overflow: "hidden", backgroundColor: "var(--lemos-scenery-base)" }}>
       {/* Único fundo da página. Nenhuma outra imagem de cenário é montada. */}
-      <img className="lemos-scenery" src="/pagina-inicial-nova.webp" alt="" aria-hidden="true" draggable={false}
+      <img className="lemos-scenery" src="/pagina-inicial-nova.webp" fetchPriority="high" decoding="async" alt="" aria-hidden="true" draggable={false}
         style={{ position: "absolute", inset: 0, zIndex: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", opacity: 0.3 }} />
       <h1 className="sr-only">Lemos a Palavra — página inicial</h1>
 
@@ -30,7 +30,7 @@ export default function Index() {
             aria-label={`Abrir ${label}`} title={`Abrir ${label}`}
             className="lemos-home-orbit-button lemos-unified-orbit-button"
             style={{ position: "absolute", left: `${x}%`, top: `${y}%`, transform: "translate(-50%, -50%)", width: "clamp(76px, 25vw, 125px)", height: "clamp(76px, 25vw, 125px)", padding: 0, border: 0, borderRadius: "50%", background: "transparent", cursor: "pointer", pointerEvents: "auto", touchAction: "manipulation" }}>
-            <img src={src} alt={label} draggable={false} loading="eager" className="lemos-home-orbit-image lemos-unified-orbit-image"
+            <img src={src} alt={label} draggable={false} loading="eager" decoding="async" className="lemos-home-orbit-image lemos-unified-orbit-image"
               style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", filter: "drop-shadow(0 0 15px rgba(255,210,55,.95))", animationDelay: `${index * -.7}s` }} />
           </button>
         ))}
@@ -44,7 +44,7 @@ export default function Index() {
         </button>
       )}
       <EventBannerPlane />
-      <DedicatoriaModal open={dedicatoriaOpen} onOpenChange={setDedicatoriaOpen} />
+      {dedicatoriaOpen && <Suspense fallback={null}><DedicatoriaModal open={dedicatoriaOpen} onOpenChange={setDedicatoriaOpen} /></Suspense>}
       <style>{`
         @keyframes lemosHomeFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
         @keyframes lemosDedicationPulse { 0%,100% { scale: 1; filter: brightness(1.15) drop-shadow(0 0 12px #ffd700) drop-shadow(0 0 8px #fff4a3); } 50% { scale: 1.14; filter: brightness(1.5) drop-shadow(0 0 28px #ffdf45) drop-shadow(0 0 16px #fff9d0); } }
