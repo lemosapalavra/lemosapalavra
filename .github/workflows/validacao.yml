@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'tests/**'
       - 'public/**'
       - 'index.html'
       - 'package*.json'
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   validar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Obter código
         uses: actions/checkout@v4
@@ -38,6 +39,9 @@ jobs:
         # O lockfile atual diverge do package.json. Não altera o repositório.
         run: npm install --no-audit --no-fund
       - name: Compilar aplicativo
+        env:
+          VITE_SUPABASE_URL: https://ci-local.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: test-only-not-a-real-key
         run: npm run build
       - name: Executar testes existentes
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -46,3 +50,15 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npm run lint
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Testar responsividade
+        run: npx playwright test --config=playwright.responsividade.config.ts
+      - name: Guardar evidências de falhas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsividade-falhas
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 3
