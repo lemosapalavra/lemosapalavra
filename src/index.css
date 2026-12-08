@@ -351,3 +351,30 @@ body:has(.lemos-home-viewport) #root, body:has(#aprenda-novo) #root { width:100%
 .lemos-tab-hidden [class*="liaFloat"] {
   animation-play-state: paused !important;
 }
+
+
+/* Harmonia visual: mantém 90px como padrão e adapta somente telas compactas. */
+.lemos-home-viewport .lemos-home-orbit-button {
+  --orbit-diameter: clamp(64px, 13dvh, 90px);
+}
+@media (max-width: 360px) {
+  .lemos-unified-orbit-button { --orbit-diameter: 78px; }
+  [data-lemos-bottom-nav] a, [data-lemos-bottom-nav] button { gap: 2px; }
+  [data-lemos-bottom-nav] a > span:last-of-type,
+  [data-lemos-bottom-nav] button > span:last-of-type { font-size: 9px; }
+}
+@media (max-height: 650px) {
+  .lemos-home-viewport .lemos-home-orbit-button { --orbit-diameter: clamp(48px, 10dvh, 76px); }
+  .lemos-home-viewport .lemos-home-dedication { width: 64px !important; height: 64px !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .lemos-home-viewport .lemos-home-orbit-button { --orbit-diameter: clamp(44px, 12dvh, 60px); }
+  .lemos-home-viewport .lemos-home-dedication { width: 52px !important; height: 52px !important; }
+}
+.lemos-unified-orbit-button:focus-visible,
+.lemos-home-dedication:focus-visible,
+[data-lemos-bottom-nav] a:focus-visible,
+[data-lemos-bottom-nav] button:focus-visible {
+  outline: 3px solid #ffdc71;
+  outline-offset: 2px;
+}
