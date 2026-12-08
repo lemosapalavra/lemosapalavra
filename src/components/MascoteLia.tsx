@@ -282,7 +282,7 @@ export default function MascoteLia() {
         className="touch-none cursor-grab active:cursor-grabbing h-auto flex flex-col items-center gap-1 !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
       >
         <span className={`${liaSize} block animate-[liaFloat_3.4s_ease-in-out_infinite] drop-shadow-[0_0_12px_rgba(255,215,70,.95)]`}>
-          <img src={avatar} alt="LIA" className="w-full h-full object-contain object-bottom" draggable={false} loading="eager" onError={(e) => { if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }} />
+          <img src={avatar} alt="LIA" className="w-full h-full object-contain object-bottom" draggable={false} loading="eager" decoding="async" onError={(e) => { if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }} />
         </span>
         <span className={"sr-only"}>
           Oi, sou a LIA
@@ -319,6 +319,7 @@ export default function MascoteLia() {
       >
         <img
           src={avatar}
+          decoding="async"
           alt="LIA, a mascote que ajuda você a navegar"
           className={`${liaSize} object-contain object-bottom drop-shadow-[0_0_12px_rgba(255,215,70,.95)] animate-[liaFloat_3.4s_ease-in-out_infinite] select-none`}
           onError={(e) => { if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }}
