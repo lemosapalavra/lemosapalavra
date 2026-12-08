@@ -320,8 +320,8 @@ export default function Biblia() {
       <div className="max-w-4xl mx-auto">
         {showBibleMenu && !selectedBook ? (
           <div className="fixed inset-0 z-40 bg-cover bg-center" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,calc(1 - var(--lemos-scenery-opacity))),rgba(255,255,255,calc(1 - var(--lemos-scenery-opacity)))), url('/Bíblia.webp')" }}>
-            <div className="absolute inset-x-0 top-[6%] bottom-0 flex items-center justify-center">
-              <div className="relative w-[min(88vw,480px)] aspect-square">
+            <div className="absolute inset-x-0 top-[6%] bottom-[calc(68px+env(safe-area-inset-bottom,0px))] flex items-center justify-center">
+              <div className="relative w-[min(76vw,480px,calc(100dvh-190px))] aspect-square">
                 {tabs.map((t, i) => {
                   const angle = (-90 + i * 120) * Math.PI / 180;
                   return (
