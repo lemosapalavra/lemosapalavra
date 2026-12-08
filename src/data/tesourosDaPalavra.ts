@@ -29,3 +29,12 @@ export const MATERIAIS: MaterialPremio[] = [
 export function statusForPoints(points: number) {
   return [...STATUS].reverse().find(s => points >= s.min) || STATUS[0];
 }
+
+/** Não confundir saldo de moedas com experiência confirmada. */
+export function rewardState(points: number | null, material: MaterialPremio) {
+  const required = STATUS.find(s => s.id === material.requiredStatus)!;
+  if (points === null || !Number.isSafeInteger(points) || points < 0) return "unknown";
+  if (points < required.min) return "locked";
+  if (!material.url || !/^\/premios\/[a-zA-Z0-9_./%-]+$/.test(material.url) || /(?:\.\.|%)/.test(material.url)) return "preparing";
+  return "available";
+}
