@@ -17,3 +17,13 @@ describe("Experiência verificada", () => {
     expect(verifyActivity("davi-golias",{points:20,completed:true})).toBeNull();
   });
 });
+
+describe("Versículos e palavras",()=>{
+ for(const [id,answers] of [["complete-versiculo",["Pastor","palavra","fortalece","amor","terra"]],["construtor-palavras",["NOÉ","DAVI","DANIEL","MOISÉS","JESUS"]]] as const){
+  it("valida "+id,()=>{
+   expect(verifyActivity(id,[...answers])?.points).toBe(20);
+   expect(verifyActivity(id,answers.slice(1))).toBeNull();
+   expect(verifyActivity(id,[...answers].reverse())).toBeNull();
+  });
+ }
+});
