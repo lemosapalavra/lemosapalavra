@@ -52,21 +52,45 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
  const [mazeStep,setMazeStep]=useState(0);
  const [pairChoice,setPairChoice]=useState<number|null>(null);
  const [pairFound,setPairFound]=useState<number[]>([]);
+ const challenge=useRef<{payload:string;signature:string}|null>(null);
+ const moves=useRef<number[][]>([]);
+ const generation=useRef(0);
+ const [loadingBoard,setLoadingBoard]=useState(false);
+ const [xpStatus,setXpStatus]=useState("");
+ const requested=useRef(false);
+ const startBoard=async()=>{
+  const g=++generation.current;
+  challenge.current=null;moves.current=[];requested.current=false;setXpStatus("");
+  if(game!=="memory"&&game!=="jigsaw"){setLoadingBoard(false);return;}
+  setLoadingBoard(true);
+  try{
+   const {data:session}=await supabase.auth.getSession();
+   if(!session.session)return;
+   const {data,error}=await supabase.functions.invoke("award-activity-points",{body:{action:"start-game",game}});
+   if(g!==generation.current||error||!Array.isArray(data?.board)||typeof data.payload!=="string"||typeof data.signature!=="string")return;
+   if(data.board.length!==(game==="memory"?12:9))return;
+   challenge.current={payload:data.payload,signature:data.signature};
+   if(game==="memory"){setDeck(data.board);setFound([]);setTurned([]);}else{setTiles(data.board);setChosen(null);}
+  }catch{/* local play remains available */}
+  finally{if(g===generation.current)setLoadingBoard(false);}
+ };
  const reset=()=>{
   wordProof.current=[];
   setFishCaught([]);
   setDeck(scramble(12).map(i=>i%6));setTurned([]);setFound([]);
   setTiles(scramble(9));setChosen(null);setRound(0);setLetters([]);
   setSelected(null);setAnswers({});setMazeStep(0);setPairChoice(null);setPairFound([]);
+  void startBoard();
  };
- useEffect(()=>{reset();},[game]);
+ useEffect(()=>{reset();return()=>{++generation.current;};},[game]);
  const currentWord=wordRounds[round%wordRounds.length];
  const shuffledLetters=useMemo(()=>scramble(Array.from(currentWord.answer).length),[round]);
  const doneWord=letters.map(i=>currentWord.answer[shuffledLetters[i]]).join("");
  const gameTitle:Record<GameId,string>={memory:"Memória Bíblica",maze:"Labirinto",jigsaw:"Quebra-Cabeça",wordbuilder:"Construtor de Palavras",quiz:"Quiz Bíblico",pairs:"Ligue os Pares",fishing:"Pescaria Bíblica"};
  const flip=(i:number)=>{
-  if(found.includes(i)||turned.includes(i)||turned.length===2)return;
+  if(loadingBoard||found.includes(i)||turned.includes(i)||turned.length===2)return;
   const next=[...turned,i];setTurned(next);
+  if(next.length===2)moves.current.push(next);
   if(next.length===2 && deck[next[0]]===deck[next[1]]){setFound(prev=>[...prev,...next]);setTurned([]);}
  };
  useEffect(() => {
@@ -75,8 +99,9 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
   return () => window.clearTimeout(timer);
  }, [game, turned]);
  const chooseTile=(i:number)=>{
+  if(loadingBoard)return;
   if(chosen===null){setChosen(i);return;}
-  if(chosen!==i){setTiles(prev=>{const next=[...prev];[next[chosen],next[i]]=[next[i],next[chosen]];return next;});}
+  if(chosen!==i){moves.current.push([chosen,i]);setTiles(prev=>{const next=[...prev];[next[chosen],next[i]]=[next[i],next[chosen]];return next;});}
   setChosen(null);
  };
  const puzzleImage=avatarJesus;
@@ -131,11 +156,28 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
    }
   })();
  }, [game, completed, answers]);
+ useEffect(()=>{
+  if(!completed||loadingBoard||!(game==="memory"||game==="jigsaw")||requested.current)return;
+  const proof=challenge.current;
+  if(!proof){setXpStatus("Moedinhas preservadas. XP requer desafio conectado ao servidor.");return;}
+  requested.current=true;
+  const g=generation.current;
+  setXpStatus("Conferindo experiência...");
+  void (async()=>{
+   try{
+    const {data,error}=await supabase.functions.invoke("award-activity-points",{body:{action:"finish-game",...proof,moves:[...moves.current]}});
+    if(g!==generation.current)return;
+    if(error||typeof data?.awarded!=="boolean"){setXpStatus("XP não confirmado. Jogue novamente para tentar registrar.");return;}
+    setXpStatus(data.awarded?"+20 XP conquistados!":"Experiência já registrada.");
+    window.dispatchEvent(new Event("lemos:reward-experience"));
+   }catch{if(g===generation.current)setXpStatus("XP não confirmado. Suas moedinhas foram preservadas.");}
+  })();
+ },[completed,loadingBoard,game]);
  const latest = useRef({progress:0,completed:false});
  latest.current = {progress,completed};
  useEffect(() => {
-  if (completed) awardProgress(rewardKey, rewardAmount, true, "Atividade concluída! Você recebeu o prêmio integral.");
- }, [completed, rewardKey, rewardAmount]);
+  if (completed && !loadingBoard) awardProgress(rewardKey, rewardAmount, true, "Atividade concluída! Você recebeu o prêmio integral.");
+ }, [completed, rewardKey, rewardAmount, loadingBoard]);
  useEffect(() => {
   return () => {
    if (latest.current.progress > 0 && !latest.current.completed) {
@@ -161,11 +203,12 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
     {fishCaught.length===6 && <p className="mt-4 text-center font-black text-green-700">Parabéns! Você pescou todos os peixinhos!</p>}
     <button onClick={()=>setFishCaught([])} className="mt-4 rounded-full bg-amber-300 px-5 py-2 font-bold">Jogar novamente</button>
    </>}
+   {(game==="memory"||game==="jigsaw")&&<p aria-live="polite" className="text-center text-sm font-bold">{loadingBoard?"Preparando desafio...":xpStatus}</p>}
    {game==="memory" && <>
     <p className="mb-3">Encontre os pares de imagens dos personagens bíblicos.</p>
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{deck.map((id,i)=>{
      const face=turned.includes(i)||found.includes(i);
-     return <button type="button" key={i} disabled={found.includes(i) || turned.includes(i) || turned.length === 2} onClick={()=>flip(i)} aria-label={face?pictures[id].name:"Virar carta"} className={`aspect-square overflow-hidden rounded-xl border-4 ${found.includes(i)?"border-green-500": "border-amber-400"} bg-sky-100`}>
+     return <button type="button" key={i} disabled={loadingBoard || found.includes(i) || turned.includes(i) || turned.length === 2} onClick={()=>flip(i)} aria-label={face?pictures[id].name:"Virar carta"} className={`aspect-square overflow-hidden rounded-xl border-4 ${found.includes(i)?"border-green-500": "border-amber-400"} bg-sky-100`}>
       {face?<img src={pictures[id].src} alt={pictures[id].name} className="h-full w-full object-contain"/>:<span className="text-5xl">📖</span>}
      </button>;
     })}</div>
@@ -175,12 +218,12 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
    {game==="jigsaw" && <>
     <p className="mb-3">Toque em duas peças para trocar de posição e montar a imagem de Jesus.</p>
     <div className="mx-auto grid aspect-square w-full max-w-[420px] grid-cols-3 overflow-hidden rounded-xl border-4 border-amber-400">{tiles.map((piece,i)=>
-     <button key={i} onClick={()=>chooseTile(i)} aria-label={`Peça ${i+1}`} className={`relative overflow-hidden border border-white/60 ${chosen===i?"ring-4 ring-inset ring-yellow-400":""}`}>
+     <button key={i} disabled={loadingBoard} onClick={()=>chooseTile(i)} aria-label={`Peça ${i+1}`} className={`relative overflow-hidden border border-white/60 ${chosen===i?"ring-4 ring-inset ring-yellow-400":""}`}>
       <span className="absolute inset-0" style={{backgroundImage:`url("${puzzleImage}")`,backgroundSize:"300% 300%",backgroundPosition:`${piece%3*50}% ${Math.floor(piece/3)*50}%`}}/>
      </button>
     )}</div>
     {tiles.every((x,i)=>x===i)?<p className="mt-3 text-center font-bold text-green-700">Parabéns! Quebra-cabeça completo!</p>:<p className="mt-3 text-center">Organize as 9 peças para formar a imagem.</p>}
-    <button onClick={()=>setTiles(scramble(9))} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Embaralhar novamente</button>
+    <button onClick={reset} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Embaralhar novamente</button>
    </>}
    {game==="wordbuilder" && <>
     <p className="mb-2 font-bold">{currentWord.hint}</p>
