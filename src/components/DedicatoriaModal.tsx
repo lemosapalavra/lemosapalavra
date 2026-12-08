@@ -10,95 +10,79 @@ import { DEDICATORIA_COINS } from "@/data/coinRewards";
 const dedicatoriaTexts: { aramaic: string; pt: string }[] = [
   {
     "aramaic": "",
-    "pt": "Esta obra nasceu de um coração que mesmo marcado pelas adversidades da vida, jamais deixou de acreditar no amor de Deus."
+    "pt": "Esta obra nasce de um coração que conheceu a dor, enfrentou tribulações, derramou lágrimas, e que jamais deixou de acreditar em Deus."
   },
   {
     "aramaic": "",
-    "pt": "Nasceu do desejo de compartilhar a vida e os ensinamentos de Jesus Cristo, Aquele que é o Caminho, a Verdade e a Vida."
+    "pt": "é dedicado a Deus e a Jesus Cristo, meu único Senhor e Salvador."
   },
   {
     "aramaic": "",
-    "pt": "Dedico a Deus Todo-Poderoso e a Jesus Cristo, meu Senhor e Salvador, que me sustentou quando minhas forças faltaram, me amparou nos momentos de fragilidade e renovou minha esperança diante das incertezas da vida."
+    "pt": "Após sobreviver a cinco avecês, onde aos olhos humanos seria o fim, Deus em sua misericórdia iniciava uma nova história em minha vida."
   },
   {
     "aramaic": "",
-    "pt": "Após sobreviver a cinco AVC´s quando, aos olhos humanos, minha história poderia ter chegado ao fim. Deus, em Sua infinita misericórdia, mostrou-me que ainda havia um propósito, páginas a escrever e uma missão a cumprir."
+    "pt": "Manifestou seu amor através de pessoas que colocou em meu caminho, às quais dedico minha eterna gratidão."
   },
   {
     "aramaic": "",
-    "pt": "Transformou minhas lágrimas em esperança, minhas provações em testemunho e minha vida em uma expressão de Seu infinito amor."
+    "pt": "À minha esposa, Marta a Cuidadora, que jamais soltou minha mão."
   },
   {
     "aramaic": "",
-    "pt": "E nessa caminhada, Deus manifestou Seu cuidado também por meio de pessoas especiais, às quais dedico minha eterna gratidão."
+    "pt": "Ao meu filho, Matheus o Semper Fai, uma das bênçãos da minha vida."
   },
   {
     "aramaic": "",
-    "pt": "À minha esposa, Marta, a Cuidadora, por seu amor, sua dedicação e por segurar minha mão nos momentos em que mais precisei."
+    "pt": "Aos profissionais da saúde, instrumentos da providência divina em meu recomeço."
   },
   {
     "aramaic": "",
-    "pt": "Ao meu filho, Matheus o Semper Fy, parte do meu coração, símbolo de amor, força e fidelidade."
+    "pt": "À minha amiga Eliete do 54, a Salvadora, e ao seu esposo Sr. Livaldo, gestos de amor que levarei comigo por toda a vida."
   },
   {
     "aramaic": "",
-    "pt": "Aos profissionais da saúde, cujas mãos, dedicação e conhecimento contribuíram para minha recuperação."
+    "pt": "À minha irmã Marisa e à minha mãe Rejane, ambas por consideração, família por amor."
   },
   {
     "aramaic": "",
-    "pt": "À minha irmã, Marisa, e à minha mãe, Rejane, ambas por consideração, porque os mais belos laços da vida nem sempre são escritos pelo sangue, mas pelo amor."
+    "pt": "E com saudade, à memória do meu pai de consideração, Sr. Arlindo Francisco de Lemos, o eterno Arlindo de Jé."
   },
   {
     "aramaic": "",
-    "pt": "À minha grande amiga, Eliete, a Salvadora, e a seu esposo, Sr. Livaldo, do 54, minha profunda e eterna gratidão. palavras jamais serão suficientes para expressar."
+    "pt": "Deus coloca e tira pessoas de nossas vidas, para cumprir o seu propósito, mas elas jamais deixam de viver em nossos corações."
   },
   {
     "aramaic": "",
-    "pt": "E com o coração envolvido pela saudade, à memória do Sr. Arlindo Francisco de Lemos, o eterno Arlindo de Jé. Existem pessoas que partem de nossa presença, mas jamais deixam de viver dentro de nós."
+    "pt": "Esta obra tem um único objetivo: o de alcançar corações."
   },
   {
     "aramaic": "",
-    "pt": "Que esta obra seja uma pequena semente de fé, plantada no coração de cada criança, de cada jovem e de cada família."
+    "pt": "Se por meio dela uma única criança conhecer Jesus, ou uma única alma se aproximar de Deus, então o objetivo terá sido alcançado."
   },
   {
     "aramaic": "",
-    "pt": "Que por meio dela, muitos descubram que Jesus continua transformando vidas, enxugando lágrimas, restaurando corações e renovando esperanças."
+    "pt": "Esta é uma obra que carrega minhas cicatrizes, e é o meu testemunho de vida e de gratidão a Deus."
   },
   {
     "aramaic": "",
-    "pt": "Se, através desta obra, uma única criança aprender a amar Jesus, um coração ferido reencontrar a esperança ou uma única alma se aproximar de Deus..."
+    "pt": "Sou agradecido ao Senhor, pela graça de recomeçar, pela bênção derramada e pelo privilégio de ainda poder servir-te."
   },
   {
     "aramaic": "",
-    "pt": "Então, cada lágrima derramada, cada batalha enfrentada e cada provação vivida terão valido a pena."
+    "pt": "Que os frutos deste projeto seja eternamente para a tua glória."
   },
   {
     "aramaic": "",
-    "pt": "Esta obra carrega um pouco da minha história, das minhas lágrimas, da minha fé e de toda a minha gratidão."
-  },
-  {
-    "aramaic": "",
-    "pt": "É mais do que um projeto.\nÉ a minha fé transformada em missão.\nÉ o testemunho da misericórdia de Deus em minha vida.\nÉ a minha maneira de dizer:"
-  },
-  {
-    "aramaic": "",
-    "pt": "Obrigado Senhor, por me permitir ainda estar aqui e servir-Te."
-  },
-  {
-    "aramaic": "",
-    "pt": "Que jamais seja para a minha glória, mas sempre para a Tua."
-  },
-  {
-    "aramaic": "",
-    "pt": "A Deus, toda a honra, toda a glória e todo o louvor, hoje, amanhã e pelos séculos dos séculos."
-  },
-  {
-    "aramaic": "",
-    "pt": "Amém!"
+    "pt": "Ao Senhor, toda a honra, e toda a glória agora e para sempre, Amém!"
   },
   {
     "aramaic": "",
     "pt": "{{signature}}Marcello Borbas{{/signature}}"
+  },
+  {
+    "aramaic": "",
+    "pt": "Visionário e amante das Sagradas Escrituras"
   }
 ];
 
@@ -164,17 +148,9 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
 
   const [progress, setProgress] = useState(0);
   const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
-  // Speech intervals measured from the original 213.168-second recording.
-  const intervals = [
-    [[0.18,7.95]], [[8.79,16.23]], [[17.10,30.39]],
-    [[31.23,38.10],[38.91,47.01]], [[47.82,55.59]], [[56.40,64.71]],
-    [[65.43,74.31]], [[75.12,82.26]], [[83.10,90.06]], [[90.90,102.24]],
-    [[103.05,115.98]], [[116.79,124.20],[125.01,130.89]],
-    [[131.73,139.59]], [[140.43,148.14]], [[149.07,151.29],[152.10,162.21]],
-    [[163.02,170.22]], [[171.03,177.96]], [[178.77,180.54],[181.38,188.04],[188.85,190.77]],
-    [[191.58,196.29]], [[197.07,200.82]], [[201.63,208.65]], [[209.49,210.12]], [[210.90,212.76]]
-  ];
-  const time = progress * 213.168;
+  // Pausas detectadas na gravação de 138,072 s; palavras estimadas dentro de cada trecho.
+  const intervals = [[[0,9.497]],[[10.512,15.163]],[[16.203,25.19]],[[26.235,33.099]],[[34.126,38.836]],[[39.877,44.57]],[[45.617,50.944]],[[51.991,61.504]],[[62.546,68.617]],[[69.668,77.547]],[[78.575,87.309]],[[88.317,92.711]],[[93.72,102.575]],[[103.644,110.115]],[[111.15,119.131]],[[120.149,124.073]],[[125.11,130.292]],[[131.335,132.732]],[[133.781,137.114]]];
+  const time = progress;
   const activeParagraph = intervals.findIndex(parts => time >= parts[0][0] && time < parts[parts.length-1][1]);
   const parts = intervals[activeParagraph] || [];
   const speechLength = parts.reduce((sum,[a,b])=>sum+b-a,0);
@@ -203,13 +179,13 @@ export default function DedicatoriaModal({ open: externalOpen, onOpenChange }: D
     if (stopRef.current) return;
     setProgress(0);
     setSpeaking(true);
-    const audio = new Audio("/audio/lia/dedicatoria.mp3?v=20261207");
+    const audio = new Audio("/audio/lia/dedicatoria.mp3?v=07cfee48");
     const finish = () => { cancelAnimationFrame(frame); setSpeaking(false); stopRef.current = null; };
     let frame = 0;
-    const tick = () => { if (Number.isFinite(audio.duration) && audio.duration > 0) setProgress(Math.min(1, audio.currentTime / audio.duration)); frame = requestAnimationFrame(tick); };
+    const tick = () => { if (Number.isFinite(audio.duration) && audio.duration > 0) setProgress(audio.currentTime); frame = requestAnimationFrame(tick); };
     audio.onplaying = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); };
     audio.onpause = () => cancelAnimationFrame(frame);
-    audio.onended = () => { setProgress(1); finish(); awardOnce("dedicatoria:lida", DEDICATORIA_COINS, "Você leu a Dedicatória!"); };
+    audio.onended = () => { setProgress(audio.currentTime); finish(); awardOnce("dedicatoria:lida", DEDICATORIA_COINS, "Você leu a Dedicatória!"); };
     audio.onerror = finish;
     stopRef.current = () => { audio.pause(); audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.onpause = null; cancelAnimationFrame(frame); };
     void audio.play().catch(finish);
