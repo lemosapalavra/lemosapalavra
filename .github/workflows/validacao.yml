@@ -1,0 +1,48 @@
+name: Validação técnica
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package*.json'
+      - '*config.*'
+      - '.github/workflows/validacao.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validacao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Instalar dependências
+        id: install
+        # O lockfile atual diverge do package.json. Não altera o repositório.
+        run: npm install --no-audit --no-fund
+      - name: Compilar aplicativo
+        run: npm run build
+      - name: Executar testes existentes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+      - name: Verificar lint (diagnóstico)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npm run lint
