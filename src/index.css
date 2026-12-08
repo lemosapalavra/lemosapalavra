@@ -341,3 +341,13 @@ body:has(.lemos-home-viewport) #root, body:has(#aprenda-novo) #root { width:100%
 #lovable-badge, lovable-badge, [data-lovable-badge] { display: none !important; }
 
 :root { --lemos-orbit-center-x: 50%; --lemos-orbit-center-y: 53%; }
+
+
+/* Pausa efeitos contínuos fora da aba ativa, sem alterar o visual em uso. */
+.lemos-tab-hidden .lemos-unified-orbit-image,
+.lemos-tab-hidden .lemos-home-dedication,
+.lemos-tab-hidden .album-orbit,
+.lemos-tab-hidden .album-orbit-second,
+.lemos-tab-hidden [class*="liaFloat"] {
+  animation-play-state: paused !important;
+}
