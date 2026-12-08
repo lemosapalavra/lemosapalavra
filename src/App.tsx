@@ -10,7 +10,7 @@ import ShareButton from "@/components/ShareButton";
 import MascoteLia from "@/components/MascoteLia";
 import UserCorner from "@/components/UserCorner";
 import LemosBottomNav from "@/components/LemosBottomNav";
-import Index from "./pages/Index.tsx";
+const Index = lazy(() => import("./pages/Index.tsx"));
 import { useAnalyticsTracker } from "@/hooks/useAnalyticsTracker";
 import { supabase } from "@/integrations/supabase/client";
 import { needsGlobalLogout, markGlobalLogoutDone, clearLocalSession } from "@/lib/sessionReset";
@@ -112,13 +112,15 @@ const AuthBootstrap = () => {
       window.dispatchEvent(new Event("lemos_admin_change"));
     }
 
-    const hydrate = async (userId: string, email: string | null, metadata: Record<string, any> = {}) => {
+    let generation = 0;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const hydrate = async (version: number, userId: string, email: string | null, metadata: Record<string, any> = {}) => {
       const { data: profile } = await supabase
         .from("profiles")
         .select("name, age_range, phone, role, avatar, email, created_at")
         .eq("id", userId)
         .maybeSingle();
-      if (cancelled) return;
+      if (cancelled || version !== generation) return;
       let existing: Record<string, any> = {};
       try {
         const raw = localStorage.getItem("lemos_user");
@@ -142,18 +144,21 @@ const AuthBootstrap = () => {
       window.dispatchEvent(new Event("lemos_admin_change"));
     };
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "TOKEN_REFRESHED") return;
+      const version = ++generation;
+      clearTimeout(pending);
       if (event === "SIGNED_OUT") {
         localStorage.removeItem("lemos_user");
         localStorage.removeItem("lemos_admin_mode");
         window.dispatchEvent(new Event("lemos_admin_change"));
         return;
       }
-      if (session?.user) hydrate(session.user.id, session.user.email, session.user.user_metadata || {});
+      const user = session?.user;
+      if (user) pending = setTimeout(() => {
+        void hydrate(version, user.id, user.email ?? null, user.user_metadata || {}).catch(() => {});
+      }, 0);
     });
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user) hydrate(data.session.user.id, data.session.user.email, data.session.user.user_metadata || {});
-    });
-    return () => { cancelled = true; sub.subscription.unsubscribe(); };
+    return () => { cancelled = true; clearTimeout(pending); sub.subscription.unsubscribe(); };
   }, []);
   return null;
 };
@@ -269,73 +274,13 @@ const AuthAwareDecorations = () => {
 };
 
 
-/** Som leve para ícones ilustrados; sem download de áudio.
- *  Navegadores só permitem som após a primeira interação do usuário. */
-const IconClickSounds = () => {
-  useEffect(() => {
-    let ctx: AudioContext | null = null;
-    let lastHover = 0;
-    let lastIcon: Element | null = null;
-    const getIcon = (target: EventTarget | null): Element | null => {
-      if (!(target instanceof Element)) return null;
-      const item = target.closest('button, a, [role="button"]');
-      if (!item || item.matches(':disabled, [aria-disabled="true"]')) return null;
-      return item.querySelector('img') || item.classList.contains("home-image-hotspot") ? item : null;
-    };
-    const sound = (hover: boolean) => {
-      try {
-        ctx ||= new AudioContext();
-        const play = () => {
-          if (!ctx || ctx.state !== "running") return;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const now = ctx.currentTime;
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(hover ? 740 : 590, now);
-          osc.frequency.exponentialRampToValueAtTime(hover ? 940 : 880, now + .07);
-          gain.gain.setValueAtTime(.0001, now);
-          gain.gain.exponentialRampToValueAtTime(hover ? .022 : .05, now + .008);
-          gain.gain.exponentialRampToValueAtTime(.0001, now + .105);
-          osc.connect(gain).connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + .11);
-        };
-        if (ctx.state !== "running") void ctx.resume().then(play).catch(() => {});
-        else play();
-      } catch { /* Som opcional: navegação nunca deve falhar */ }
-    };
-    const click = (e: MouseEvent) => {
-      if (getIcon(e.target)) sound(false);
-    };
-    const pointer = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      const icon = getIcon(e.target);
-      if (!icon) { lastIcon = null; return; }
-      if (icon === lastIcon) return;
-      lastIcon = icon;
-      const now = Date.now();
-      if (now - lastHover < 100) return;
-      lastHover = now;
-      sound(true);
-    };
-    document.addEventListener("click", click, true);
-    document.addEventListener("pointerover", pointer, true);
-    return () => {
-      document.removeEventListener("click", click, true);
-      document.removeEventListener("pointerover", pointer, true);
-      if (ctx) void ctx.close();
-    };
-  }, []);
-  return null;
-};
-
+// Sons globais centralizados em main.tsx.
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <IconClickSounds />
         <AutoUpdater />
         <AuthBootstrap />
         <AnalyticsTracker />
