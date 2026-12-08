@@ -1,3 +1,4 @@
+import { submitActivityExperience } from "@/lib/submitActivityExperience";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { awardProgress } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
@@ -43,6 +44,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
  const [found,setFound]=useState<number[]>([]);
  const [tiles,setTiles]=useState<number[]>([]);
  const [chosen,setChosen]=useState<number|null>(null);
+ const wordProof=useRef<string[]>([]);
  const [round,setRound]=useState(0);
  const [letters,setLetters]=useState<number[]>([]);
  const [selected,setSelected]=useState<number|null>(null);
@@ -51,6 +53,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
  const [pairChoice,setPairChoice]=useState<number|null>(null);
  const [pairFound,setPairFound]=useState<number[]>([]);
  const reset=()=>{
+  wordProof.current=[];
   setFishCaught([]);
   setDeck(scramble(12).map(i=>i%6));setTurned([]);setFound([]);
   setTiles(scramble(9));setChosen(null);setRound(0);setLetters([]);
@@ -187,7 +190,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
     {letters.length===currentWord.answer.length && <p className={`mt-3 font-bold ${doneWord===currentWord.answer?"text-green-700":"text-red-700"}`}>{doneWord===currentWord.answer?"Muito bem! Palavra correta!":"Tente outra ordem para as letras."}</p>}
     <div className="mt-4 flex flex-wrap gap-2">
      <button onClick={()=>setLetters([])} className="rounded-full bg-amber-200 px-4 py-2 font-bold">Recomeçar palavra</button>
-     {doneWord===currentWord.answer && <button onClick={()=>{setRound(r=>r+1);setLetters([]);}} className="rounded-full bg-green-700 px-4 py-2 font-bold text-white">Próxima palavra</button>}
+     {doneWord===currentWord.answer && <button onClick={()=>{if(round>=wordRounds.length||doneWord!==currentWord.answer)return;wordProof.current[round]=doneWord;if(round===wordRounds.length-1)void submitActivityExperience("construtor-palavras",[...wordProof.current]);setRound(r=>r+1);setLetters([]);}} className="rounded-full bg-green-700 px-4 py-2 font-bold text-white">Próxima palavra</button>}
     </div>
    </>}
    {game==="quiz" && <>
