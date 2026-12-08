@@ -107,6 +107,14 @@ const installContentProtection = () => {
 };
 installContentProtection();
 
+// Suspende somente animações decorativas contínuas quando a aba está oculta.
+const syncAnimationVisibility = () => {
+  document.documentElement.classList.toggle("lemos-tab-hidden", document.hidden);
+};
+document.addEventListener("visibilitychange", syncAnimationVisibility);
+syncAnimationVisibility();
+
+
 
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
