@@ -72,6 +72,42 @@ const installInteractionSounds = () => {
 
 installInteractionSounds();
 
+ // Proteção de conteúdo público; não é DRM. Preserva edição e jogos.
+const installContentProtection = () => {
+  const editable = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
+  const isEditable = (target: EventTarget | null) =>
+    target instanceof Element && Boolean(target.closest(editable));
+  const style = document.createElement("style");
+  style.id = "lemos-content-protection";
+  style.textContent = `
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    body input, body textarea, body select, body [contenteditable]:not([contenteditable="false"]), body [role="textbox"] {
+      -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+    }
+    body img { -webkit-user-drag: none; }
+  `;
+  document.head.appendChild(style);
+  for (const type of ["copy", "cut", "paste", "contextmenu"] as const) {
+    document.addEventListener(type, (event) => {
+      if (!isEditable(event.target)) event.preventDefault();
+    }, { capture: true });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (!(event.ctrlKey || event.metaKey) || isEditable(event.target)) return;
+    if (["c", "v", "x", "a"].includes(event.key.toLowerCase())) event.preventDefault();
+  }, { capture: true });
+  document.addEventListener("dragstart", (event) => {
+    const target = event.target;
+    // Mantém peças arrastáveis de jogos e outros controles explícitos.
+    if (target instanceof Element && target.closest("img") &&
+        !target.closest('[draggable="true"]') && !isEditable(target)) {
+      event.preventDefault();
+    }
+  }, { capture: true });
+};
+installContentProtection();
+
+
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
     <App />
