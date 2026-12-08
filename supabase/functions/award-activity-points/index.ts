@@ -1,3 +1,4 @@
+import { issueChallenge, verifyChallenge } from "../_shared/gameChallenge.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { verifyActivity } from "../_shared/activityExperience.ts";
@@ -28,7 +29,13 @@ Deno.serve(async (req) => {
     } = await authClient.auth.getUser();
     if (error || !user) return new Response("Unauthorized", { status: 401, headers: cors });
     const body = await req.json();
-    const verified = verifyActivity(body.activityId, body.answers);
+    if (body.action === "start-game") {
+      if (body.game !== "memory" && body.game !== "jigsaw") return Response.json({error:"Invalid game"},{status:422,headers:cors});
+      return Response.json(await issueChallenge(user.id,body.game,service),{headers:cors});
+    }
+    const verified = body.action === "finish-game"
+      ? await verifyChallenge(user.id,body.payload,body.signature,body.moves,service)
+      : verifyActivity(body.activityId, body.answers);
     if (!verified) return Response.json({ awarded: false, reason: "incomplete_or_incorrect" }, { status: 422, headers: cors });
     const admin = createClient(url, service);
     const { data, error: awardError } = await admin.rpc("award_verified_activity_points", {
