@@ -14,7 +14,8 @@ async function fetchCurrentBuildId(): Promise<string | null> {
     const res = await fetch(`/?_v=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return null;
     const html = await res.text();
-    const matches = Array.from(html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)).map((m) => m[1]);
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const matches = Array.from(parsed.querySelectorAll<HTMLScriptElement>('script[type="module"][src]')).map(s => s.getAttribute("src") || "").filter(u => u.includes("/assets/"));
     if (!matches.length) return null;
     return matches.sort().join("|");
   } catch {
@@ -24,12 +25,8 @@ async function fetchCurrentBuildId(): Promise<string | null> {
 
 function loadedBuildId(): string {
   const urls: string[] = [];
-  document.querySelectorAll<HTMLScriptElement>("script[src]").forEach((s) => {
+  document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]').forEach((s) => {
     const u = s.getAttribute("src") || "";
-    if (u.includes("/assets/")) urls.push(u);
-  });
-  document.querySelectorAll<HTMLLinkElement>('link[href]').forEach((l) => {
-    const u = l.getAttribute("href") || "";
     if (u.includes("/assets/")) urls.push(u);
   });
   return urls.sort().join("|");
@@ -52,7 +49,7 @@ async function clearCaches() {
 
 /** Não interrompe o usuário: vídeo/áudio tocando, tela cheia ou modal aberto. */
 function isBusy(): boolean {
-  if (document.fullscreenElement) return true;
+  if (document.fullscreenElement || document.querySelector('[role="dialog"][aria-modal="true"]')) return true;
   const media = Array.from(document.querySelectorAll<HTMLMediaElement>("video, audio"));
   if (media.some((m) => !m.paused && !m.ended)) return true;
   // Qualquer player em iframe com tela cheia habilitada não pode ser interrompido.
@@ -66,7 +63,7 @@ async function checkForUpdate() {
   const current = loadedBuildId();
   if (!current) return;
   const remote = await fetchCurrentBuildId();
-  if (!remote || remote === current) return;
+  if (!remote || remote === current || isBusy() || document.visibilityState === "hidden") return;
 
   // trava anti-loop: no máximo um reload automático por sessão
   if (sessionStorage.getItem(RELOAD_FLAG)) return;
@@ -81,18 +78,27 @@ async function checkForUpdate() {
 export function startAutoUpdate(): () => void {
   if (import.meta.env.DEV) return () => {};
 
-  // Verifica ao abrir, ao voltar para a aba e periodicamente.
-  checkForUpdate();
+  // Adia a verificação para não competir com o carregamento inicial.
+  let lastCheck = 0;
+  let running = false;
+  const run = async () => {
+    if (running || Date.now() - lastCheck < 60_000 || document.visibilityState === "hidden" || isBusy()) return;
+    running = true;
+    lastCheck = Date.now();
+    try { await checkForUpdate(); } finally { running = false; }
+  };
+  const initial = window.setTimeout(run, 15_000);
   const onVisible = () => {
-    if (document.visibilityState === "visible") checkForUpdate();
+    if (document.visibilityState === "visible") void run();
   };
   document.addEventListener("visibilitychange", onVisible);
   window.addEventListener("focus", onVisible);
-  const id = window.setInterval(checkForUpdate, CHECK_INTERVAL);
+  const id = window.setInterval(run, CHECK_INTERVAL);
 
   return () => {
     document.removeEventListener("visibilitychange", onVisible);
     window.removeEventListener("focus", onVisible);
     window.clearInterval(id);
+    window.clearTimeout(initial);
   };
 }
