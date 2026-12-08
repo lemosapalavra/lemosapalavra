@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Play, Lock, LockOpen } from "lucide-react";
 import ColonialVideoFrame from "@/components/ColonialVideoFrame";
 import { normalizeVideo } from "@/lib/videoEmbed";
@@ -53,6 +53,28 @@ export default function Louvores() {
     setViewed(prev => { const next = { ...prev, [`ouca:${item.id}`]: true }; localStorage.setItem("lemos_media_viewed", JSON.stringify(next)); return next; });
     awardOnce(`ouca:${item.id}`, category === "louvores" ? COINS.louvor : COINS.musica, `Você assistiu "${item.title}"`);
   };
+  const playerFrame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (!playing) return;
+    const media = normalizeVideo(playing.src || "", true);
+    if (media.kind !== "vimeo" && media.kind !== "bunny") return;
+    const frame = playerFrame.current;
+    if (!frame) return;
+    const origin = new URL(media.embedUrl).origin;
+    const subscribe = () => frame.contentWindow?.postMessage(JSON.stringify({method:"addEventListener",value:"ended"}), origin);
+    const receive = (event: MessageEvent) => {
+      if (event.source !== frame.contentWindow || event.origin !== origin) return;
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data?.event === "ready") subscribe();
+        if (data?.event === "ended") completeVideo(playing, playingCategory);
+      } catch { /* ignore unrelated messages */ }
+    };
+    frame.addEventListener("load", subscribe);
+    window.addEventListener("message", receive);
+    subscribe();
+    return () => { frame.removeEventListener("load", subscribe); window.removeEventListener("message", receive); };
+  }, [playing, playingCategory]);
   const featured = useMemo(() => config.musicas.find(item => item.title.toLocaleLowerCase("pt-BR").includes("ele é o meu irmão") && item.enabled !== false), [config]);
 
   if (playing) {
@@ -61,7 +83,7 @@ export default function Louvores() {
       <div className="fixed inset-0 z-50 bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
         <VideoSideActions videoId={`ouca:${playing.id}`} />
         {playing.src ? (
-          <ColonialVideoFrame variant={playingCategory === "louvores" ? "silver" : "green"} aspect="9/16">{media.kind === "mp4" ? <video src={playing.src} poster={playing.poster} className="w-full h-full bg-black object-contain" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="metadata" onEnded={() => completeVideo(playing, playingCategory)} /> : <iframe src={media.embedUrl} title={playing.title} className="w-full h-full bg-black" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}</ColonialVideoFrame>
+          <ColonialVideoFrame variant={playingCategory === "louvores" ? "silver" : "green"} aspect="9/16">{media.kind === "mp4" ? <video src={playing.src} poster={playing.poster} className="w-full h-full bg-black object-contain" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="metadata" onEnded={() => completeVideo(playing, playingCategory)} /> : <iframe ref={playerFrame} src={media.embedUrl} title={playing.title} className="w-full h-full bg-black" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}</ColonialVideoFrame>
         ) : (
           <div className="max-w-md mx-auto text-center text-white p-6">
             <h2 className="font-display text-3xl font-bold mb-3">Vídeo em atualização</h2>
