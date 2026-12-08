@@ -241,7 +241,7 @@ export default function Album() {
         {/* Volumes orbitam o centro da tela. */}
         <div className="absolute inset-0 pointer-events-none album-orbit-field">
           <style>{`
-            .album-orbit-field { --album-radius: max(70px, min(32vw, calc((100dvh - 340px) / 2), 210px)); }
+            .album-orbit-field { --album-radius: max(48px, min(32vw, calc((100dvh - 260px) / 2), 210px)); }
             .album-orbit-field .album-orbit { left:var(--lemos-orbit-center-x); top:var(--lemos-orbit-center-y); animation: albumRevolve 90s linear infinite; transform-origin:center; }
             .album-orbit-field .album-orbit-second { animation-delay:-45s; }
             @keyframes albumRevolve { from { transform:translate(-50%,-50%) rotate(0deg) translateX(var(--album-radius)) rotate(0deg); } to { transform:translate(-50%,-50%) rotate(360deg) translateX(var(--album-radius)) rotate(-360deg); } }
