@@ -120,25 +120,30 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
   };
  }, [activityReward]);
  const [xpState,setXpState]=useState<"idle"|"pending"|"awarded"|"registered"|"retry"|"guest">("idle");
- const xpRequest=useRef(false);
+ const xpRequest=useRef(new Set<string>());
+ const xpGeneration=useRef(0);
  const submitExperience=async()=>{
   const id=index===null?null:experienceIds[index];
-  if(!id||!activityCompleted||!current?.questions||xpRequest.current)return;
-  xpRequest.current=true;
-  setXpState("pending");
+  if(!id||!activityCompleted||!current?.questions||xpRequest.current.has(id))return;
+  const generation=xpGeneration.current;
+  const update=(state:typeof xpState)=>{if(generation===xpGeneration.current)setXpState(state);};
+  xpRequest.current.add(id);
+  update("pending");
   try {
    const {data:auth,error:authError}=await supabase.auth.getUser();
-   if(authError||!auth.user){setXpState("guest");return;}
+   if(authError||!auth.user){update("guest");return;}
    const {data,error}=await supabase.functions.invoke("award-activity-points",{body:{activityId:id,answers:current.questions.map((_,i)=>answers[i])}});
-   if(error||typeof data?.awarded!=="boolean"){setXpState("retry");return;}
-   setXpState(data.awarded?"awarded":"registered");
+   if(error||typeof data?.awarded!=="boolean"){update("retry");return;}
+   update(data.awarded?"awarded":"registered");
    window.dispatchEvent(new Event("lemos:reward-experience"));
-  } catch {setXpState("retry");}
-  finally {xpRequest.current=false;}
+  } catch {update("retry");}
+  finally {xpRequest.current.delete(id);}
  };
  useEffect(()=>{
+  ++xpGeneration.current;
   setXpState("idle");
   if(activityCompleted&&index!==null&&experienceIds[index])void submitExperience();
+  return ()=>{++xpGeneration.current;};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[activityCompleted,index]);
  const dayNumber = Math.floor(Date.now() / 86400000);
