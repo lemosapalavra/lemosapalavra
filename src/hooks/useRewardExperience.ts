@@ -1,30 +1,50 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Leitura somente: o navegador não pode conceder pontos a si mesmo. */
+/** Leitura somente: pontos confirmados pelo servidor. */
 export function useRewardExperience() {
   const [points, setPoints] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
+    let generation = 0;
+    let timer: ReturnType<typeof setTimeout>;
     const refresh = async () => {
-      if (active) setLoading(true);
-      const { data: auth } = await supabase.auth.getUser();
+      const request = ++generation;
       if (!active) return;
-      if (!auth.user) { setPoints(null); setLoading(false); return; }
-      // Tabela nova pode ainda não existir no ambiente publicado.
-      const result = await (supabase as any).from("user_points")
-        .select("total_points").eq("user_id", auth.user.id).maybeSingle();
-      if (!active) return;
-      setPoints(result.error ? null : Number(result.data?.total_points ?? 0));
-      setLoading(false);
+      setLoading(true);
+      try {
+        const { data: auth } = await supabase.auth.getUser();
+        if (!active || request !== generation) return;
+        if (!auth.user) { setPoints(null); return; }
+        const result = await (supabase as any).from("user_points")
+          .select("total_points").eq("user_id", auth.user.id).maybeSingle();
+        if (!active || request !== generation) return;
+        const value = Number(result.data?.total_points ?? 0);
+        setPoints(result.error || !Number.isSafeInteger(value) || value < 0 ? null : value);
+      } catch {
+        if (active && request === generation) setPoints(null);
+      } finally {
+        if (active && request === generation) setLoading(false);
+      }
     };
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(() => void refresh(), 0); };
     void refresh();
-    const { data: subscription } = supabase.auth.onAuthStateChange(() => { void refresh(); });
-    const onFocus = () => { void refresh(); };
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("lemos:reward-experience", onFocus);
-    return () => { active = false; subscription.subscription.unsubscribe(); window.removeEventListener("focus", onFocus); window.removeEventListener("lemos:reward-experience", onFocus); };
+    const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "TOKEN_REFRESHED") return;
+      ++generation;
+      setPoints(null);
+      setLoading(true);
+      schedule();
+    });
+    window.addEventListener("focus", schedule);
+    window.addEventListener("lemos:reward-experience", schedule);
+    return () => {
+      active = false; ++generation; clearTimeout(timer);
+      subscription.subscription.unsubscribe();
+      window.removeEventListener("focus", schedule);
+      window.removeEventListener("lemos:reward-experience", schedule);
+    };
   }, []);
   return { points, loading };
 }
