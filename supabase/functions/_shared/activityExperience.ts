@@ -51,6 +51,11 @@ const ids = ["davi-golias","tempestade-vf","zaqueu","samaritano",null,null,"quem
 /** Pure server-side validation. No database writes. Stable IDs must not be reused. */
 export function verifyActivity(id: unknown, submitted: unknown) {
   if (typeof id !== "string" || !Array.isArray(submitted)) return null;
+  const fixed = id === "complete-versiculo" ? ["Pastor","palavra","fortalece","amor","terra"] : id === "construtor-palavras" ? ["NOÉ","DAVI","DANIEL","MOISÉS","JESUS"] : null;
+  if (fixed) {
+    if (submitted.length !== fixed.length || !fixed.every((answer,i)=>submitted[i]===answer)) return null;
+    return {activityKey:"aprenda:"+id, completionKey:"v1", points:20};
+  }
   const index = ids.findIndex(key => key === id);
   const activity = activities[index];
   if (!activity || activity.kind === "memory" || !activity.questions?.length) return null;
