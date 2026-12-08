@@ -10,27 +10,27 @@ import { DEDICATORIA_COINS } from "@/data/coinRewards";
 const dedicatoriaTexts: { aramaic: string; pt: string }[] = [
   {
     "aramaic": "",
-    "pt": "Esta obra nasce de um coração que conheceu a dor, enfrentou tribulações, derramou lágrimas, e que jamais deixou de acreditar em Deus."
+    "pt": "Esta obra nasce de um coração que conheceu a dor, enfrentou tribulações, derramou lágrimas,\ne que jamais deixou de acreditar em Deus."
   },
   {
     "aramaic": "",
-    "pt": "é dedicado a Deus e a Jesus Cristo, meu único Senhor e Salvador."
+    "pt": "É dedicado a Deus e a Jesus Cristo, meu único Senhor e Salvador."
   },
   {
     "aramaic": "",
-    "pt": "Após sobreviver a cinco avecês, onde aos olhos humanos seria o fim, Deus em sua misericórdia iniciava uma nova história em minha vida."
+    "pt": "Após sobreviver a cinco AVC´s, onde aos olhos humanos seria o fim, Deus em sua misericórdia iniciava uma nova história em minha vida."
   },
   {
     "aramaic": "",
-    "pt": "Manifestou seu amor através de pessoas que colocou em meu caminho, às quais dedico minha eterna gratidão."
+    "pt": "Manifestou seu amor através de pessoas que colocou em meu caminho,\nàs quais dedico minha eterna gratidão."
   },
   {
     "aramaic": "",
-    "pt": "À minha esposa, Marta a Cuidadora, que jamais soltou minha mão."
+    "pt": "À minha esposa, Marta ( Cuidadora ) que jamais soltou minha mão."
   },
   {
     "aramaic": "",
-    "pt": "Ao meu filho, Matheus o Semper Fai, uma das bênçãos da minha vida."
+    "pt": "Ao meu filho, Matheus ( Semper Fy )  uma das bênçãos da minha vida."
   },
   {
     "aramaic": "",
@@ -38,7 +38,7 @@ const dedicatoriaTexts: { aramaic: string; pt: string }[] = [
   },
   {
     "aramaic": "",
-    "pt": "À minha amiga Eliete do 54, a Salvadora, e ao seu esposo Sr. Livaldo, gestos de amor que levarei comigo por toda a vida."
+    "pt": "À minha amiga Eliete do 54, ( a Salvadora ), e ao seu esposo Sr. Livaldo,\ngestos de amor que levarei comigo por toda a vida."
   },
   {
     "aramaic": "",
@@ -46,27 +46,27 @@ const dedicatoriaTexts: { aramaic: string; pt: string }[] = [
   },
   {
     "aramaic": "",
-    "pt": "E com saudade, à memória do meu pai de consideração, Sr. Arlindo Francisco de Lemos, o eterno Arlindo de Jé."
+    "pt": "E com saudade, à memória do meu pai de consideração,\nSr. Arlindo Francisco de Lemos, o eterno Arlindo de Jé."
   },
   {
     "aramaic": "",
-    "pt": "Deus coloca e tira pessoas de nossas vidas, para cumprir o seu propósito, mas elas jamais deixam de viver em nossos corações."
+    "pt": "Deus coloca e tira pessoas de nossas vidas, para cumprir o seu propósito,\nmas elas jamais deixam de viver em nossos corações."
   },
   {
     "aramaic": "",
-    "pt": "Esta obra tem um único objetivo: o de alcançar corações."
+    "pt": "Esta obra tem um único objetivo:\no de alcançar corações."
   },
   {
     "aramaic": "",
-    "pt": "Se por meio dela uma única criança conhecer Jesus, ou uma única alma se aproximar de Deus, então o objetivo terá sido alcançado."
+    "pt": "Se por meio dela uma única criança conhecer Jesus,\nou uma única alma se aproximar de Deus, então o objetivo terá sido alcançado."
   },
   {
     "aramaic": "",
-    "pt": "Esta é uma obra que carrega minhas cicatrizes, e é o meu testemunho de vida e de gratidão a Deus."
+    "pt": "Esta é uma obra que carrega minhas cicatrizes,\ne é o meu testemunho de vida e de gratidão a Deus."
   },
   {
     "aramaic": "",
-    "pt": "Sou agradecido ao Senhor, pela graça de recomeçar, pela bênção derramada e pelo privilégio de ainda poder servir-te."
+    "pt": "Sou agradecido ao Senhor, pela graça de recomeçar, pela bênção derramada e\npelo privilégio de ainda poder servir-te."
   },
   {
     "aramaic": "",
