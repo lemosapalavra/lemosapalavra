@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { awardProgress } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
 import quemSouEu1 from "@/assets/aprenda/quem-sou-eu-1.webp";
@@ -52,6 +53,7 @@ vf("A Fé de Abraão","Gênesis 12:1–9",[
 quiz("Quiz: Jesus e as Crianças","Marcos 10:13–16",[
 ["Quem foi levado até Jesus?","As crianças",["Os soldados","As crianças","Os comerciantes"]],["Como Jesus recebeu as crianças?","Com carinho",["Com carinho","Com desprezo","Com medo"]],["O que Jesus fez pelas crianças?","Abençoou-as",["Abençoou-as","Ignorou-as","Mandou-as embora"]]])
 ];
+const experienceIds = ["davi-golias","tempestade-vf","zaqueu","samaritano",null,null,"quem-sou-eu-1","quem-sou-eu-2","quem-sou-eu-3","quem-sou-eu-4","ester","daniel","noe-quiz","multidao-quiz","jonas-quiz","tempestade-quiz","nascimento-quiz","mar-vermelho","ovelha-quiz","abraao","criancas-quiz"] as const;
 const weekdayNames = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
 const activityIcons = ["📖","⛵","🌳","❤️","🦁","🌈","👑","🐟","⭐","🕊️","💪","🙏","🚢","🍞","🐋","🌊","👶","🌊","🐑","✨","👧"];
 function shuffle<T,>(arr:T[]):T[]{return [...arr].sort(()=>Math.random()-.5);}
@@ -117,6 +119,28 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
     awardProgress(activityReward, COINS.quiz, false, "Desafio incompleto. Revise e conclua para receber as moedas restantes.");
   };
  }, [activityReward]);
+ const [xpState,setXpState]=useState<"idle"|"pending"|"awarded"|"registered"|"retry"|"guest">("idle");
+ const xpRequest=useRef(false);
+ const submitExperience=async()=>{
+  const id=index===null?null:experienceIds[index];
+  if(!id||!activityCompleted||!current?.questions||xpRequest.current)return;
+  xpRequest.current=true;
+  setXpState("pending");
+  try {
+   const {data:auth,error:authError}=await supabase.auth.getUser();
+   if(authError||!auth.user){setXpState("guest");return;}
+   const {data,error}=await supabase.functions.invoke("award-activity-points",{body:{activityId:id,answers:current.questions.map((_,i)=>answers[i])}});
+   if(error||typeof data?.awarded!=="boolean"){setXpState("retry");return;}
+   setXpState(data.awarded?"awarded":"registered");
+   window.dispatchEvent(new Event("lemos:reward-experience"));
+  } catch {setXpState("retry");}
+  finally {xpRequest.current=false;}
+ };
+ useEffect(()=>{
+  setXpState("idle");
+  if(activityCompleted&&index!==null&&experienceIds[index])void submitExperience();
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[activityCompleted,index]);
  const dayNumber = Math.floor(Date.now() / 86400000);
  const dailyWhoIndex = 6 + (dayNumber % 4);
  const dailyWho = { activityIndex: dailyWhoIndex, icon: quemSouEu1, title: "Quem Sou Eu?" };
@@ -200,6 +224,7 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
     ) : (
      <>
       <p className="font-extrabold text-emerald-800">Você acertou {score} de {total}!</p>
+      {activityCompleted && index!==null && experienceIds[index] && <div className="w-full text-center text-sm font-bold" aria-live="polite">{xpState==="pending"?"Conferindo experiência...":xpState==="awarded"?"+20 XP conquistados!":xpState==="registered"?"Experiência já registrada.":xpState==="guest"?"Entre na sua conta para registrar a experiência.":xpState==="retry"?"Não foi possível registrar XP agora. Suas moedinhas foram preservadas.":""}{(xpState==="retry"||xpState==="guest")&&<button type="button" onClick={()=>void submitExperience()} className="ml-2 underline">Tentar registrar XP</button>}</div>}
       <button onClick={()=>{setAnswers({});setChecked(false);}} className="rounded-full bg-amber-500 px-5 py-2 font-bold">Tentar novamente</button>
      </>
     )}
