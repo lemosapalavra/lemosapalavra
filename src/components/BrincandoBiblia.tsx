@@ -95,10 +95,15 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
   return () => window.removeEventListener("lemos:back", onBack);
  }, [index]);
  const selectCard=(i:number)=>{if(flipped.includes(i)||matched.includes(i)||flipped.length===2)return;const next=[...flipped,i];setFlipped(next);if(next.length===2){setMoves(m=>m+1);if(deck[next[0]].id===deck[next[1]].id){setMatched(m=>[...m,...next]);setFlipped([]);}}};
+ useEffect(() => {
+  if (flipped.length !== 2) return;
+  const timer = window.setTimeout(() => setFlipped([]), 1100);
+  return () => window.clearTimeout(timer);
+ }, [flipped]);
  const current=index===null?null:activities[index];
  const score=current?.questions?.filter((q,i)=>answers[i]===q.answer).length??0;
  const activityReward = index === null ? "" : `activity:learn:${index}`;
- const activityCompleted = Boolean(current && (current.kind === "memory" ? deck.length > 0 && matched.length === deck.length : checked && score === current.questions?.length));
+ const activityCompleted = Boolean(current && (current.kind === "memory" ? deck.length > 0 && matched.length === deck.length : checked && Boolean(current.questions?.length) && score === current.questions?.length));
  const activityStarted = Boolean(current && (current.kind === "memory" ? moves > 0 : Object.keys(answers).length > 0));
  const rewardSnapshot = useRef({started:false,completed:false});
  rewardSnapshot.current = {started:activityStarted,completed:activityCompleted};
