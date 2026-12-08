@@ -80,7 +80,7 @@ export default function MascoteLia() {
   const persistentHelp = onAlbum || onVideos;
   // On content-heavy screens, keep the assistant compact so it does not cover questions or text.
   const compactLia = !onHome;
-  const liaSize = compactLia ? "w-[clamp(132px,36vw,164px)] h-[clamp(132px,36vw,164px)]" : "w-[clamp(120px,41.28vw,196.8px)] h-[clamp(120px,41.28vw,196.8px)]";
+  const liaSize = compactLia ? "w-[clamp(88px,min(29vw,23dvh),164px)] h-[clamp(88px,min(29vw,23dvh),164px)]" : "w-[clamp(120px,41.28vw,196.8px)] h-[clamp(120px,41.28vw,196.8px)]";
   
   const [expanded, setExpanded] = useState(false);
   const [position, setPosition] = useState<{x:number;y:number} | null>(() => {
@@ -91,7 +91,7 @@ export default function MascoteLia() {
   const suppressClick = useRef(false);
   const clampPosition = (x:number,y:number) => {
     const rect = rootRef.current?.getBoundingClientRect();
-    return { x: Math.max(0, Math.min(x, window.innerWidth - (rect?.width || 170))), y: Math.max(0, Math.min(y, window.innerHeight - (rect?.height || 170))) };
+    return { x: Math.max(0, Math.min(x, window.innerWidth - (rect?.width || 170))), y: Math.max(0, Math.min(y, window.innerHeight - (document.querySelector("[data-lemos-bottom-nav]")?.getBoundingClientRect().height || 0) - (rect?.height || 170) - 8)) };
   };
   useEffect(() => {
     const resize = () => setPosition(p => p ? clampPosition(p.x,p.y) : null);
@@ -272,7 +272,7 @@ export default function MascoteLia() {
 
   if (!expanded) {
     return (
-      <div ref={rootRef} style={floatingStyle} data-lemos-lia="" className={`fixed z-[9998] flex flex-col items-center gap-2 ${compactLia ? "left-0 sm:left-1" : "left-[-16px] sm:left-[-12px]"} ${liaPosition}`}>
+      <div ref={rootRef} style={floatingStyle} data-lemos-lia="" className={`fixed z-[9998] flex flex-col items-center gap-2 ${compactLia ? "left-0 sm:left-1" : "left-0 sm:left-1"} ${liaPosition}`}>
       <Button variant="ghost"
         {...dragProps}
         
@@ -296,9 +296,9 @@ export default function MascoteLia() {
 
   return (
     <div ref={rootRef} style={floatingStyle} data-lemos-lia="" 
-      className={`fixed z-[9998] flex flex-col items-start gap-1 ${compactLia ? "left-0 sm:left-1" : "left-[-16px] sm:left-[-12px]"} ${liaPosition}`}>
+      className={`fixed z-[9998] flex flex-col items-start gap-1 ${compactLia ? "left-0 sm:left-1" : "left-0 sm:left-1"} ${liaPosition}`}>
       {/* Balão de fala padrão da LIA: branco, borda dourada e ponta voltada à mascote. */}
-      <div role="dialog" aria-label="Ajuda da LIA" style={position ? {position:"fixed",left:Math.max(8,Math.min(position.x,window.innerWidth-328)),top:position.y>window.innerHeight/2?Math.max(8,position.y-Math.min(window.innerHeight*.42,300)-12):Math.min(window.innerHeight- Math.min(window.innerHeight*.42,300)-8,position.y+(rootRef.current?.offsetHeight || 170)),bottom:"auto"} : undefined} className={`pointer-events-auto absolute left-[38px] bottom-[calc(100%-12px)] z-[9999] w-[min(320px,calc(100vw-54px))] max-h-[min(42dvh,300px)] break-words rounded-[26px] border-[3px] border-amber-400 bg-white/95 p-3 text-slate-900 shadow-[0_5px_22px_rgba(115,66,0,.35)]`}>
+      <div role="dialog" aria-label="Ajuda da LIA" style={position ? {position:"fixed",left:Math.max(8,Math.min(position.x,window.innerWidth-Math.min(320,window.innerWidth-54)-8)),top:position.y>window.innerHeight/2?Math.max(8,position.y-Math.min(window.innerHeight*.42,300)-12):Math.min(window.innerHeight- Math.min(window.innerHeight*.42,300)-8,position.y+(rootRef.current?.offsetHeight || 170)),bottom:"auto"} : undefined} className={`pointer-events-auto absolute left-[38px] bottom-[calc(100%-12px)] z-[9999] w-[min(320px,calc(100vw-54px))] max-h-[min(42dvh,300px)] break-words rounded-[26px] border-[3px] border-amber-400 bg-white/95 p-3 text-slate-900 shadow-[0_5px_22px_rgba(115,66,0,.35)]`}>
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-[15px] left-[27px] h-[26px] w-[26px] rotate-45 border-b-[3px] border-r-[3px] border-amber-400 bg-white" />
         <div className="relative flex items-center justify-end gap-2 border-b border-amber-200 pb-2">
           <div className="flex items-center gap-1">
