@@ -90,6 +90,14 @@ export default function UserCorner() {
     return () => window.removeEventListener("lemos:user-menu", toggle);
   }, []);
   useEffect(() => { setMenu(false); }, [pathname]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (event: Event) => { event.preventDefault(); setMenu(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") close(event); };
+    window.addEventListener("lemos:back", close, true);
+    window.addEventListener("keydown", escape);
+    return () => { window.removeEventListener("lemos:back", close, true); window.removeEventListener("keydown", escape); };
+  }, [menu]);
   const logout = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) return;
