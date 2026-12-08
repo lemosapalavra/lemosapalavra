@@ -31,12 +31,14 @@ export function ensureInitialCoins() {
 }
 
 export function addCoins(n: number) {
+  if (!Number.isSafeInteger(n) || n <= 0) return;
   const u = read();
   u.coins = (u.coins || 0) + n;
   write(u);
 }
 
 export function spendCoins(n: number): boolean {
+  if (!Number.isSafeInteger(n) || n <= 0) return false;
   const u = read();
   if ((u.coins || 0) < n) return false;
   u.coins = (u.coins || 0) - n;
@@ -50,7 +52,7 @@ export function spendCoins(n: number): boolean {
  * Shows a toast notification on success.
  */
 export function awardOnce(key: string, amount: number, label?: string): boolean {
-  if (!key || amount <= 0) return false;
+  if (!key || !Number.isSafeInteger(amount) || amount <= 0) return false;
   const claims = readClaims();
   if (claims[key]) return false;
   claims[key] = Date.now();
@@ -69,7 +71,7 @@ export function awardOnce(key: string, amount: number, label?: string): boolean 
  * Uma atividade pode ser revista sem duplicar a recompensa integral.
  */
 export function awardProgress(key: string, fullAmount: number, completed: boolean, label?: string): boolean {
-  if (!completed || !key || fullAmount <= 0) return false;
+  if (!completed || !key || !Number.isSafeInteger(fullAmount) || fullAmount <= 0) return false;
   const claims = readClaims();
   const previous = claims[key] || 0;
   const target = fullAmount;
