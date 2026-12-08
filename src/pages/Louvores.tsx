@@ -57,17 +57,22 @@ export default function Louvores() {
   useEffect(() => {
     if (!playing) return;
     const media = normalizeVideo(playing.src || "", true);
-    if (media.kind !== "vimeo" && media.kind !== "bunny") return;
+    if (media.kind !== "vimeo" && media.kind !== "bunny" && media.kind !== "youtube") return;
     const frame = playerFrame.current;
     if (!frame) return;
     const origin = new URL(media.embedUrl).origin;
-    const subscribe = () => frame.contentWindow?.postMessage(JSON.stringify({method:"addEventListener",value:"ended"}), origin);
+    const subscribe = () => {
+      if (media.kind === "youtube") {
+        frame.contentWindow?.postMessage(JSON.stringify({event:"listening"}), origin);
+        frame.contentWindow?.postMessage(JSON.stringify({event:"command",func:"addEventListener",args:["onStateChange"]}), origin);
+      } else frame.contentWindow?.postMessage(JSON.stringify({method:"addEventListener",value:"ended"}), origin);
+    };
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.contentWindow || event.origin !== origin) return;
       try {
         const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
         if (data?.event === "ready") subscribe();
-        if (data?.event === "ended") completeVideo(playing, playingCategory);
+        if (data?.event === "ended" || (media.kind === "youtube" && ((data?.event === "onStateChange" && data.info === 0) || (data?.event === "infoDelivery" && data.info?.playerState === 0)))) completeVideo(playing, playingCategory);
       } catch { /* ignore unrelated messages */ }
     };
     frame.addEventListener("load", subscribe);
