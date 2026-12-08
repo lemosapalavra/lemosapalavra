@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import avatar_jesus from "@/assets/avatar-jesus.png";
 import avatar_maria from "@/assets/avatar-maria.png";
 import avatar_davi from "@/assets/avatar-davi.png";
@@ -57,6 +58,20 @@ export default function UserCorner() {
   const onHome = pathname === "/";
   const [user, setUser] = useState<{ name?: string; avatar?: string; status?: string; perfil?: string; profile?: string; role?: string; tipo?: string } | null>(null);
   const [open, setOpen] = useState(false);
+  const previousAchievement = useRef<{account:string;min:number}|null>(null);
+  const [celebrate,setCelebrate]=useState(false);
+  useEffect(()=>{
+    if(loading||!achievement)return;
+    let account="";try{account=JSON.parse(localStorage.getItem("lemos_user")||"null")?.id||"";}catch{}
+    if(!account)return;
+    const prior=previousAchievement.current;
+    previousAchievement.current={account,min:achievement.min};
+    if(prior?.account!==account||achievement.min<=prior.min)return;
+    toast.success(`Parabéns! Você conquistou a medalha ${achievement.name}!`,{description:"Continue descobrindo a Palavra de Deus com alegria."});
+    setCelebrate(true);
+    const timer=window.setTimeout(()=>setCelebrate(false),1800);
+    return ()=>{window.clearTimeout(timer);setCelebrate(false);};
+  },[achievement,loading]);
 
   useEffect(() => {
     const sync = () => {
@@ -119,7 +134,7 @@ export default function UserCorner() {
               <p className="text-xs">{achievement ? achievement.title : loading ? "Consultando conquista…" : "Conquista não disponível"}</p>
             </div>
             {achievement && <div className="flex shrink-0 flex-col items-center gap-1" aria-label={`Conquista ${achievement.name}`}>
-              <Trophy size={34} strokeWidth={1.8} fill={achievement.color} color="#704214" style={{filter:`drop-shadow(0 0 4px ${achievement.color})`}} />
+              <Trophy className={celebrate?"motion-safe:animate-bounce":undefined} size={34} strokeWidth={1.8} fill={achievement.color} color="#704214" style={{filter:`drop-shadow(0 0 4px ${achievement.color})`}} />
               <span className="text-xs font-bold" style={{color:"#704214"}}>{achievement.name}</span>
             </div>}
           </div>
