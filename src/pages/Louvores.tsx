@@ -186,8 +186,8 @@ export default function Louvores() {
         {renderHiddenSection()}
       </main>
       {askingPassword && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setAskingPassword(false)}>
-          <div className="w-full max-w-sm rounded-2xl bg-zinc-900 p-6 shadow-xl border border-amber-300/30" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 overflow-y-auto" onClick={() => setAskingPassword(false)}>
+          <div className="w-full max-w-sm max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl bg-zinc-900 p-4 sm:p-6 shadow-xl border border-amber-300/30" onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-2 mb-3">
               <Lock className="w-6 h-6 text-amber-300" />
               <h3 className="font-display text-xl font-bold">Vídeos ocultos</h3>
