@@ -51,7 +51,7 @@ import { supabase } from "@/integrations/supabase/client";
  */
 export default function UserCorner() {
   const { coins } = useCoins();
-  const { points, loading } = useRewardExperience();
+  const { points, loading, accountId } = useRewardExperience();
   const achievement = points !== null && Number.isFinite(points) ? statusForPoints(points) : null;
   const navigate = useNavigate();
   const pathname = useLocation().pathname;
@@ -60,18 +60,21 @@ export default function UserCorner() {
   const [open, setOpen] = useState(false);
   const previousAchievement = useRef<{account:string;min:number}|null>(null);
   const [celebrate,setCelebrate]=useState(false);
+  const celebrationTimer=useRef<number>();
+  useEffect(()=>()=>window.clearTimeout(celebrationTimer.current),[]);
+  useEffect(()=>{setCelebrate(false);window.clearTimeout(celebrationTimer.current);},[accountId]);
   useEffect(()=>{
     if(loading||!achievement)return;
-    let account="";try{account=JSON.parse(localStorage.getItem("lemos_user")||"null")?.id||"";}catch{}
+    const account=accountId;
     if(!account)return;
     const prior=previousAchievement.current;
     previousAchievement.current={account,min:achievement.min};
     if(prior?.account!==account||achievement.min<=prior.min)return;
     toast.success(`Parabéns! Você conquistou a medalha ${achievement.name}!`,{description:"Continue descobrindo a Palavra de Deus com alegria."});
     setCelebrate(true);
-    const timer=window.setTimeout(()=>setCelebrate(false),1800);
-    return ()=>{window.clearTimeout(timer);setCelebrate(false);};
-  },[achievement,loading]);
+    window.clearTimeout(celebrationTimer.current);
+    celebrationTimer.current=window.setTimeout(()=>setCelebrate(false),1800);
+  },[achievement,loading,accountId]);
 
   useEffect(() => {
     const sync = () => {
