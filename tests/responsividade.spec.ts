@@ -4,8 +4,8 @@ const pages = [
   ['/', '.lemos-home-viewport'],
   ['/atividades', '#aprenda-novo'],
   ['/biblia', '.lemos-unified-orbit-button'],
-  ['/album', 'body'],
-  ['/lemosplay', 'body'],
+  ['/album', 'button[aria-label="Conquistas"]'],
+  ['/lemosplay', 'section.relative.w-full.overflow-hidden'],
   ['/musicas', '.lemos-media-page'],
   ['/tesouros', 'main'],
 ] as const;
@@ -29,7 +29,7 @@ for (const [path, selector] of pages) {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(path);
     await expect(page).toHaveURL(new RegExp(path === '/' ? '/$' : path + '$'));
-    await expect(page.locator(selector).first()).toBeVisible();
+    await expect(page.locator(selector).first()).toBeVisible({ timeout: 10000 });
     const nav = page.locator('[data-lemos-bottom-nav]');
     await expect(nav).toBeVisible();
     const bounds = await nav.boundingBox();
