@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Download, Gift, LockKeyhole, Trophy, X, Volume2, VolumeX } from "lucide-react";
-import { MATERIAIS, STATUS, statusForPoints } from "@/data/tesourosDaPalavra";
+import { MATERIAIS, STATUS, statusForPoints, rewardState } from "@/data/tesourosDaPalavra";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
 
 export default function TesourosDaPalavra() {
@@ -45,7 +45,7 @@ export default function TesourosDaPalavra() {
             <div className="flex-1 text-center"><p className="font-bold text-[clamp(7px,2.85cqw,15px)]">{storedPoints===null?(loading?"Carregando...":"Pontuação indisponível"):next?"Faltam "+(next.min-points)+" pontos!":"Nível máximo conquistado!"}</p><div className="relative mt-1 h-[clamp(12px,5.3cqw,28px)] overflow-hidden rounded-full border-2 border-amber-500 bg-amber-950"><div className="h-full rounded-full bg-gradient-to-b from-lime-300 to-green-600" style={{width:progress+"%"}}/><span className="absolute inset-0 flex items-center justify-center text-[clamp(8px,3.2cqw,16px)] font-black text-white [text-shadow:0_1px_3px_#000]">{storedPoints===null?"—":points+" / "+(next?.min??current.min)}</span></div></div>
           </div>
           <div className="absolute left-[3%] top-[62%] grid h-[15.3%] w-[94%] grid-cols-3 grid-rows-2 gap-[2%] rounded-xl bg-[#fff0cc] p-[1%]">
-            {MATERIAIS.map((m,i)=>{const required=STATUS.find(s=>s.id===m.requiredStatus)!;const available=storedPoints!==null&&points>=required.min&&!!m.url&&m.url.startsWith("/premios/");return <button key={m.id} type="button" onClick={()=>{if(available&&m.url){const a=document.createElement("a");a.href=m.url;a.download="";a.click();return;}setPanel("rewards");requestAnimationFrame(()=>document.getElementById("tesouros-detalhes")?.scrollIntoView({behavior:"smooth",block:"start"}));}} className="flex min-h-0 flex-col items-center justify-center rounded-lg border border-amber-400 bg-white/90 px-1 text-center font-bold leading-tight text-[clamp(7px,2.85cqw,15px)]"><span aria-hidden="true" className="text-[clamp(12px,5.3cqw,30px)]">{["🎨","🔤","📚","👪","🎁","💎"][i]}</span>{m.title}<span className={available?"text-green-700":"text-amber-800"}>{available?"Disponível":"🔒 Consultar"}</span></button>})}
+            {MATERIAIS.map((m,i)=>{const required=STATUS.find(s=>s.id===m.requiredStatus)!;const state=rewardState(storedPoints,m);const available=state==="available";return <button key={m.id} type="button" onClick={()=>{if(available&&m.url){const a=document.createElement("a");a.href=m.url;a.download="";a.click();return;}setPanel("rewards");requestAnimationFrame(()=>document.getElementById("tesouros-detalhes")?.scrollIntoView({behavior:"smooth",block:"start"}));}} className="flex min-h-0 flex-col items-center justify-center rounded-lg border border-amber-400 bg-white/90 px-1 text-center font-bold leading-tight text-[clamp(7px,2.85cqw,15px)]"><span aria-hidden="true" className="text-[clamp(12px,5.3cqw,30px)]">{["🎨","🔤","📚","👪","🎁","💎"][i]}</span>{m.title}<span className={available?"text-green-700":"text-amber-800"}>{available?"Disponível":state==="preparing"?"Em preparação":state==="unknown"?"Consultar pontos":"🔒 Consultar"}</span></button>})}
           </div>
         </div>
         {panel && <div id="tesouros-detalhes" className="scroll-mt-24 mt-4 flex items-center justify-between rounded-xl bg-white p-3 font-bold"><span>{panel==="levels"?"Minhas conquistas":"Minhas premiações"}</span><button type="button" onClick={()=>setPanel(null)} aria-label="Fechar"><X/></button></div>}
@@ -74,10 +74,11 @@ export default function TesourosDaPalavra() {
           {MATERIAIS.map(m => {
             const required = STATUS.find(s => s.id === m.requiredStatus)!;
             const unlocked = storedPoints !== null && points >= required.min;
-            const available = unlocked && !!m.url && m.url.startsWith("/premios/");
+            const state = rewardState(storedPoints, m);
+            const available = state === "available";
             return <article key={m.id} className="rounded-2xl border-2 border-amber-300 bg-white/95 p-4 shadow-md transition-shadow hover:shadow-lg">
               <div className="flex items-start gap-3"><div className="rounded-xl bg-amber-100 p-3">{available ? <Download/> : <LockKeyhole/>}</div><div className="min-w-0 flex-1"><h3 className="font-bold">{m.title}</h3><p className="text-sm text-amber-800">{m.description}</p><p className="mt-1 text-xs font-bold">Status: {required.name}</p></div></div>
-              {available ? <a href={m.url} download className="mt-3 block rounded-xl bg-emerald-700 p-2 text-center font-bold text-white">Baixar arquivo</a> : <p className="mt-3 rounded-xl bg-amber-50 p-2 text-center text-xs font-bold text-amber-900">{unlocked ? "Material em preparação" : `Desbloqueia em ${required.name} • material em preparação`}</p>}
+              {available ? <a href={m.url} download className="mt-3 block rounded-xl bg-emerald-700 p-2 text-center font-bold text-white">Baixar arquivo</a> : <p className="mt-3 rounded-xl bg-amber-50 p-2 text-center text-xs font-bold text-amber-900">{state === "unknown" ? "Pontuação indisponível — tente novamente" : unlocked ? "Material em preparação" : `Desbloqueia em ${required.name}`}</p>}
             </article>;
           })}
         </div>
