@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { submitActivityExperience } from "@/lib/submitActivityExperience";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, CheckCircle2, ChevronRight, Sparkles, X } from "lucide-react";
 import { awardProgress } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
@@ -11,6 +12,7 @@ const verses = [
  { reference:"Gênesis 1:1", before:"No princípio, criou Deus os céus e a", after:".", answer:"terra", options:["terra","arca","estrela"], explanation:"A Bíblia começa contando que Deus é o Criador dos céus e da terra." },
 ];
 export default function CompleteVersiculo({onClose}:{onClose:()=>void}) {
+ const xpAnswers=useRef<string[]>([]);
  const [step,setStep]=useState(-1);
  const [selected,setSelected]=useState<string|null>(null);
  const [completed,setCompleted]=useState(false);
@@ -23,8 +25,10 @@ export default function CompleteVersiculo({onClose}:{onClose:()=>void}) {
   return ()=>{window.removeEventListener("lemos:back",handle);window.dispatchEvent(new CustomEvent("lemos:lia-context",{detail:null}));};
  },[onClose]);
  const next=()=>{
+  if(!correct||selected===null||step<0||step>=verses.length)return;
+  xpAnswers.current[step]=selected;
   if(step===verses.length-1){
-   if(!completed){awardProgress("activity:complete-versiculo",COINS.quiz,true,"Versículos completados!");setCompleted(true);}
+   if(!completed){awardProgress("activity:complete-versiculo",COINS.quiz,true,"Versículos completados!");setCompleted(true);void submitActivityExperience("complete-versiculo",[...xpAnswers.current]);}
    setStep(verses.length);
   } else {setStep(s=>s+1);setSelected(null);}
  };
