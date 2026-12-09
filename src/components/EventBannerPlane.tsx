@@ -14,7 +14,7 @@ import VideoSideActions from "@/components/VideoSideActions";
  * O texto sazonal (ex.: "Dia dos Pais") aparece sobre a faixa, em azul,
  * sem recipiente, e é clicável para abrir o vídeo configurado.
  */
-export default function EventBannerPlane({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
+export default function EventBannerPlane({ isAuthenticated = false, showInvitation = false }: { isAuthenticated?: boolean; showInvitation?: boolean }) {
   const [cfg, setCfg] = useState<EventBannerConfig>(() => loadEventBanner());
   const [dir, setDir] = useState<"rtl" | "ltr">("rtl");
   const [flying, setFlying] = useState(true);
@@ -66,6 +66,9 @@ export default function EventBannerPlane({ isAuthenticated = false }: { isAuthen
 
   return (
     <>
+      {showInvitation && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
+        <span className="max-w-full rounded-2xl border-2 border-amber-300/80 bg-amber-50/95 px-6 py-2 text-[24px] leading-tight font-extrabold text-amber-950 sm:text-[32px]">Clique no aviãozinho e Veja</span>
+      </div>}
       <div className="pointer-events-none fixed inset-x-0 top-12 sm:top-16 z-[35] h-[22rem] overflow-hidden">
         {flying && !open && (
           <div
