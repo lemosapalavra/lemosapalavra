@@ -15,6 +15,7 @@ export default function AdminMembersPanel() {
   const [visitsReady, setVisitsReady] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [filter, setFilter] = useState("all");
+  const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     let cancelled = false, busy = false;
     const refresh = async () => {
@@ -35,7 +36,7 @@ export default function AdminMembersPanel() {
     void refresh();
     const timer=window.setInterval(()=>{setNow(Date.now());void refresh();},60000);
     return ()=>{cancelled=true;clearInterval(timer);};
-  }, []);
+  }, [refreshKey]);
   const byUser = new Map<string, typeof visits>();
   for(const v of visits){if(v.user_id){const rows=byUser.get(v.user_id) ?? [];rows.push(v);byUser.set(v.user_id,rows);}}
   const recent = (id:string) => {const last=byUser.get(id)?.[0];return !!last && now-Date.parse(last.visited_at)>=0 && now-Date.parse(last.visited_at)<=300000;};
@@ -44,19 +45,28 @@ export default function AdminMembersPanel() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [membersReady, setMembersReady] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
   const load = async () => {
     setLoading(true);
-    const { data, error: err } = await (supabase as any).rpc("admin_list_members");
-    if (err) setError("Não foi possível carregar os usuários. Verifique se a migração de administração foi aplicada: " + err.message);
-    else { setMembers((data || []) as Member[]); setError(""); }
-    setLoading(false);
+    try {
+      const { data, error: err } = await (supabase as any).rpc("admin_list_members");
+      if (err) throw err;
+      setMembers((data || []) as Member[]);
+      setMembersReady(true);
+      setError("");
+    } catch (err) {
+      setMembers([]);
+      setMembersReady(false);
+      setError("Não foi possível consultar os usuários: " + (err instanceof Error ? err.message : String((err as {message?:string})?.message || "Verifique a sessão administrativa.")));
+    } finally { setLoading(false); }
   };
   useEffect(() => { void load(); }, []);
   const change = async (member: Member, membership: string) => {
     if (!window.confirm(`Alterar o status de ${member.name || member.email || "usuário"} para ${choices.find(c => c.value === membership)?.label}?`)) return;
     setSaving(member.id);
     setNotice("");
+    try {
     const { error: err } = await (supabase as any).rpc("admin_set_membership", { target_user: member.id, new_membership: membership });
     if (err) setError(err.message);
     else {
@@ -64,7 +74,8 @@ export default function AdminMembersPanel() {
       setError("");
       setNotice("Status atualizado com sucesso.");
     }
-    setSaving(null);
+    } catch { setError("Não foi possível confirmar a alteração do status."); }
+    finally { setSaving(null); }
   };
   const filtered = members.filter(m => (filter === "all" || (filter === "recent" ? recent(m.id) : byUser.has(m.id))) && `${m.name || ""} ${m.email || ""}`.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")));
   return (
@@ -74,15 +85,15 @@ export default function AdminMembersPanel() {
       <p className="text-xs mb-2">Atividade recente: acesso registrado nos últimos 5 minutos, não presença online confirmada. Histórico: até 1.000 registros dos últimos 30 dias.</p>
       {visitsError && <p role="alert" className="text-red-700 text-sm mb-2">{visitsError}</p>}
       <div className="grid grid-cols-3 gap-2 mb-3">
-        {[[ "all","Cadastrados",members.length],["recent","Atividade recente",members.filter(m=>recent(m.id)).length],["visited","Com acessos",members.filter(m=>byUser.has(m.id)).length]].map(([key,label,count])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(String(key))} className="rounded-xl border border-amber-300 p-2 text-xs font-bold"><span className="block text-lg">{key==="all" || visitsReady ? count : "—"}</span>{label}</button>)}
+        {[[ "all","Cadastrados",members.length],["recent","Atividade recente",members.filter(m=>recent(m.id)).length],["visited","Com acessos",members.filter(m=>byUser.has(m.id)).length]].map(([key,label,count])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(String(key))} className="rounded-xl border border-amber-300 p-2 text-xs font-bold"><span className="block text-lg">{membersReady && !loading && (key==="all" || visitsReady) ? count : "—"}</span>{label}</button>)}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuários" className="min-w-0 flex-1 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-slate-900" />
-        <button onClick={() => void load()} className="rounded-lg bg-amber-700 px-3 py-2 text-sm font-bold text-white">Atualizar</button>
+        <button disabled={loading || saving !== null} onClick={() => { setRefreshKey(k=>k+1); void load(); }} className="rounded-lg bg-amber-700 px-3 py-2 text-sm font-bold text-white">Atualizar</button>
       </div>
       {error && <p role="alert" className="mb-3 text-sm font-semibold text-red-700">{error}</p>}
       {notice && <p role="status" className="mb-3 text-sm font-semibold text-green-700">{notice}</p>}
-      {loading ? <p>Carregando usuários...</p> : filtered.length === 0 ? <p className="text-sm">Nenhum usuário encontrado.</p> : (
+      {loading ? <p>Carregando usuários...</p> : !membersReady ? <p className="text-sm">Consulta indisponível. Nenhuma conclusão sobre os cadastros pode ser feita.</p> : filter !== "all" && !visitsReady ? <p className="text-sm">Histórico indisponível.</p> : filtered.length === 0 ? <p className="text-sm">Nenhum usuário encontrado.</p> : (
         <div className="max-h-[460px] space-y-2 overflow-y-auto">
           {filtered.map(member => (
             <div key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
@@ -92,7 +103,7 @@ export default function AdminMembersPanel() {
                 {visitsReady && <p className="text-xs mt-1 font-semibold">{recent(member.id) ? "🟢 Atividade recente" : byUser.has(member.id) ? "Último acesso: "+new Date(byUser.get(member.id)![0].visited_at).toLocaleString("pt-BR") : "Sem acesso no histórico consultado"}</p>}
                 {visitsReady && byUser.has(member.id) && <details className="mt-2 text-xs"><summary className="cursor-pointer font-bold">Páginas visitadas</summary><p className="mt-1">Último registro: {new Date(byUser.get(member.id)![0].visited_at).toLocaleString("pt-BR")}</p>{Array.from(new Set(byUser.get(member.id)!.filter(v=>!v.page.startsWith("Evento:")).map(v=>v.page))).map(page=><p key={page} className="break-all">{page} · {byUser.get(member.id)!.filter(v=>v.page===page).length} acesso(s)</p>)}</details>}
               </div>
-              <select aria-label={`Status de ${member.name || member.email}`} value={member.membership} disabled={saving === member.id} onChange={e => void change(member, e.target.value)} className="rounded-lg border border-amber-400 bg-white px-2 py-2 text-sm font-bold text-amber-950">
+              <select aria-label={`Status de ${member.name || member.email}`} value={member.membership} disabled={saving !== null} onChange={e => void change(member, e.target.value)} className="rounded-lg border border-amber-400 bg-white px-2 py-2 text-sm font-bold text-amber-950">
                 {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
               </select>
             </div>
