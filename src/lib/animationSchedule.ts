@@ -1,6 +1,6 @@
 export const animationIds = ["14bis", "train", "kart"] as const;
 export type AnimationId = typeof animationIds[number];
-export type AnimationSchedule = { enabled: boolean; start: string; end: string };
+export type AnimationSchedule = { enabled: boolean; start: string; end: string; invitation?: boolean };
 export type AnimationSchedules = Partial<Record<AnimationId, AnimationSchedule>>;
 const KEY = "lemos_animation_schedule_v1";
 export const SCHEDULE_EVENT = "lemos_animation_schedule_change";
