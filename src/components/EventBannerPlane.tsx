@@ -67,7 +67,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
   return (
     <>
       {showInvitation && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
-        <span className="max-w-full rounded-2xl border-2 border-amber-300/80 bg-amber-50/95 px-6 py-2 text-[24px] leading-tight font-extrabold text-amber-950 sm:text-[32px]">Clique no aviãozinho e Veja</span>
+        <img src="/images/faixa-aviaozinho.webp" alt="Clique no Aviãozinho e Veja" className="lemos-invitation-art w-[min(92vw,680px)] h-auto object-contain" draggable={false} />
       </div>}
       <div className="pointer-events-none fixed inset-x-0 top-24 sm:top-28 z-[35] h-[22rem] overflow-hidden">
         {flying && !open && (
@@ -105,6 +105,13 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
       )}
 
       <style>{`
+        .lemos-invitation-art { animation: lemos-invitation-shine 2.8s ease-in-out infinite; transform-origin: center; }
+        @keyframes lemos-invitation-shine {
+          0%,100% { transform: scale(1); filter: drop-shadow(0 0 4px #ffd66b) brightness(1); }
+          50% { transform: scale(1.025); filter: drop-shadow(0 0 12px #ffd700) brightness(1.12); }
+        }
+        .lemos-tab-hidden .lemos-invitation-art { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .lemos-invitation-art { animation: none; filter: drop-shadow(0 0 5px #ffd66b); } }
         .plane-clickable {
           filter: drop-shadow(0 3px 6px rgba(0,0,0,.25));
         }
