@@ -1,3 +1,4 @@
+import { recordVideoAudience } from "@/lib/videoAudience";
 import { awardOnce } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
 import { useIconVisible } from "@/lib/iconVisibility";
@@ -59,7 +60,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
   if (!open && (!planeVisible || !isBannerActive(cfg))) return null;
 
   const videoUrl = "/Aben%C3%A7oado.mp4";
-  const handleClick = () => { setVideoError(false); setOpen(true); };
+  const handleClick = () => { void recordVideoAudience("Abençoado","Aviãozinho","aberto"); setVideoError(false); setOpen(true); };
   const planeSrc = dir === "rtl" ? "/images/aviao-rtl.webp" : "/images/aviao-ltr.webp";
   const animName = dir === "rtl" ? "plane-rtl" : "plane-ltr";
 
@@ -97,7 +98,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
 
       {open && createPortal(
         <div role="dialog" aria-modal="true" aria-label="Vídeo Abençoado" className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-black">
-          <video key={videoUrl} src={videoUrl} onError={() => setVideoError(true)} onEnded={() => { awardOnce("ouca:oculto:abencoado", COINS.musica, "Vídeo Abençoado concluído!"); setOpen(false); }} controls autoPlay playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" />
+          <video key={videoUrl} src={videoUrl} onError={() => setVideoError(true)} onEnded={() => { void recordVideoAudience("Abençoado","Aviãozinho","concluido"); awardOnce("ouca:oculto:abencoado", COINS.musica, "Vídeo Abençoado concluído!"); setOpen(false); }} controls autoPlay playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" />
           <Button variant="secondary" size="icon" onClick={() => setOpen(false)} aria-label="Fechar vídeo" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-20 rounded-full">✕</Button>
           <VideoSideActions videoId="ouca:abencoado" title="Abençoado" />
           {videoError && <p role="alert" className="relative z-20 bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}
