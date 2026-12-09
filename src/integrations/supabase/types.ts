@@ -14,6 +14,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      coin_transactions: {
+        Row: {
+          created_at: string
+          delta: number
+          event_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          delta: number
+          event_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          event_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coin_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "coin_wallets"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      coin_wallets: {
+        Row: {
+          balance: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       page_analytics: {
         Row: {
           id: string
@@ -74,6 +120,7 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          membership: string
           name: string | null
           phone: string | null
           role: string | null
@@ -86,6 +133,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id: string
+          membership?: string
           name?: string | null
           phone?: string | null
           role?: string | null
@@ -97,10 +145,48 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          membership?: string
           name?: string | null
           phone?: string | null
           role?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      seasonal_theme: {
+        Row: {
+          enabled: boolean
+          ends: string
+          id: number
+          invitation: boolean
+          lia_christmas: boolean
+          lights: boolean
+          snow: boolean
+          stars: boolean
+          starts: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          ends: string
+          id: number
+          invitation?: boolean
+          lia_christmas?: boolean
+          lights?: boolean
+          snow?: boolean
+          stars?: boolean
+          starts: string
+        }
+        Update: {
+          enabled?: boolean
+          ends?: string
+          id?: number
+          invitation?: boolean
+          lia_christmas?: boolean
+          lights?: boolean
+          snow?: boolean
+          stars?: boolean
+          starts?: string
         }
         Relationships: []
       }
@@ -169,6 +255,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          id: string
+          membership: string
+          name: string
+        }[]
+      }
+      admin_set_membership: {
+        Args: { new_membership: string; target_user: string }
+        Returns: undefined
+      }
+      apply_coin_event: {
+        Args: { p_delta: number; p_key: string; p_user: string }
+        Returns: number
+      }
       award_verified_activity_points: {
         Args: {
           p_activity_key: string
