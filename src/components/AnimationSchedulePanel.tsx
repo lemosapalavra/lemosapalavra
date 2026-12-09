@@ -1,3 +1,4 @@
+import ChristmasThemePanel from "./ChristmasThemePanel";
 import { useState } from "react";
 import { toast } from "sonner";
 import { animationIds, loadAnimationSchedules, saveAnimationSchedules, type AnimationSchedule, type AnimationId } from "@/lib/animationSchedule";
@@ -44,6 +45,7 @@ export default function AnimationSchedulePanel() {
         {feedback[id] && <p role={feedback[id]?.ok ? "status" : "alert"} className={feedback[id]?.ok ? "rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 p-2 text-sm font-bold" : "rounded-lg bg-red-50 border border-red-300 text-red-800 p-2 text-sm font-bold"}>{feedback[id]?.ok ? "✓ " : ""}{feedback[id]?.text}</p>}
       </div>)}
     </div>
+    <div className="mt-4"><ChristmasThemePanel /></div>
     <p className="text-xs text-muted-foreground mt-2">Trenzinho e kartzinho: programação cadastrável, exibição ainda depende da integração das animações.</p>
   </section>;
 }
