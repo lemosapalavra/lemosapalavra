@@ -36,9 +36,9 @@ export function setIconHidden(id: string, hidden: boolean) {
 }
 
 export function useIconVisible(id: string) {
-  const [visible, setVisible] = useState(() => animationScheduled(id) ?? !loadHiddenIcons().includes(id));
+  const [visible, setVisible] = useState(() => (animationScheduled(id) ?? true) && !loadHiddenIcons().includes(id));
   useEffect(() => {
-    const h = () => setVisible(animationScheduled(id) ?? !loadHiddenIcons().includes(id));
+    const h = () => setVisible((animationScheduled(id) ?? true) && !loadHiddenIcons().includes(id));
     const timer = window.setInterval(h, 15000);
     window.addEventListener(SCHEDULE_EVENT, h);
     window.addEventListener(EVT, h);
