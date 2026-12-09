@@ -1,3 +1,4 @@
+import { useChristmasLia, ChristmasAccessories } from "./ChristmasAccessories";
 import { encouragement, messageForDay } from "@/data/encantamento";
 import { useLiaHighlight } from "@/lib/useLiaHighlight";
 import { getLiaFeminineVoice } from "@/lib/liaVoice";
@@ -74,6 +75,7 @@ const CONTEXT_TIPS: Record<string, string> = {
 };
 
 export default function MascoteLia() {
+  const christmasLia = useChristmasLia();
   const location = useLocation();
   const onHome = location.pathname === "/";
   const onAlbum = location.pathname === "/album";
@@ -282,8 +284,9 @@ export default function MascoteLia() {
         title="Toque para falar ou arraste para mover a LIA"
         className="touch-none cursor-grab active:cursor-grabbing h-auto flex flex-col items-center gap-1 !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
       >
-        <span className={`${liaSize} block animate-[liaFloat_3.4s_ease-in-out_infinite] drop-shadow-[0_0_12px_rgba(255,215,70,.95)]`}>
+        <span className={`${liaSize} relative block animate-[liaFloat_3.4s_ease-in-out_infinite] drop-shadow-[0_0_12px_rgba(255,215,70,.95)]`}>
           <img src={avatar} alt="LIA" className="w-full h-full object-contain object-bottom" draggable={false} loading="eager" decoding="async" onError={(e) => { if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }} />
+          {christmasLia && <ChristmasAccessories />}
         </span>
         <span className={"sr-only"}>
           Oi, sou a LIA
@@ -318,14 +321,17 @@ export default function MascoteLia() {
         title="Toque para ouvir a LIA"
         className="touch-none cursor-grab active:cursor-grabbing pointer-events-auto h-auto flex-col !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
       >
+        <span className={`${liaSize} relative block animate-[liaFloat_3.4s_ease-in-out_infinite]`}>
         <img
           src={avatar}
           decoding="async"
           alt="LIA, a mascote que ajuda você a navegar"
-          className={`${liaSize} object-contain object-bottom drop-shadow-[0_0_12px_rgba(255,215,70,.95)] animate-[liaFloat_3.4s_ease-in-out_infinite] select-none`}
+          className="w-full h-full object-contain object-bottom drop-shadow-[0_0_12px_rgba(255,215,70,.95)] select-none"
           onError={(e) => { if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }}
           draggable={false}
         />
+        {christmasLia && <ChristmasAccessories />}
+        </span>
         <span className={"sr-only"}>
           Oi, sou a LIA
         </span>
