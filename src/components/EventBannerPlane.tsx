@@ -1,4 +1,4 @@
-import { readTheme } from "./ChristmasTheme";
+import { supabase } from "@/integrations/supabase/client";
 import { loadAnimationSchedules, SCHEDULE_EVENT } from "@/lib/animationSchedule";
 import { recordVideoAudience } from "@/lib/videoAudience";
 import { awardOnce } from "@/hooks/useCoins";
@@ -24,14 +24,14 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
   const [open, setOpen] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const iconVisible = useIconVisible("14bis");
-  const [christmasActive, setChristmasActive] = useState(false);
+  const [christmasActive, setChristmasActive] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
-    const refresh = async () => { try { const t = await readTheme(); const day = new Intl.DateTimeFormat("sv-SE", {timeZone:"America/Sao_Paulo"}).format(new Date()); if(alive) setChristmasActive(t.enabled && day >= t.starts && day <= t.ends); } catch { /* preserve last known state */ } };
+    const refresh = async () => { try { const {data:t,error} = await (supabase as any).from("seasonal_theme").select("enabled,starts,ends").eq("id",1).single(); if(error || !t) throw error; const day = new Intl.DateTimeFormat("sv-SE", {timeZone:"America/Sao_Paulo"}).format(new Date()); if(alive) setChristmasActive(t.enabled && day >= t.starts && day <= t.ends); } catch { /* preserve last known state */ } };
     void refresh(); const timer = setInterval(refresh, 15000); window.addEventListener("lemos:seasonal", refresh);
     return () => { alive = false; clearInterval(timer); window.removeEventListener("lemos:seasonal", refresh); };
   }, []);
-  const planeVisible = iconVisible && !christmasActive;
+  const planeVisible = iconVisible && christmasActive === false && (loadAnimationSchedules()["14bis"]?.enabled !== false);
 
   useEffect(() => {
     const h = () => setCfg(loadEventBanner());
