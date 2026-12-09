@@ -269,11 +269,16 @@ export default function LemosPlay() {
    *  a cada `timeupdate` (4x por segundo) perto do fim, o que travava
    *  e fechava o player. */
   const awardedRef = useRef<Set<string>>(new Set());
+  const audienceCompleted = useRef<string | null>(null);
+  useEffect(() => { audienceCompleted.current = null; }, [playing?.id]);
 
   const awardVideoOnce = (id: string, category: string, title: string) => {
+    if (audienceCompleted.current !== id) {
+      audienceCompleted.current = id;
+      void recordVideoAudience(title,"Veja","concluido");
+    }
     if (awardedRef.current.has(id)) return;
     awardedRef.current.add(id);
-    void recordVideoAudience(title,"Veja","concluido");
     const reward = COIN_REWARDS[category] ?? 3;
     awardOnce(`video:${id}`, reward, `Você assistiu "${title}"`);
   };
