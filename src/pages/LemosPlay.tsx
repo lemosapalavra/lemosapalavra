@@ -454,10 +454,32 @@ export default function LemosPlay() {
     if (playing || heroPool.length < 2) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") setHeroIdx((i) => (i + 1) % heroPool.length);
-    }, 7000);
+    }, 10000);
     return () => window.clearInterval(id);
-  }, [heroPool.length, playing]);
+  }, [heroPool.length, playing, heroIdx]);
   const hero = heroPool[heroIdx % Math.max(1, heroPool.length)] ?? filmesPlay[0] ?? louvoresPlay[0] ?? musicasPlay[0];
+
+  const [previewVisible, setPreviewVisible] = useState(() => document.visibilityState === "visible");
+  useEffect(() => {
+    const update = () => setPreviewVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  const preview = hero?.src ? normalizeVideo(hero.src, false) : null;
+  // Only native media and known providers with explicit muted autoplay.
+  const previewUrl = useMemo(() => {
+    if (!preview || !["youtube", "vimeo", "bunny"].includes(preview.kind)) return null;
+    try {
+      const url = new URL(preview.embedUrl);
+      if (url.protocol !== "https:") return null;
+      if (preview.kind === "bunny" && url.hostname !== "iframe.mediadelivery.net") return null;
+      url.searchParams.set("autoplay", preview.kind === "bunny" ? "true" : "1");
+      url.searchParams.set(preview.kind === "youtube" ? "mute" : "muted", preview.kind === "bunny" ? "true" : "1");
+      url.searchParams.set("controls", preview.kind === "bunny" ? "false" : "0");
+      if (preview.kind === "vimeo") url.searchParams.set("background", "1");
+      return url.toString();
+    } catch { return null; }
+  }, [preview?.kind, preview?.embedUrl]);
 
   // Descrição curta por categoria — fallback quando não há sinopse específica.
   const heroDescription = useMemo(() => {
@@ -506,6 +528,14 @@ export default function LemosPlay() {
             <img loading="eager" decoding="async" key={`hero-img-${hero.id}`} src={hero.poster} alt={hero.title} className="absolute inset-0 w-full h-full object-cover lemos-scenery" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-black" />
+          )}
+
+          {previewVisible && !playing && !openGroup && !adminOpen && !resumePrompt && preview && (
+            preview.kind === "mp4" ? (
+              <video key={hero?.id + preview.embedUrl} src={preview.embedUrl} poster={hero?.poster} autoPlay muted playsInline loop preload="metadata" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover pointer-events-none" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />
+            ) : previewUrl ? (
+              <iframe key={hero?.id + previewUrl} src={previewUrl} title="Prévia silenciosa do destaque" tabIndex={-1} aria-hidden="true" allow="autoplay; encrypted-media" className="absolute inset-0 h-full w-full border-0 pointer-events-none" />
+            ) : null
           )}
 
           {/* Gradientes overlay estilo Netflix (esquerda + base) */}
