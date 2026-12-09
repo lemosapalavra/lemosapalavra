@@ -53,7 +53,16 @@ Deno.serve(async (req) => {
           : "RPC_ERROR";
       return Response.json({ error: "Falha ao registrar os pontos no banco.", code }, { status: 500, headers: cors });
     }
-    return Response.json({ awarded: data === true, points: data === true ? verified.points : 0 }, { headers: cors });
+    // Shadow ledger: never add this balance to the legacy browser balance.
+    // Retrying a verified completion is safe even when XP was already awarded.
+    const { data: coinBalance, error: coinError } = await admin.rpc("apply_coin_event", {
+      p_user: user.id,
+      p_key: verified.activityKey + ":" + verified.completionKey,
+      p_delta: 5,
+    });
+    if (coinError) console.error("Coin ledger unavailable", { code: coinError.code });
+    return Response.json({ awarded: data === true, points: data === true ? verified.points : 0,
+      coinBalance: coinError ? null : coinBalance, coinRecorded: !coinError }, { headers: cors });
   } catch (error) {
     console.error("award-activity-points failed", error);
     return Response.json({ error: "Não foi possível registrar os pontos." }, { status: 500, headers: cors });
