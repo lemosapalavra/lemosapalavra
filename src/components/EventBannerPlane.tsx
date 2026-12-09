@@ -1,3 +1,4 @@
+import { loadAnimationSchedules } from "@/lib/animationSchedule";
 import { recordVideoAudience } from "@/lib/videoAudience";
 import { awardOnce } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
@@ -67,7 +68,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
 
   return (
     <>
-      {showInvitation && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
+      {showInvitation && (loadAnimationSchedules()["14bis"]?.invitation ?? true) && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
         <img src="/images/faixa-aviaozinho.webp" alt="Clique no Aviãozinho e Veja" className="lemos-invitation-art w-[min(92vw,680px)] h-auto object-contain" draggable={false} />
       </div>}
       <div className="pointer-events-none fixed inset-x-0 top-24 sm:top-28 z-[35] h-[22rem] overflow-hidden">
