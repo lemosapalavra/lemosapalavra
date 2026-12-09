@@ -57,13 +57,18 @@ function isBusy(): boolean {
   return false;
 }
 
+/** A aba está escondida? Lida a cada checagem: o valor muda enquanto a função roda. */
+function isTabHidden(): boolean {
+  return document.visibilityState === "hidden";
+}
+
 async function checkForUpdate() {
-  if (document.visibilityState === "hidden") return;
+  if (isTabHidden()) return;
   if (isBusy()) return;
   const current = loadedBuildId();
   if (!current) return;
   const remote = await fetchCurrentBuildId();
-  if (!remote || remote === current || isBusy() || document.visibilityState === "hidden") return;
+  if (!remote || remote === current || isBusy() || isTabHidden()) return;
 
   // trava anti-loop: no máximo um reload automático por sessão
   if (sessionStorage.getItem(RELOAD_FLAG)) return;
