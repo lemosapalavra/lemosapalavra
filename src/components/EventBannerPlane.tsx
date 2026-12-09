@@ -1,3 +1,4 @@
+import { readTheme } from "./ChristmasTheme";
 import { loadAnimationSchedules, SCHEDULE_EVENT } from "@/lib/animationSchedule";
 import { recordVideoAudience } from "@/lib/videoAudience";
 import { awardOnce } from "@/hooks/useCoins";
@@ -22,7 +23,15 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
   const [flying, setFlying] = useState(true);
   const [open, setOpen] = useState(false);
   const [videoError, setVideoError] = useState(false);
-  const planeVisible = useIconVisible("14bis");
+  const iconVisible = useIconVisible("14bis");
+  const [christmasActive, setChristmasActive] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const refresh = async () => { try { const t = await readTheme(); const day = new Intl.DateTimeFormat("sv-SE", {timeZone:"America/Sao_Paulo"}).format(new Date()); if(alive) setChristmasActive(t.enabled && day >= t.starts && day <= t.ends); } catch { /* preserve last known state */ } };
+    void refresh(); const timer = setInterval(refresh, 15000); window.addEventListener("lemos:seasonal", refresh);
+    return () => { alive = false; clearInterval(timer); window.removeEventListener("lemos:seasonal", refresh); };
+  }, []);
+  const planeVisible = iconVisible && !christmasActive;
 
   useEffect(() => {
     const h = () => setCfg(loadEventBanner());
