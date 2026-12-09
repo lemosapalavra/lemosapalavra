@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Play, Info, ChevronLeft, ChevronRight, X, Settings, ListVideo, SkipForward, RotateCcw } from "lucide-react";
+import { Play, Info, ChevronLeft, ChevronRight, X, ListVideo, SkipForward, RotateCcw } from "lucide-react";
 import lemosPlayLogo from "@/assets/lemos-play-logo.png";
 import PageHeader from "@/components/PageHeader";
 import ShareButton from "@/components/ShareButton";
@@ -497,18 +497,6 @@ export default function LemosPlay() {
     <div className="lemos-media-page min-h-screen bg-black text-white">
       <style>{`html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
       <PageHeader title="Histórias Bíblicas" subtitle="Gênesis, Jesus e Séries" />
-      {isAdmin && (
-        <div className="fixed top-2 right-2 z-40">
-          <button
-            onClick={() => setAdminOpen(true)}
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur flex items-center justify-center transition"
-            title="Configurar Lemos Play"
-            aria-label="Configurar"
-          >
-            <Settings className="w-5 h-5 text-white" />
-          </button>
-        </div>
-      )}
 
       {/* Hero — estilo Netflix: prévia em tela cheia do destaque, descrição à esquerda sobreposta */}
       <section className="relative w-full overflow-hidden bg-black">
