@@ -10,6 +10,35 @@ const choices = [
 ];
 
 export default function AdminMembersPanel() {
+  const [visits, setVisits] = useState<{user_id:string|null;page:string;visited_at:string}[]>([]);
+  const [visitsError, setVisitsError] = useState("");
+  const [visitsReady, setVisitsReady] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const [filter, setFilter] = useState("all");
+  useEffect(() => {
+    let cancelled = false, busy = false;
+    const refresh = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const {data: admin, error: authError} = await supabase.auth.getUser();
+        if (authError || !admin.user) throw new Error("Sessão administrativa necessária.");
+        const {data: allowed, error: roleError} = await supabase.rpc("is_admin", {_uid:admin.user.id});
+        if (roleError || !allowed) throw new Error("Acesso restrito.");
+        const since = new Date(Date.now()-30*86400000).toISOString();
+        const {data, error} = await supabase.from("page_analytics").select("user_id,page,visited_at").not("user_id","is",null).gte("visited_at",since).order("visited_at",{ascending:false}).limit(1000);
+        if(error) throw error;
+        if(!cancelled){setVisits(data ?? []);setVisitsReady(true);setVisitsError("");setNow(Date.now());}
+      } catch {if(!cancelled){setVisits([]);setVisitsReady(false);setVisitsError("Não foi possível consultar os registros de navegação.");}}
+      finally {busy=false;}
+    };
+    void refresh();
+    const timer=window.setInterval(()=>{setNow(Date.now());void refresh();},60000);
+    return ()=>{cancelled=true;clearInterval(timer);};
+  }, []);
+  const byUser = new Map<string, typeof visits>();
+  for(const v of visits){if(v.user_id){const rows=byUser.get(v.user_id) ?? [];rows.push(v);byUser.set(v.user_id,rows);}}
+  const recent = (id:string) => {const last=byUser.get(id)?.[0];return !!last && now-Date.parse(last.visited_at)>=0 && now-Date.parse(last.visited_at)<=300000;};
   const [members, setMembers] = useState<Member[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
@@ -37,11 +66,16 @@ export default function AdminMembersPanel() {
     }
     setSaving(null);
   };
-  const filtered = members.filter(m => `${m.name || ""} ${m.email || ""}`.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")));
+  const filtered = members.filter(m => (filter === "all" || (filter === "recent" ? recent(m.id) : byUser.has(m.id))) && `${m.name || ""} ${m.email || ""}`.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")));
   return (
     <section className="mb-6 rounded-2xl border border-amber-300 bg-white/95 p-4 text-amber-950 shadow-md sm:p-6">
       <h2 className="mb-2 text-xl font-bold">Usuários e níveis de acesso</h2>
       <p className="mb-4 text-sm">Defina o status de cada pessoa: Visitante, Família, Amigos ou VIP. O acesso de administrador é gerenciado separadamente e não pode ser atribuído aqui.</p>
+      <p className="text-xs mb-2">Atividade recente: acesso registrado nos últimos 5 minutos, não presença online confirmada. Histórico: até 1.000 registros dos últimos 30 dias.</p>
+      {visitsError && <p role="alert" className="text-red-700 text-sm mb-2">{visitsError}</p>}
+      <div className="grid grid-cols-3 gap-2 mb-3">
+        {[[ "all","Cadastrados",members.length],["recent","Atividade recente",members.filter(m=>recent(m.id)).length],["visited","Com acessos",members.filter(m=>byUser.has(m.id)).length]].map(([key,label,count])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(String(key))} className="rounded-xl border border-amber-300 p-2 text-xs font-bold"><span className="block text-lg">{key==="all" || visitsReady ? count : "—"}</span>{label}</button>)}
+      </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuários" className="min-w-0 flex-1 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-slate-900" />
         <button onClick={() => void load()} className="rounded-lg bg-amber-700 px-3 py-2 text-sm font-bold text-white">Atualizar</button>
@@ -55,6 +89,8 @@ export default function AdminMembersPanel() {
               <div className="min-w-0 flex-1">
                 <p className="font-bold">{member.name || "Sem nome"}</p>
                 <p className="break-all text-xs text-amber-900">{member.email || "E-mail não informado"}</p>
+                {visitsReady && <p className="text-xs mt-1 font-semibold">{recent(member.id) ? "🟢 Atividade recente" : byUser.has(member.id) ? "Último acesso: "+new Date(byUser.get(member.id)![0].visited_at).toLocaleString("pt-BR") : "Sem acesso no histórico consultado"}</p>}
+                {visitsReady && byUser.has(member.id) && <details className="mt-2 text-xs"><summary className="cursor-pointer font-bold">Páginas visitadas</summary><p className="mt-1">Último registro: {new Date(byUser.get(member.id)![0].visited_at).toLocaleString("pt-BR")}</p>{Array.from(new Set(byUser.get(member.id)!.filter(v=>!v.page.startsWith("Evento:")).map(v=>v.page))).map(page=><p key={page} className="break-all">{page} · {byUser.get(member.id)!.filter(v=>v.page===page).length} acesso(s)</p>)}</details>}
               </div>
               <select aria-label={`Status de ${member.name || member.email}`} value={member.membership} disabled={saving === member.id} onChange={e => void change(member, e.target.value)} className="rounded-lg border border-amber-400 bg-white px-2 py-2 text-sm font-bold text-amber-950">
                 {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
