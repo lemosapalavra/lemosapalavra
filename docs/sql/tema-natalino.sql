@@ -1,0 +1,13 @@
+BEGIN;
+CREATE TABLE IF NOT EXISTS public.seasonal_theme (id integer PRIMARY KEY CHECK(id=1), enabled boolean NOT NULL DEFAULT true, starts date NOT NULL, ends date NOT NULL CHECK(ends>=starts), stars boolean NOT NULL DEFAULT true, lights boolean NOT NULL DEFAULT true, snow boolean NOT NULL DEFAULT true);
+INSERT INTO public.seasonal_theme(id,starts,ends) VALUES(1,'2026-12-09','2027-01-06') ON CONFLICT DO NOTHING;
+ALTER TABLE public.seasonal_theme ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.seasonal_theme FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.seasonal_theme TO anon,authenticated;
+GRANT UPDATE ON public.seasonal_theme TO authenticated;
+DROP POLICY IF EXISTS seasonal_read ON public.seasonal_theme;
+CREATE POLICY seasonal_read ON public.seasonal_theme FOR SELECT TO anon,authenticated USING(true);
+DROP POLICY IF EXISTS seasonal_admin ON public.seasonal_theme;
+CREATE POLICY seasonal_admin ON public.seasonal_theme FOR UPDATE TO authenticated USING(public.is_admin(auth.uid())) WITH CHECK(public.is_admin(auth.uid()));
+NOTIFY pgrst,'reload schema';
+COMMIT;
