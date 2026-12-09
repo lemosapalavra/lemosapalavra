@@ -43,10 +43,7 @@ export default function Index() {
           <img src="/images/dedicatoria.webp?v=20261207" alt="Dedicatória" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
         </button>
       )}
-      <div className="lemos-plane-invitation pointer-events-none absolute inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-16 text-center">
-        <span className="rounded-full border border-amber-300/80 bg-amber-50/90 px-3 py-1 text-xs font-extrabold text-amber-950 sm:text-base">Clique no aviãozinho e Veja</span>
-      </div>
-      <EventBannerPlane />
+      <EventBannerPlane showInvitation />
       {dedicatoriaOpen && <Suspense fallback={null}><DedicatoriaModal open={dedicatoriaOpen} onOpenChange={setDedicatoriaOpen} /></Suspense>}
       <style>{`
         @keyframes lemosPlaneInvitationGlow { 0%,100% { box-shadow: 0 0 7px #ffd45b; } 50% { box-shadow: 0 0 18px #ffd700, 0 0 6px #fff4b0; } }
