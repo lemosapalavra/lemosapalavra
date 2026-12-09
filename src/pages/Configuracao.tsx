@@ -1,5 +1,5 @@
 import VideoAudiencePanel from "@/components/VideoAudiencePanel";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 import AnimationSchedulePanel from "@/components/AnimationSchedulePanel";
@@ -57,7 +57,9 @@ function OwnerAccessCard() {
 
 export default function Configuracao() {
   const navigate = useNavigate();
-  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes">("pessoas");
+  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes" | "inicio">("inicio");
+  const adminScroll = useRef<HTMLDivElement>(null);
+  useEffect(() => { adminScroll.current?.scrollTo({top:0}); }, [adminSection]);
   const [user, setUser] = useState<any>(null);
   const [sessionStart] = useState(Date.now());
   const [elapsed, setElapsed] = useState(0);
@@ -161,27 +163,26 @@ export default function Configuracao() {
   ];
 
   return (
-    <div className="min-h-0 h-[100dvh] overflow-y-auto overscroll-y-contain touch-pan-y pt-6 px-4 pb-[calc(100px+env(safe-area-inset-bottom,0px))]" style={{ background: "transparent", WebkitOverflowScrolling: "touch" }}>
-      <div className="max-w-4xl mx-auto">
+    <div ref={adminScroll} className="min-h-0 h-[100dvh] overflow-y-auto overscroll-y-contain touch-pan-y pt-6 px-4 pb-[calc(100px+env(safe-area-inset-bottom,0px))]" style={{ background: "transparent", WebkitOverflowScrolling: "touch" }}>
+      <div className="max-w-6xl mx-auto">
         <PageHeader title="Administração" subtitle="Configurações e gerenciamento de usuários" />
-        <nav aria-label="Seções da administração" className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {adminSection === "inicio" ? <nav aria-label="Seções da administração" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 mb-5">
           {([
-            ["pessoas", "Pessoas", "Usuários e status"],
-            ["conteudo", "Conteúdo", "Páginas, jogos e LIA"],
-            ["aparencia", "Aparência", "Ícones e visibilidade"],
-            ["midia", "Mídia", "Vídeos, áudios e 14-Bis"],
-            ["relatorios", "Relatórios", "Visitas e estatísticas"],
-            ["sistema", "Sistema", "Ajustes avançados"],
-            ["animacoes", "Programação de Animações", "Aviãozinho, trenzinho, kartzinho e Trenó do Natal"],
-          ] as const).map(([id, title, subtitle]) => (
-            <button key={id} type="button" onClick={() => setAdminSection(id)}
-              aria-pressed={adminSection === id}
-              className={`min-h-20 rounded-xl border-2 p-3 text-left shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${adminSection === id ? "border-amber-500 bg-amber-100 text-amber-950" : "border-border bg-popover text-foreground hover:border-amber-300"}`}>
-              <span className="block text-base font-bold">{title}</span>
-              <span className="block text-xs opacity-75">{subtitle}</span>
-            </button>
-          ))}
-        </nav>
+            ["pessoas","👥","Pessoas","Usuários, status e acompanhamento"],
+            ["animacoes","🎄","Programação de Animações","Datas, avisos e LIA temática"],
+            ["conteudo","📚","Conteúdo","Atividades, acesso e recompensas"],
+            ["aparencia","🎨","Aparência","Ícones e visibilidade"],
+            ["midia","🎬","Mídia","Vídeos, áudios e locuções"],
+            ["relatorios","📊","Relatórios","Audiência, visitas e estatísticas"],
+            ["sistema","⚙️","Sistema","Perfil e ajustes avançados"],
+          ] as const).map(([id,icon,title,subtitle]) => <button key={id} type="button" onClick={()=>setAdminSection(id)} className="flex min-h-24 items-center gap-4 rounded-2xl border border-amber-200 bg-popover p-4 text-left shadow-sm hover:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500">
+            <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-amber-100 text-3xl">{icon}</span>
+            <span className="min-w-0 flex-1"><strong className="block text-base">{title}</strong><span className="block text-sm text-muted-foreground">{subtitle}</span></span><span aria-hidden="true" className="text-xl text-amber-700">›</span>
+          </button>)}
+        </nav> : <div className="sticky top-0 z-30 mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-popover p-3 shadow-sm">
+          <button type="button" onClick={()=>setAdminSection("inicio")} className="rounded-lg bg-amber-100 px-4 py-3 text-sm font-bold text-amber-950">← Administração</button>
+          <h2 className="text-lg font-bold">{{pessoas:"Pessoas",animacoes:"Programação de Animações",conteudo:"Conteúdo",aparencia:"Aparência",midia:"Mídia",relatorios:"Relatórios",sistema:"Sistema"}[adminSection]}</h2>
+        </div>}
         {adminSection === "animacoes" && <AnimationSchedulePanel />}
         {adminSection === "pessoas" && <AdminMembersPanel />}
 
@@ -291,8 +292,6 @@ export default function Configuracao() {
 
         {/* Interações dos usuários nos vídeos */}
         <VideoInteractionsToggle />
-
-        </div>
 
         </>}
         {adminSection === "midia" && <>
