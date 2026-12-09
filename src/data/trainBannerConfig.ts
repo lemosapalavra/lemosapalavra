@@ -1,3 +1,4 @@
+import { animationScheduled } from "@/lib/animationSchedule";
 // Configuração do trenzinho ("Pegue o trem da Vida") exibido na página inicial.
 // Mesma estrutura do aviãozinho: liga/desliga, textos e vídeo escolhidos pelo admin.
 
@@ -44,6 +45,8 @@ export function loadTrainBanner(): TrainBannerConfig {
  * definido apenas por mês — válido em todos os anos, indefinidamente.
  */
 export function isTrainActive(cfg: TrainBannerConfig): boolean {
+  const scheduled = animationScheduled("train");
+  if (scheduled !== undefined) return scheduled;
   if (!cfg.enabled) return false;
   if (!cfg.scheduleEnabled) return true;
   return monthInRange(new Date().getMonth() + 1, cfg.startMonth, cfg.endMonth);
