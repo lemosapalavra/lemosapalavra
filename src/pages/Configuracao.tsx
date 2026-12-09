@@ -1,3 +1,4 @@
+import VideoAudiencePanel from "@/components/VideoAudiencePanel";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
@@ -185,6 +186,7 @@ export default function Configuracao() {
         {adminSection === "pessoas" && <AdminMembersPanel />}
 
         {adminSection === "relatorios" && <>
+        <VideoAudiencePanel />
         {/* Live visits counter */}
         <LiveVisitsBanner totalVisits={stats.totalVisits} elapsed={elapsed} />
 
