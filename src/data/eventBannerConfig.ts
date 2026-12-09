@@ -1,3 +1,4 @@
+import { animationScheduled } from "@/lib/animationSchedule";
 // Configuração do aviãozinho com faixa exibido na página inicial.
 // A mensagem muda conforme o evento (Dia dos Pais, Natal, Páscoa, etc.)
 // e o link do vídeo pode ser atualizado pelo painel admin.
@@ -53,6 +54,8 @@ export function loadEventBanner(): EventBannerConfig {
 
 /** O aviãozinho aparece? Considera o liga/desliga e o mês comemorativo. */
 export function isBannerActive(cfg: EventBannerConfig): boolean {
+  const scheduled = animationScheduled("14bis");
+  if (scheduled !== undefined) return scheduled;
   if (!cfg.enabled) return false;
   if (!cfg.scheduleEnabled) return true;
   return monthInRange(new Date().getMonth() + 1, cfg.startMonth, cfg.endMonth);
