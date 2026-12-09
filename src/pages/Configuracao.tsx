@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
+import AnimationSchedulePanel from "@/components/AnimationSchedulePanel";
 import AdminMembersPanel from "@/components/AdminMembersPanel";
 import RewardAdminPanel from "@/components/RewardAdminPanel";
 import { loadVideoInteractionsCfg, saveVideoInteractionsCfg } from "@/data/videoInteractionsConfig";
@@ -162,6 +163,7 @@ export default function Configuracao() {
     <div className="min-h-screen py-6 px-4" style={{ background: "transparent" }}>
       <div className="max-w-4xl mx-auto">
         <PageHeader title="Administração" subtitle="Configurações e gerenciamento de usuários" />
+        <AnimationSchedulePanel />
         <nav aria-label="Seções da administração" className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {([
             ["pessoas", "Pessoas", "Usuários e status"],
