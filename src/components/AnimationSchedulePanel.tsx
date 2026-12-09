@@ -26,7 +26,7 @@ export default function AnimationSchedulePanel() {
     try {
       saveAnimationSchedules({...loadAnimationSchedules(), [id]: cfg});
       const saved = loadAnimationSchedules()[id];
-      if (!saved || saved.enabled !== cfg.enabled || saved.start !== cfg.start || saved.end !== cfg.end) throw new Error("Falha na confirmação");
+      if (!saved || saved.enabled !== cfg.enabled || saved.start !== cfg.start || saved.end !== cfg.end || saved.invitation !== cfg.invitation) throw new Error("Falha na confirmação");
       report(true, "Alterações salvas com sucesso!");
     } catch {
       report(false, "Não foi possível salvar as alterações. Tente novamente.");
@@ -39,6 +39,7 @@ export default function AnimationSchedulePanel() {
       {animationIds.map(id => <div key={id} className="rounded-xl border p-3 space-y-2 min-w-0">
         <h3 className="font-bold">{labels[id]}</h3>
         <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={get(id).enabled} onChange={e=>update(id,{enabled:e.target.checked})}/> Ativar</label>
+        <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={get(id).invitation ?? (id === "14bis")} onChange={e=>update(id,{invitation:e.target.checked})}/> Exibir aviso</label>
         <label className="block text-xs">Data inicial<input type="date" className="block w-full rounded border bg-background p-2" value={get(id).start} onChange={e=>update(id,{start:e.target.value})}/></label>
         <label className="block text-xs">Data final<input type="date" className="block w-full rounded border bg-background p-2" min={get(id).start || undefined} value={get(id).end} onChange={e=>update(id,{end:e.target.value})}/></label>
         <button type="button" className="w-full rounded-lg bg-amber-500 text-amber-950 font-bold p-2" onClick={()=>save(id)}>Salvar alterações</button>
