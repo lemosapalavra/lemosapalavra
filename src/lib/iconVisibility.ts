@@ -1,3 +1,4 @@
+import { animationScheduled, SCHEDULE_EVENT } from "@/lib/animationSchedule";
 import { useEffect, useState } from "react";
 
 /** Ícones fixos do site que o administrador pode ligar/desligar. */
@@ -35,12 +36,14 @@ export function setIconHidden(id: string, hidden: boolean) {
 }
 
 export function useIconVisible(id: string) {
-  const [visible, setVisible] = useState(() => !loadHiddenIcons().includes(id));
+  const [visible, setVisible] = useState(() => animationScheduled(id) ?? !loadHiddenIcons().includes(id));
   useEffect(() => {
-    const h = () => setVisible(!loadHiddenIcons().includes(id));
+    const h = () => setVisible(animationScheduled(id) ?? !loadHiddenIcons().includes(id));
+    const timer = window.setInterval(h, 15000);
+    window.addEventListener(SCHEDULE_EVENT, h);
     window.addEventListener(EVT, h);
     window.addEventListener("storage", h);
-    return () => { window.removeEventListener(EVT, h); window.removeEventListener("storage", h); };
+    return () => { clearInterval(timer); window.removeEventListener(SCHEDULE_EVENT, h); window.removeEventListener(EVT, h); window.removeEventListener("storage", h); };
   }, [id]);
   return visible;
 }
