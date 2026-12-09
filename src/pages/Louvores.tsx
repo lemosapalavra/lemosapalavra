@@ -1,3 +1,4 @@
+import { recordVideoAudience } from "@/lib/videoAudience";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Play, Lock, LockOpen } from "lucide-react";
 import ColonialVideoFrame from "@/components/ColonialVideoFrame";
@@ -19,6 +20,9 @@ export default function Louvores() {
     document.body.classList.toggle("lemos-video-playing", Boolean(playing));
     return () => document.body.classList.remove("lemos-video-playing");
   }, [playing]);
+  useEffect(()=>{if(playing) void recordVideoAudience(playing.title,"Ouça","aberto");},[playing?.id]);
+  const audienceDone = useRef<string|null>(null);
+  useEffect(()=>{audienceDone.current=null;},[playing?.id]);
   const [viewed, setViewed] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem("lemos_media_viewed") || "{}"); } catch { return {}; } });
   const [playingCategory, setPlayingCategory] = useState<ListenCategory>("musicas");
   const [config, setConfig] = useState(() => loadConfig());
@@ -50,6 +54,7 @@ export default function Louvores() {
     setPlaying(item);
   };
   const completeVideo = (item: PlayEntry, category: ListenCategory) => {
+    if(audienceDone.current!==item.id){audienceDone.current=item.id;void recordVideoAudience(item.title,"Ouça","concluido");}
     setViewed(prev => { const next = { ...prev, [`ouca:${item.id}`]: true }; localStorage.setItem("lemos_media_viewed", JSON.stringify(next)); return next; });
     awardOnce(`ouca:${item.id}`, category === "louvores" ? COINS.louvor : COINS.musica, `Você assistiu "${item.title}"`);
   };
