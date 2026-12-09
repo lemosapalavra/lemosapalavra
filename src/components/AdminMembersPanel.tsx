@@ -94,7 +94,7 @@ export default function AdminMembersPanel() {
       {error && <p role="alert" className="mb-3 text-sm font-semibold text-red-700">{error}</p>}
       {notice && <p role="status" className="mb-3 text-sm font-semibold text-green-700">{notice}</p>}
       {loading ? <p>Carregando usuários...</p> : !membersReady ? <p className="text-sm">Consulta indisponível. Nenhuma conclusão sobre os cadastros pode ser feita.</p> : filter !== "all" && !visitsReady ? <p className="text-sm">Histórico indisponível.</p> : filtered.length === 0 ? <p className="text-sm">Nenhum usuário encontrado.</p> : (
-        <div className="max-h-[460px] space-y-2 overflow-y-auto">
+        <div className="space-y-2">
           {filtered.map(member => (
             <div key={member.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
               <div className="min-w-0 flex-1">
