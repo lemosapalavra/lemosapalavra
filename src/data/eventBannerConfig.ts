@@ -54,9 +54,9 @@ export function loadEventBanner(): EventBannerConfig {
 
 /** O aviãozinho aparece? Considera o liga/desliga e o mês comemorativo. */
 export function isBannerActive(cfg: EventBannerConfig): boolean {
+  if (!cfg.enabled) return false;
   const scheduled = animationScheduled("14bis");
   if (scheduled !== undefined) return scheduled;
-  if (!cfg.enabled) return false;
   if (!cfg.scheduleEnabled) return true;
   return monthInRange(new Date().getMonth() + 1, cfg.startMonth, cfg.endMonth);
 }
