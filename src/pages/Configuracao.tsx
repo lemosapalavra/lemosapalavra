@@ -161,7 +161,7 @@ export default function Configuracao() {
   ];
 
   return (
-    <div className="min-h-screen py-6 px-4" style={{ background: "transparent" }}>
+    <div className="min-h-0 h-[100dvh] overflow-y-auto overscroll-y-contain touch-pan-y pt-6 px-4 pb-[calc(100px+env(safe-area-inset-bottom,0px))]" style={{ background: "transparent", WebkitOverflowScrolling: "touch" }}>
       <div className="max-w-4xl mx-auto">
         <PageHeader title="Administração" subtitle="Configurações e gerenciamento de usuários" />
         <nav aria-label="Seções da administração" className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
