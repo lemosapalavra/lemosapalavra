@@ -56,7 +56,7 @@ function OwnerAccessCard() {
 
 export default function Configuracao() {
   const navigate = useNavigate();
-  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema">("pessoas");
+  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes">("pessoas");
   const [user, setUser] = useState<any>(null);
   const [sessionStart] = useState(Date.now());
   const [elapsed, setElapsed] = useState(0);
@@ -163,7 +163,6 @@ export default function Configuracao() {
     <div className="min-h-screen py-6 px-4" style={{ background: "transparent" }}>
       <div className="max-w-4xl mx-auto">
         <PageHeader title="Administração" subtitle="Configurações e gerenciamento de usuários" />
-        <AnimationSchedulePanel />
         <nav aria-label="Seções da administração" className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {([
             ["pessoas", "Pessoas", "Usuários e status"],
@@ -172,6 +171,7 @@ export default function Configuracao() {
             ["midia", "Mídia", "Vídeos, áudios e 14-Bis"],
             ["relatorios", "Relatórios", "Visitas e estatísticas"],
             ["sistema", "Sistema", "Ajustes avançados"],
+            ["animacoes", "Programação de Animações", "Aviãozinho, trenzinho e kartzinho"],
           ] as const).map(([id, title, subtitle]) => (
             <button key={id} type="button" onClick={() => setAdminSection(id)}
               aria-pressed={adminSection === id}
@@ -181,6 +181,7 @@ export default function Configuracao() {
             </button>
           ))}
         </nav>
+        {adminSection === "animacoes" && <AnimationSchedulePanel />}
         {adminSection === "pessoas" && <AdminMembersPanel />}
 
         {adminSection === "relatorios" && <>
