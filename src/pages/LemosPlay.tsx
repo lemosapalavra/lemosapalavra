@@ -1,3 +1,4 @@
+import { recordVideoAudience } from "@/lib/videoAudience";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Play, Info, ChevronLeft, ChevronRight, X, ListVideo, SkipForward, RotateCcw } from "lucide-react";
 import lemosPlayLogo from "@/assets/lemos-play-logo.png";
@@ -232,6 +233,7 @@ export default function LemosPlay() {
   );
 
   const [playing, setPlaying] = useState<PlayItem | null>(null);
+  useEffect(()=>{if(playing) void recordVideoAudience(playing.title,"Veja","aberto");},[playing?.id]);
   // Oculta temporariamente os elementos globais durante a reprodução.
   useEffect(() => {
     document.body.classList.toggle("lemos-video-playing", Boolean(playing));
@@ -271,6 +273,7 @@ export default function LemosPlay() {
   const awardVideoOnce = (id: string, category: string, title: string) => {
     if (awardedRef.current.has(id)) return;
     awardedRef.current.add(id);
+    void recordVideoAudience(title,"Veja","concluido");
     const reward = COIN_REWARDS[category] ?? 3;
     awardOnce(`video:${id}`, reward, `Você assistiu "${title}"`);
   };
