@@ -1,4 +1,4 @@
-import { loadAnimationSchedules } from "@/lib/animationSchedule";
+import { loadAnimationSchedules, SCHEDULE_EVENT } from "@/lib/animationSchedule";
 import { recordVideoAudience } from "@/lib/videoAudience";
 import { awardOnce } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
@@ -28,9 +28,11 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
     const h = () => setCfg(loadEventBanner());
     window.addEventListener("lemos_event_banner_change", h);
     window.addEventListener("storage", h);
+    window.addEventListener(SCHEDULE_EVENT, h);
     return () => {
       window.removeEventListener("lemos_event_banner_change", h);
       window.removeEventListener("storage", h);
+      window.removeEventListener(SCHEDULE_EVENT, h);
     };
   }, []);
 
