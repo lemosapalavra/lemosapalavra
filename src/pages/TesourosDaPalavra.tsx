@@ -1,3 +1,4 @@
+import CoinWalletPreview from "@/components/CoinWalletPreview";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Download, Gift, LockKeyhole, Trophy, X, Volume2, VolumeX } from "lucide-react";
@@ -48,6 +49,7 @@ export default function TesourosDaPalavra() {
             {MATERIAIS.map((m,i)=>{const required=STATUS.find(s=>s.id===m.requiredStatus)!;const state=rewardState(storedPoints,m);const available=state==="available";return <button key={m.id} type="button" onClick={()=>{if(available&&m.url){const a=document.createElement("a");a.href=m.url;a.download="";a.click();return;}setPanel("rewards");requestAnimationFrame(()=>document.getElementById("tesouros-detalhes")?.scrollIntoView({behavior:"smooth",block:"start"}));}} className="flex min-h-0 flex-col items-center justify-center rounded-lg border border-amber-400 bg-white/90 px-1 text-center font-bold leading-tight text-[clamp(7px,2.85cqw,15px)]"><span aria-hidden="true" className="text-[clamp(12px,5.3cqw,30px)]">{["🎨","🔤","📚","👪","🎁","💎"][i]}</span>{m.title}<span className={available?"text-green-700":"text-amber-800"}>{available?"Disponível":state==="preparing"?"Em preparação":state==="unknown"?"Consultar pontos":"🔒 Consultar"}</span></button>})}
           </div>
         </div>
+        {panel === "levels" && <CoinWalletPreview />}
         {panel && <div id="tesouros-detalhes" className="scroll-mt-24 mt-4 flex items-center justify-between rounded-xl bg-white p-3 font-bold"><span>{panel==="levels"?"Minhas conquistas":"Minhas premiações"}</span><button type="button" onClick={()=>setPanel(null)} aria-label="Fechar"><X/></button></div>}
         <div className={panel==="levels"?"block px-3":"hidden"}>
         <div className="mb-3 mt-8 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-[#7e3f16] to-[#a85e20] px-4 py-3 text-center text-[#ffe4a1] shadow-lg"><Trophy className="mr-2 inline h-6 w-6"/><h2 className="inline text-xl font-black">Níveis de Conquista</h2></div>
