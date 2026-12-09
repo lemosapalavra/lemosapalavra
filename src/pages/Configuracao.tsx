@@ -1,4 +1,3 @@
-import ChristmasThemePanel from "@/components/ChristmasThemePanel";
 import VideoAudiencePanel from "@/components/VideoAudiencePanel";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -58,7 +57,7 @@ function OwnerAccessCard() {
 
 export default function Configuracao() {
   const navigate = useNavigate();
-  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes" | "natal">("pessoas");
+  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes">("pessoas");
   const [user, setUser] = useState<any>(null);
   const [sessionStart] = useState(Date.now());
   const [elapsed, setElapsed] = useState(0);
@@ -173,8 +172,7 @@ export default function Configuracao() {
             ["midia", "Mídia", "Vídeos, áudios e 14-Bis"],
             ["relatorios", "Relatórios", "Visitas e estatísticas"],
             ["sistema", "Sistema", "Ajustes avançados"],
-            ["animacoes", "Programação de Animações", "Aviãozinho, trenzinho e kartzinho"],
-            ["natal", "Temas Comemorativos", "Modo Natalino"],
+            ["animacoes", "Programação de Animações", "Aviãozinho, trenzinho, kartzinho e Trenó do Natal"],
           ] as const).map(([id, title, subtitle]) => (
             <button key={id} type="button" onClick={() => setAdminSection(id)}
               aria-pressed={adminSection === id}
@@ -184,7 +182,6 @@ export default function Configuracao() {
             </button>
           ))}
         </nav>
-        {adminSection === "natal" && <ChristmasThemePanel />}
         {adminSection === "animacoes" && <AnimationSchedulePanel />}
         {adminSection === "pessoas" && <AdminMembersPanel />}
 
