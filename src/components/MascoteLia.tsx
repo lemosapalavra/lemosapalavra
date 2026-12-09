@@ -83,7 +83,7 @@ export default function MascoteLia() {
   const persistentHelp = onAlbum || onVideos;
   // On content-heavy screens, keep the assistant compact so it does not cover questions or text.
   const compactLia = !onHome;
-  const liaSize = compactLia ? "w-[clamp(88px,min(29vw,23dvh),164px)] h-[clamp(88px,min(29vw,23dvh),164px)]" : "w-[clamp(120px,41.28vw,196.8px)] h-[clamp(120px,41.28vw,196.8px)]";
+  const liaSize = "w-[clamp(120px,41.28vw,196.8px)] h-[clamp(120px,41.28vw,196.8px)]";
   
   const [expanded, setExpanded] = useState(false);
   const [position, setPosition] = useState<{x:number;y:number} | null>(() => {
