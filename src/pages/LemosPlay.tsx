@@ -522,7 +522,7 @@ export default function LemosPlay() {
 
       {/* Hero — estilo Netflix: prévia em tela cheia do destaque, descrição à esquerda sobreposta */}
       <section className="relative w-full overflow-hidden bg-black">
-        <div className="relative w-full h-[70vh] min-h-[420px] sm:h-[85vh] sm:min-h-[560px]">
+        <div className="relative w-full h-[52dvh] min-h-[300px] sm:h-[58dvh] sm:min-h-[340px]">
           {/* Prévia em vídeo ocupando todo o espaço do destaque */}
           {hero?.poster ? (
             <img loading="eager" decoding="async" key={`hero-img-${hero.id}`} src={hero.poster} alt={hero.title} className="absolute inset-0 w-full h-full object-cover lemos-scenery" />
@@ -539,7 +539,7 @@ export default function LemosPlay() {
           )}
 
           {/* Gradientes overlay estilo Netflix (esquerda + base) */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-black/20 pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black to-transparent pointer-events-none" />
 
           {/* Texto à esquerda */}
@@ -549,14 +549,14 @@ export default function LemosPlay() {
                 <p className="uppercase tracking-widest text-xs sm:text-sm text-amber-300 font-bold mb-2">
                   ✨ Em destaque · {hero?.category}
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold drop-shadow-2xl mb-3 leading-tight text-white">
+                <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-extrabold drop-shadow-2xl mb-3 leading-tight text-white">
                   {hero?.title}
                 </h2>
-                <p className="text-zinc-200 text-sm sm:text-base mb-5 leading-relaxed drop-shadow-lg">
+                <p className="text-zinc-200 text-sm sm:text-base mb-3 leading-relaxed drop-shadow-lg">
                   {heroDescription}
                 </p>
                 {heroPool.length > 1 && (
-                  <div className="flex gap-1.5 mt-6">
+                  <div className="flex gap-1.5 mt-3">
                     {heroPool.map((_, i) => (
                       <button
                         key={i}
@@ -573,7 +573,7 @@ export default function LemosPlay() {
         </div>
       </section>
 
-      <div className="-mt-20 sm:-mt-32 relative z-10 pb-16">
+      <div className="relative z-10 pb-16 pt-3">
 
         <div id="genesis">
           <Row title="Gênesis" items={genesisItems} onPlay={(item) => requestPlay(item)} progress={progress} />
