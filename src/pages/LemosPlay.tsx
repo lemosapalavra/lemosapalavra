@@ -102,7 +102,7 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
             return (
               <button key={item.id} onClick={() => onPlay(item)} className="relative shrink-0 w-[140px] sm:w-[180px] aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
                 {item.poster ? (
-                  <img src={item.poster} alt={item.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                  <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-cover object-center" loading="lazy" decoding="async" />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                     <Play className="w-12 h-12 text-white/40" />
@@ -176,7 +176,7 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
                 </span>
                 <button onClick={() => onPlay(item)} className="relative w-[120px] sm:w-[160px] aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
                   {item.poster ? (
-                    <img src={item.poster} alt={item.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                    <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-cover object-center" loading="lazy" decoding="async" />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                       <Play className="w-10 h-10 text-white/40" />
@@ -528,7 +528,7 @@ export default function LemosPlay() {
         <div className="relative w-full h-[52dvh] min-h-[300px] sm:h-[58dvh] sm:min-h-[340px]">
           {/* Prévia em vídeo ocupando todo o espaço do destaque */}
           {hero?.poster ? (
-            <img loading="eager" decoding="async" key={`hero-img-${hero.id}`} src={hero.poster} alt={hero.title} className="absolute inset-0 w-full h-full object-cover lemos-scenery" />
+            <img loading="eager" decoding="async" key={`hero-img-${hero.id}`} src={hero.poster} alt={hero.title} className="absolute inset-0 block w-full h-full object-cover object-center lemos-scenery" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-black" />
           )}
@@ -639,7 +639,7 @@ export default function LemosPlay() {
                       const next = vids[idx + 1];
                       return (
                         <button key={v.id} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative aspect-[2/3] rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
-                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className="w-full h-full object-cover" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
+                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className="absolute inset-0 block w-full h-full object-cover object-center" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
                           
                           {next && (
                             <span title={`Em seguida: ${next.title}`} className="absolute top-1 left-1 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600/95 text-white text-[10px] font-bold shadow-lg">
