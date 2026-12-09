@@ -1,3 +1,4 @@
+import ChristmasTheme from "@/components/ChristmasTheme";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate, Navigate, Outlet } from "react-router-dom";
@@ -285,6 +286,7 @@ const App = () => (
         <AuthBootstrap />
         <AnalyticsTracker />
         <RouteMetaSync />
+        <ChristmasTheme />
         {/* MysticBackground removed to improve page load performance */}
         <AuthAwareDecorations />
         <LemosBottomNav />
