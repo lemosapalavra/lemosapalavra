@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { loadAnimationSchedules, SCHEDULE_EVENT } from "@/lib/animationSchedule";
+import { loadAnimationSchedules, SCHEDULE_EVENT, useActiveAnimationTheme } from "@/lib/animationSchedule";
 import { recordVideoAudience } from "@/lib/videoAudience";
 import { awardOnce } from "@/hooks/useCoins";
 import { COINS } from "@/data/coinRewards";
@@ -24,6 +24,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
   const [open, setOpen] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const iconVisible = useIconVisible("14bis");
+  const activeTheme = useActiveAnimationTheme();
   const [christmasActive, setChristmasActive] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
@@ -31,7 +32,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
     void refresh(); const timer = setInterval(refresh, 15000); window.addEventListener("lemos:seasonal", refresh);
     return () => { alive = false; clearInterval(timer); window.removeEventListener("lemos:seasonal", refresh); };
   }, []);
-  const planeVisible = iconVisible && christmasActive === false && (loadAnimationSchedules()["14bis"]?.enabled !== false);
+  const planeVisible = activeTheme === "14bis" && iconVisible && christmasActive === false && (loadAnimationSchedules()["14bis"]?.enabled !== false);
 
   useEffect(() => {
     const h = () => setCfg(loadEventBanner());
