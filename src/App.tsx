@@ -1,7 +1,7 @@
 import ChristmasTheme from "@/components/ChristmasTheme";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation, useNavigate, Navigate, Outlet } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useNavigate, useNavigationType, Navigate, Outlet } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -247,6 +247,22 @@ const AutoUpdater = () => {
 const GlobalBackArrow = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
+  const [trail, setTrail] = useState<{key:string; url:string}[]>(() => {
+    try { const saved = JSON.parse(sessionStorage.getItem("lemos:route-trail") || "[]"); return Array.isArray(saved) ? saved : []; } catch { return []; }
+  });
+  useEffect(() => {
+    const url = location.pathname + location.search + location.hash;
+    setTrail(previous => {
+      const entry = { key: location.key, url };
+      const index = previous.findIndex(item => item.key === entry.key && item.url === url);
+      let next = index >= 0 ? previous.slice(0, index + 1) : [...previous, entry];
+      if (navigationType === "REPLACE" && index < 0 && previous.length && previous[previous.length - 1].url === url) next = [...previous.slice(0,-1), entry];
+      next = next.slice(-100);
+      try { sessionStorage.setItem("lemos:route-trail", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, [location.key, location.pathname, location.search, location.hash, navigationType]);
   if (location.pathname === "/" || location.pathname === "/login" || location.pathname === "/login-sms") return null;
   return (
     <button
@@ -255,8 +271,17 @@ const GlobalBackArrow = () => {
         const backEvent = new CustomEvent("lemos:back", { cancelable: true });
         window.dispatchEvent(backEvent);
         if (backEvent.defaultPrevented) return;
-        if (window.history.state?.idx > 0) navigate(-1);
-        else if (location.pathname !== "/") navigate("/", { replace: true });
+        const current = location.pathname + location.search + location.hash;
+        const previous = trail.slice(0, -1).reverse().find(item => item.url !== current && !/^\/(login(?:-sms)?|auth\/callback)(?:[/?#]|$)/.test(item.url));
+        if (previous) {
+          if (window.history.state?.idx > 0 && trail[trail.length - 2]?.key === previous.key && navigationType !== "REPLACE") navigate(-1);
+          else {
+            const remaining = trail.slice(0, trail.lastIndexOf(previous) + 1);
+            setTrail(remaining);
+            try { sessionStorage.setItem("lemos:route-trail", JSON.stringify(remaining)); } catch {}
+            navigate(previous.url, { replace: true });
+          }
+        } else if (window.history.state?.idx > 0) navigate(-1);
       }}
       aria-label="Voltar à página anterior"
       title="Voltar à página anterior"
