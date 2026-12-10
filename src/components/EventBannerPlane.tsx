@@ -82,14 +82,14 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
       {showInvitation && (loadAnimationSchedules()["14bis"]?.invitation ?? true) && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
         <img src="/images/faixa-aviaozinho.webp" alt="Clique no Aviãozinho e Veja" className="lemos-invitation-art w-[min(92vw,680px)] h-auto object-contain" draggable={false} />
       </div>}
-      <div className="pointer-events-none fixed inset-x-0 top-24 sm:top-28 z-[35] h-[22rem] overflow-hidden">
+      <div className="pointer-events-none fixed inset-x-0 top-[120px] sm:top-[136px] z-[35] h-[22rem] overflow-hidden">
         {flying && !open && (
           <div
             key={dir}
-            className="absolute top-0"
+            className="lemos-plane-flight absolute top-5"
             style={{ animation: `${animName} 14s linear forwards`, willChange: "transform", left: 0 }}
           >
-            <div className="relative">
+            <div className="relative lemos-plane-glide">
               <img loading="lazy" decoding="async"
                 src={planeSrc}
                 onClick={handleClick}
@@ -98,7 +98,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleClick(); } }}
                 alt={dir === "rtl" ? "Aviãozinho voando da direita para a esquerda" : "Aviãozinho voando da esquerda para a direita"}
                 className="plane-clickable pointer-events-auto cursor-pointer relative h-[150px] w-auto select-none opacity-100 transition-[filter] duration-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400"
-                style={{ animation: "banner-wind 4.8s ease-in-out infinite", transformOrigin: dir === "rtl" ? "100% 50%" : "0% 50%" }}
+                style={{ animation: "banner-wind 3.8s ease-in-out infinite", transformOrigin: "50% 50%" }}
                 draggable={false}
               />
 
@@ -151,12 +151,13 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
         }
         @keyframes banner-wind {
           0%   { transform: rotate(0deg) skewY(0deg) translateY(0); }
-          25%  { transform: rotate(-1.2deg) skewY(1deg) translateY(-12px); }
-          50%  { transform: rotate(0.6deg) skewY(-0.8deg) translateY(8px); }
-          75%  { transform: rotate(-0.6deg) skewY(0.6deg) translateY(12px); }
+          25%  { transform: translateY(-16px) rotate(-4deg); }
+          50%  { transform: translateY(0px) rotate(2deg); }
+          75%  { transform: translateY(14px) rotate(4deg); }
           100% { transform: rotate(0deg) skewY(0deg) translateY(0); }
         }
-        @media (prefers-reduced-motion: reduce) { img { animation: none !important; } }
+         .lemos-tab-hidden .lemos-plane-flight, .lemos-tab-hidden .plane-clickable { animation-play-state: paused !important; }
+        @media (prefers-reduced-motion: reduce) { .lemos-plane-flight { animation: none !important; left: 50% !important; transform: translateX(-50%); } .plane-clickable { animation: none !important; } }
       `}</style>
     </>
   );
