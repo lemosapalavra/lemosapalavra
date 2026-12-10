@@ -61,6 +61,13 @@ function OwnerAccessCard() {
 export default function Configuracao() {
   const navigate = useNavigate();
   const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes" | "premiacoes" | "inicio">("inicio");
+  useEffect(() => {
+    const back = (event: Event) => {
+      if (adminSection !== "inicio") { event.preventDefault(); setAdminSection("inicio"); }
+    };
+    window.addEventListener("lemos:back", back);
+    return () => window.removeEventListener("lemos:back", back);
+  }, [adminSection]);
   const adminScroll = useRef<HTMLDivElement>(null);
   useEffect(() => { adminScroll.current?.scrollTo({top:0}); }, [adminSection]);
   const [user, setUser] = useState<any>(null);
@@ -166,7 +173,7 @@ export default function Configuracao() {
   ];
 
   return (
-    <div ref={adminScroll} className="min-h-0 h-[100dvh] overflow-y-auto overscroll-y-contain touch-pan-y pt-6 px-4 pb-[calc(100px+env(safe-area-inset-bottom,0px))]" style={{ background: "transparent", WebkitOverflowScrolling: "touch" }}>
+    <div ref={adminScroll} className="min-h-0 h-[100dvh] overflow-y-auto overscroll-y-contain touch-pan-y pt-16 px-3 sm:px-4 pb-[calc(100px+env(safe-area-inset-bottom,0px))]" style={{ background: "transparent", WebkitOverflowScrolling: "touch" }}>
       <div className="max-w-6xl mx-auto">
         {adminSection === "inicio" ? <AdminArtDashboard onSelect={setAdminSection} onHome={()=>navigate("/")} /> : <>
         <PageHeader title="Administração" subtitle="Configurações e gerenciamento de usuários" />
@@ -892,18 +899,17 @@ function AdminArtDashboard({onSelect,onHome}:{onSelect:(section:ArtSection)=>voi
  },[]);
  const logout=async()=>{if(leaving)return;setLeaving(true);try{const {error}=await supabase.auth.signOut();if(error)throw error;localStorage.removeItem("lemos_user");localStorage.removeItem("lemos_admin_mode");window.location.assign("/login");}catch{toast.error("Não foi possível sair. Tente novamente.");setLeaving(false);}};
  const items: [ArtSection,string,string][]=[["pessoas","pessoas","Pessoas"],["animacoes","eventos","Eventos"],["conteudo","conteudo","Conteúdo"],["premiacoes","premiacoes","Premiações"],["midia","midia","Mídia"],["aparencia","aparencia","Aparência"],["relatorios","relatorios","Relatórios"],["sistema","sistema","Sistema"]];
- return <section aria-label="Painel Administrativo" className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-2xl border-2 border-amber-400 shadow-xl bg-sky-100">
-   <img src={adminArt("fundo-administracao")} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover object-top pointer-events-none"/>
-   <div className="relative mx-auto max-w-3xl px-2 sm:px-6 pt-[37%] sm:pt-0">
-     <img src={adminArt("cabecalho-administracao")} alt="Painel Administrativo — Central de Gerenciamento do Site" className="hidden sm:block mx-auto w-full max-w-xl mt-4 mb-5 rounded-xl"/>
-     <nav aria-label="Seções da administração" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+ return <section aria-label="Painel Administrativo" className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-2xl border-2 border-amber-400 shadow-xl bg-gradient-to-b from-sky-100 via-white to-emerald-100">
+   <div className="relative mx-auto max-w-4xl px-3 sm:px-6 py-4 sm:py-6">
+     <img src={adminArt("cabecalho-administracao")} alt="Painel Administrativo — Central de Gerenciamento do Site" className="block mx-auto w-full max-w-xl mb-5 rounded-xl"/>
+     <nav aria-label="Seções da administração" className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
        {items.map(([id,file,label])=><button key={id} type="button" aria-label={label} onClick={()=>onSelect(id)} className="min-w-0 rounded-2xl transition hover:brightness-110 active:scale-[.98] focus-visible:ring-4 focus-visible:ring-amber-400"><img src={adminArt(file)} alt={label} className="block w-full h-auto rounded-xl" draggable={false}/></button>)}
      </nav>
-     <div className="grid grid-cols-4 gap-1 sm:gap-3 mt-4 rounded-xl border-2 border-amber-400 bg-white/95 p-2" aria-label="Indicadores do site">
+     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 rounded-xl border-2 border-amber-400 bg-white/95 p-2" aria-label="Indicadores do site">
        {([{file:"usuarios",label:"Usuários cadastrados",value:users},{file:"videos",label:"Vídeos configurados em Veja (filmes e episódios)",value:videos},{file:"atividades",label:"Atividades — total ainda não integrado",value:null},{file:"medalhas",label:"Níveis de medalhas disponíveis",value:STATUS.length}]).map(item=><div key={item.file} className="min-w-0 text-center" title={item.label}><img src={adminArt("indicador-"+item.file)} alt={item.label} className="mx-auto block w-full max-w-28 h-auto"/><p className="text-lg sm:text-2xl font-extrabold text-blue-950 tabular-nums">{item.value===null?"—":item.value.toLocaleString("pt-BR")}</p></div>)}
      </div>
      <p className="rounded-lg bg-white/90 px-2 py-1 mt-1 text-[11px] text-blue-950">—: total indisponível. Vídeos: filmes e episódios configurados; medalhas: níveis disponíveis.</p>
-     <nav aria-label="Navegação administrativa" className="grid grid-cols-3 gap-1 rounded-xl bg-blue-950 border-2 border-amber-400 p-1 mt-3 mb-3">
+     <nav aria-label="Navegação administrativa" className="grid grid-cols-3 gap-2 rounded-xl bg-blue-950 border-2 border-amber-400 p-1 mt-3 mb-3">
        {([{file:"inicio-site",label:"Início do site",action:onHome},{file:"administracao",label:"Administração",action:()=>onSelect("inicio")},{file:"sair",label:"Sair",action:()=>void logout()}]).map(item=><button type="button" key={item.file} aria-label={item.label} disabled={leaving} onClick={item.action} className="min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-yellow-300 hover:brightness-110"><img src={adminArt(item.file)} alt={item.label} className="block w-full h-auto rounded-lg"/></button>)}
      </nav>
    </div>
