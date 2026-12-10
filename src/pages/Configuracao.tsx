@@ -1,3 +1,6 @@
+import { loadConfig } from "@/data/lemosPlayConfig";
+import { STATUS } from "@/data/tesourosDaPalavra";
+import { toast } from "sonner";
 import VideoAudiencePanel from "@/components/VideoAudiencePanel";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -57,7 +60,7 @@ function OwnerAccessCard() {
 
 export default function Configuracao() {
   const navigate = useNavigate();
-  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes" | "inicio">("inicio");
+  const [adminSection, setAdminSection] = useState<"pessoas" | "conteudo" | "aparencia" | "midia" | "relatorios" | "sistema" | "animacoes" | "premiacoes" | "inicio">("inicio");
   const adminScroll = useRef<HTMLDivElement>(null);
   useEffect(() => { adminScroll.current?.scrollTo({top:0}); }, [adminSection]);
   const [user, setUser] = useState<any>(null);
@@ -165,31 +168,20 @@ export default function Configuracao() {
   return (
     <div ref={adminScroll} className="min-h-0 h-[100dvh] overflow-y-auto overscroll-y-contain touch-pan-y pt-6 px-4 pb-[calc(100px+env(safe-area-inset-bottom,0px))]" style={{ background: "transparent", WebkitOverflowScrolling: "touch" }}>
       <div className="max-w-6xl mx-auto">
+        {adminSection === "inicio" ? <AdminArtDashboard onSelect={setAdminSection} onHome={()=>navigate("/")} /> : <>
         <PageHeader title="Administração" subtitle="Configurações e gerenciamento de usuários" />
-        {adminSection === "inicio" ? <nav aria-label="Seções da administração" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 mb-5">
-          {([
-            ["pessoas","👥","Pessoas","Usuários, status e acompanhamento"],
-            ["animacoes","🎄","Programação de Animações","Datas, avisos e LIA temática"],
-            ["conteudo","📚","Conteúdo","Atividades, acesso e recompensas"],
-            ["aparencia","🎨","Aparência","Ícones e visibilidade"],
-            ["midia","🎬","Mídia","Vídeos, áudios e locuções"],
-            ["relatorios","📊","Relatórios","Audiência, visitas e estatísticas"],
-            ["sistema","⚙️","Sistema","Perfil e ajustes avançados"],
-          ] as const).map(([id,icon,title,subtitle]) => <button key={id} type="button" onClick={()=>setAdminSection(id)} className="flex min-h-24 items-center gap-4 rounded-2xl border border-amber-200 bg-popover p-4 text-left shadow-sm hover:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500">
-            <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-amber-100 text-3xl">{icon}</span>
-            <span className="min-w-0 flex-1"><strong className="block text-base">{title}</strong><span className="block text-sm text-muted-foreground">{subtitle}</span></span><span aria-hidden="true" className="text-xl text-amber-700">›</span>
-          </button>)}
-        </nav> : <div className="sticky top-0 z-30 mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-popover p-3 shadow-sm">
+        <div className="sticky top-0 z-30 mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-popover p-3 shadow-sm">
           <button type="button" onClick={()=>setAdminSection("inicio")} className="rounded-lg bg-amber-100 px-4 py-3 text-sm font-bold text-amber-950">← Administração</button>
-          <h2 className="text-lg font-bold">{{pessoas:"Pessoas",animacoes:"Programação de Animações",conteudo:"Conteúdo",aparencia:"Aparência",midia:"Mídia",relatorios:"Relatórios",sistema:"Sistema"}[adminSection]}</h2>
-        </div>}
+          <h2 className="text-lg font-bold">{{pessoas:"Pessoas",animacoes:"Eventos",conteudo:"Conteúdo",premiacoes:"Premiações",aparencia:"Aparência",midia:"Mídia",relatorios:"Relatórios",sistema:"Sistema"}[adminSection]}</h2>
+        </div></>}
+        {adminSection === "premiacoes" && <RewardAdminPanel />}
         {adminSection === "animacoes" && <AnimationSchedulePanel />}
         {adminSection === "pessoas" && <AdminMembersPanel />}
 
         {adminSection === "relatorios" && <>
         <VideoAudiencePanel />
         {/* Live visits counter */}
-        <LiveVisitsBanner totalVisits={stats.totalVisits} elapsed={elapsed} />
+        <p className="mb-4 rounded-xl bg-popover p-3 text-sm">Visitas neste dispositivo: {stats.totalVisits} · Sessão: {formatTime(elapsed)}</p>
 
 
         {/* Stats */}
@@ -228,7 +220,6 @@ export default function Configuracao() {
         </>}
         {adminSection === "aparencia" && <IconVisibilityConfig />}
         {adminSection === "conteudo" && <>
-        <RewardAdminPanel />
         <ContentAccessConfig />
         <ListenContentConfig />
 
@@ -879,3 +870,42 @@ function AdminInteractionRow({
   );
 }
 
+
+type ArtSection = "pessoas"|"animacoes"|"conteudo"|"premiacoes"|"midia"|"aparencia"|"relatorios"|"sistema"|"inicio";
+const adminArt = (name:string)=>"/images/administracao/"+name+".webp";
+function AdminArtDashboard({onSelect,onHome}:{onSelect:(section:ArtSection)=>void;onHome:()=>void}){
+ const [users,setUsers]=useState<number|null>(null);
+ const [videos,setVideos]=useState<number|null>(null);
+ const [leaving,setLeaving]=useState(false);
+ useEffect(()=>{
+   let alive=true;
+   void (async()=>{try{
+     const {data:auth}=await supabase.auth.getUser();
+     if(!auth.user)return;
+     const {data:allowed,error:roleError}=await supabase.rpc("is_admin",{_uid:auth.user.id});
+     if(roleError||!allowed)return;
+     const {count,error}=await supabase.from("profiles").select("id",{count:"exact",head:true});
+     if(alive&&!error)setUsers(count);
+   }catch{}})();
+   try{const c=loadConfig();setVideos(new Set([...c.filmes,...c.series.flatMap(g=>g.videos)].filter(v=>v.enabled!==false&&v.src?.trim()).map(v=>v.id)).size);}catch{}
+   return()=>{alive=false;};
+ },[]);
+ const logout=async()=>{if(leaving)return;setLeaving(true);try{const {error}=await supabase.auth.signOut();if(error)throw error;localStorage.removeItem("lemos_user");localStorage.removeItem("lemos_admin_mode");window.location.assign("/login");}catch{toast.error("Não foi possível sair. Tente novamente.");setLeaving(false);}};
+ const items: [ArtSection,string,string][]=[["pessoas","pessoas","Pessoas"],["animacoes","eventos","Eventos"],["conteudo","conteudo","Conteúdo"],["premiacoes","premiacoes","Premiações"],["midia","midia","Mídia"],["aparencia","aparencia","Aparência"],["relatorios","relatorios","Relatórios"],["sistema","sistema","Sistema"]];
+ return <section aria-label="Painel Administrativo" className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-2xl border-2 border-amber-400 shadow-xl bg-sky-100">
+   <img src={adminArt("fundo-administracao")} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover object-top pointer-events-none"/>
+   <div className="relative mx-auto max-w-3xl px-2 sm:px-6 pt-[37%] sm:pt-0">
+     <img src={adminArt("cabecalho-administracao")} alt="Painel Administrativo — Central de Gerenciamento do Site" className="hidden sm:block mx-auto w-full max-w-xl mt-4 mb-5 rounded-xl"/>
+     <nav aria-label="Seções da administração" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+       {items.map(([id,file,label])=><button key={id} type="button" aria-label={label} onClick={()=>onSelect(id)} className="min-w-0 rounded-2xl transition hover:brightness-110 active:scale-[.98] focus-visible:ring-4 focus-visible:ring-amber-400"><img src={adminArt(file)} alt={label} className="block w-full h-auto rounded-xl" draggable={false}/></button>)}
+     </nav>
+     <div className="grid grid-cols-4 gap-1 sm:gap-3 mt-4 rounded-xl border-2 border-amber-400 bg-white/95 p-2" aria-label="Indicadores do site">
+       {([{file:"usuarios",label:"Usuários cadastrados",value:users},{file:"videos",label:"Vídeos configurados em Veja (filmes e episódios)",value:videos},{file:"atividades",label:"Atividades — total ainda não integrado",value:null},{file:"medalhas",label:"Níveis de medalhas disponíveis",value:STATUS.length}]).map(item=><div key={item.file} className="min-w-0 text-center" title={item.label}><img src={adminArt("indicador-"+item.file)} alt={item.label} className="mx-auto block w-full max-w-28 h-auto"/><p className="text-lg sm:text-2xl font-extrabold text-blue-950 tabular-nums">{item.value===null?"—":item.value.toLocaleString("pt-BR")}</p></div>)}
+     </div>
+     <p className="rounded-lg bg-white/90 px-2 py-1 mt-1 text-[11px] text-blue-950">—: total indisponível. Vídeos: filmes e episódios configurados; medalhas: níveis disponíveis.</p>
+     <nav aria-label="Navegação administrativa" className="grid grid-cols-3 gap-1 rounded-xl bg-blue-950 border-2 border-amber-400 p-1 mt-3 mb-3">
+       {([{file:"inicio-site",label:"Início do site",action:onHome},{file:"administracao",label:"Administração",action:()=>onSelect("inicio")},{file:"sair",label:"Sair",action:()=>void logout()}]).map(item=><button type="button" key={item.file} aria-label={item.label} disabled={leaving} onClick={item.action} className="min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-yellow-300 hover:brightness-110"><img src={adminArt(item.file)} alt={item.label} className="block w-full h-auto rounded-lg"/></button>)}
+     </nav>
+   </div>
+ </section>;
+}
