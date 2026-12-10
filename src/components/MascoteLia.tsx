@@ -1,3 +1,4 @@
+import { useActiveAnimationTheme } from "@/lib/animationSchedule";
 import { useChristmasLia } from "./ChristmasAccessories";
 import { encouragement, messageForDay } from "@/data/encantamento";
 import { useLiaHighlight } from "@/lib/useLiaHighlight";
@@ -76,6 +77,7 @@ const CONTEXT_TIPS: Record<string, string> = {
 
 export default function MascoteLia() {
   const christmasLia = useChristmasLia();
+  const activeTheme = useActiveAnimationTheme();
   const location = useLocation();
   const onHome = location.pathname === "/";
   const onAlbum = location.pathname === "/album";
@@ -262,7 +264,8 @@ export default function MascoteLia() {
     window.addEventListener("lemos:lia-open", openFromArtwork);
     return () => window.removeEventListener("lemos:lia-open", openFromArtwork);
   });
-  const avatar = christmasLia ? '/images/mascotes-tematicas/lia-natal.webp' : liaForPages;
+  const themedMascots = { "14bis": "lia-aviadora", train: "lia-maquinista", kart: "lia-piloto" };
+  const avatar = christmasLia ? "/images/mascotes-tematicas/lia-natal.webp" : activeTheme ? `/images/mascotes-tematicas/${themedMascots[activeTheme]}.webp` : liaForPages;
   const liaVisible = useIconVisible("lia");
   const liaPosition = location.pathname === "/atividades"
     ? "bottom-[calc(78px+env(safe-area-inset-bottom,0px))] top-auto"
@@ -285,7 +288,7 @@ export default function MascoteLia() {
         className="touch-none cursor-grab active:cursor-grabbing h-auto flex flex-col items-center gap-1 !bg-transparent !border-0 !shadow-none hover:!bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:ring-4 focus-visible:ring-yellow-400"
       >
         <span className={`${liaSize} relative block animate-[liaFloat_3.4s_ease-in-out_infinite] drop-shadow-[0_0_12px_rgba(255,215,70,.95)]`}>
-          <img src={avatar} alt="LIA" className="w-full h-full object-contain object-bottom" draggable={false} loading="eager" decoding="async" onError={(e) => { if (e.currentTarget.src.endsWith("lia-natal.webp")) e.currentTarget.src = liaForPages; else if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }} />
+          <img src={avatar} alt="LIA" className="w-full h-full object-contain object-bottom" draggable={false} loading="eager" decoding="async" onError={(e) => { if (e.currentTarget.src.includes("/mascotes-tematicas/")) e.currentTarget.src = liaForPages; else if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }} />
           
         </span>
         <span className={"sr-only"}>
@@ -327,7 +330,7 @@ export default function MascoteLia() {
           decoding="async"
           alt="LIA, a mascote que ajuda você a navegar"
           className="w-full h-full object-contain object-bottom drop-shadow-[0_0_12px_rgba(255,215,70,.95)] select-none"
-          onError={(e) => { if (e.currentTarget.src.endsWith("lia-natal.webp")) e.currentTarget.src = liaForPages; else if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }}
+          onError={(e) => { if (e.currentTarget.src.includes("/mascotes-tematicas/")) e.currentTarget.src = liaForPages; else if (e.currentTarget.src.endsWith("lia-paginas.webp")) e.currentTarget.src = liaFallback; }}
           draggable={false}
         />
         
