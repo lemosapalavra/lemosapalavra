@@ -37,7 +37,7 @@ const scramble = (length:number) => {
  if(a.every((v,i)=>v===i)&&a.length>1)[a[0],a[1]]=[a[1],a[0]];
  return a;
 };
-export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void}) {
+export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()=>void}) {
  const [fishCaught,setFishCaught]=useState<number[]>([]);
  const [deck,setDeck]=useState<number[]>([]);
  const [turned,setTurned]=useState<number[]>([]);
@@ -49,6 +49,8 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
  const [letters,setLetters]=useState<number[]>([]);
  const [selected,setSelected]=useState<number|null>(null);
  const [answers,setAnswers]=useState<Record<number,number>>({});
+ const [quizChecked,setQuizChecked]=useState(false);
+ const quizScore=quizRounds.filter((q,i)=>answers[i]===q.answer).length;
  const [mazeStep,setMazeStep]=useState(0);
  const [pairChoice,setPairChoice]=useState<number|null>(null);
  const [pairFound,setPairFound]=useState<number[]>([]);
@@ -79,7 +81,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
   setFishCaught([]);
   setDeck(scramble(12).map(i=>i%6));setTurned([]);setFound([]);
   setTiles(scramble(9));setChosen(null);setRound(0);setLetters([]);
-  setSelected(null);setAnswers({});setMazeStep(0);setPairChoice(null);setPairFound([]);
+  setSelected(null);setAnswers({});setQuizChecked(false);setMazeStep(0);setPairChoice(null);setPairFound([]);
   void startBoard();
  };
  useEffect(()=>{reset();return()=>{++generation.current;};},[game]);
@@ -111,7 +113,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
  const completed = game === "memory" ? deck.length > 0 && found.length === deck.length
   : game === "jigsaw" ? tiles.length === 9 && tiles.every((x,i)=>x===i)
   : game === "wordbuilder" ? round >= wordRounds.length
-  : game === "quiz" ? Object.keys(answers).length === quizRounds.length && quizRounds.every((q,i)=>answers[i]===q.answer)
+  : game === "quiz" ? quizChecked && quizScore===quizRounds.length
   : game === "fishing" ? fishCaught.length === 6
   : game === "pairs" ? pairFound.length === 5 : mazeStep === 8;
  const progress = game === "memory" ? found.length : game === "jigsaw" ? (tiles.length ? tiles.filter((x,i)=>x===i).length : 0)
@@ -124,6 +126,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
   quizAwardRequested.current = true;
   const submitted = quizRounds.map((_, i) => answers[i]);
   void (async () => {
+   try {
    const { data: sessionResult, error: sessionError } = await supabase.auth.getSession();
    if (sessionError || !sessionResult.session?.access_token) {
     toast.error("Entre novamente com sua conta Google para receber os pontos do Tesouro.");
@@ -154,6 +157,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
    } else {
     toast.error("O servidor não confirmou a premiação. Tente novamente mais tarde.");
    }
+   } catch { toast.error("Não foi possível registrar os pontos. Tente novamente mais tarde."); }
   })();
  }, [game, completed, answers]);
  useEffect(()=>{
@@ -173,18 +177,9 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
    }catch{if(g===generation.current)setXpStatus("XP não confirmado. Suas moedinhas foram preservadas.");}
   })();
  },[completed,loadingBoard,game]);
- const latest = useRef({progress:0,completed:false});
- latest.current = {progress,completed};
  useEffect(() => {
   if (completed && !loadingBoard) awardProgress(rewardKey, rewardAmount, true, "Atividade concluída! Você recebeu o prêmio integral.");
  }, [completed, rewardKey, rewardAmount, loadingBoard]);
- useEffect(() => {
-  return () => {
-   if (latest.current.progress > 0 && !latest.current.completed) {
-    awardProgress(rewardKey, rewardAmount, false, "Atividade incompleta: revise e conclua para receber as moedas restantes.");
-   }
-  };
- }, [rewardKey, rewardAmount]);
 
  return <section className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom,0px))] top-[105px] sm:top-[115px] z-[55] overflow-y-auto bg-white px-3 pt-3 pb-5 text-amber-950" role="dialog" aria-modal="true" aria-label={gameTitle[game]}>
   <div className="mx-auto max-w-3xl rounded-3xl border-4 border-amber-400 bg-white/95 p-4 shadow-xl">
@@ -225,7 +220,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
     {tiles.every((x,i)=>x===i)?<p className="mt-3 text-center font-bold text-green-700">Parabéns! Quebra-cabeça completo!</p>:<p className="mt-3 text-center">Organize as 9 peças para formar a imagem.</p>}
     <button onClick={reset} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Embaralhar novamente</button>
    </>}
-   {game==="wordbuilder" && <>
+   {game==="wordbuilder" && !completed && <>
     <p className="mb-2 font-bold">{currentWord.hint}</p>
     <p className="mb-3 text-2xl font-black tracking-[0.25em]">{doneWord || "□".repeat(currentWord.answer.length)}</p>
     <div className="flex flex-wrap gap-2">{shuffledLetters.map((letterIndex,i)=><button key={i} disabled={letters.includes(i)} onClick={()=>setLetters(prev=>[...prev,i])}
@@ -240,11 +235,13 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
     <p className="mb-3">Responda às perguntas bíblicas e descubra sua pontuação.</p>
     {quizRounds.map((item,i)=><div key={i} className={`mb-4 rounded-xl border border-amber-200 p-3 ${i === quizRounds.length - 1 ? "max-[639px]:ml-[112px] max-[639px]:mr-0 max-[639px]:p-2" : ""}`}> 
      <p className="mb-2 font-bold">{i+1}. {item.q}</p>
-     <div className="flex flex-wrap gap-2">{item.options.map((opt,j)=><button key={j} onClick={()=>setAnswers(a=>({...a,[i]:j}))}
+     <div className="flex flex-wrap gap-2">{item.options.map((opt,j)=><button key={j} disabled={quizChecked} onClick={()=>setAnswers(a=>({...a,[i]:j}))}
       className={`rounded-full border-2 px-3 py-2 ${answers[i]===j?"border-green-700 bg-green-100":"border-amber-300 bg-white"}`}>{opt}</button>)}</div>
+    {quizChecked && <p className={answers[i]===item.answer?"mt-2 font-bold text-green-700":"mt-2 font-bold text-red-700"}>{answers[i]===item.answer?"Resposta correta!":"Resposta correta: "+item.options[item.answer]}</p>}
     </div>)}
-    {Object.keys(answers).length===quizRounds.length && <p className="font-extrabold text-green-700">Você acertou {quizRounds.filter((q,i)=>answers[i]===q.answer).length} de {quizRounds.length} perguntas!</p>}
-    <div className="max-[639px]:ml-[112px]"><button onClick={()=>setAnswers({})} className="mt-3 rounded-full bg-amber-200 px-4 py-2 font-bold">Refazer quiz</button></div>
+    {!quizChecked && <button type="button" disabled={Object.keys(answers).length!==quizRounds.length} onClick={()=>setQuizChecked(true)} className="rounded-full bg-green-700 px-5 py-3 font-bold text-white disabled:opacity-40">Conferir respostas</button>}
+    {quizChecked && <div aria-live="polite" className="rounded-xl bg-amber-50 p-4"><p className="font-extrabold">Você acertou {quizScore} de {quizRounds.length} perguntas!</p><p>{completed?"Parabéns! Você concluiu o Quiz!":"Continue aprendendo! Revise suas respostas e tente novamente para conquistar a premiação."}</p></div>}
+    <button type="button" onClick={()=>{setQuizChecked(false);setAnswers({});}} className="mt-3 rounded-full bg-amber-200 px-4 py-2 font-bold">Refazer quiz</button>
    </>}
    {game==="pairs" && <>
     <p className="mb-3">Escolha um personagem e depois o acontecimento correspondente.</p>
@@ -266,6 +263,7 @@ export default function JogosInterativos({game}:{game:GameId;onClose?:()=>void})
     {mazeStep===8 && <p className="mt-3 font-bold text-green-700">Você chegou ao final do labirinto!</p>}
     <button onClick={()=>setMazeStep(0)} className="mt-3 rounded-full bg-amber-200 px-4 py-2 font-bold">Recomeçar</button>
    </>}
+   {(completed || (game==="quiz" && quizChecked)) && <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-amber-200 pt-4"><p className="w-full font-bold text-green-700">{completed?"Parabéns! Atividade concluída!":"Você pode tentar novamente ou escolher outra atividade."}</p>{completed && game==="wordbuilder" && <button type="button" onClick={reset} className="rounded-full bg-amber-200 px-4 py-2 font-bold">Jogar novamente</button>}<button type="button" onClick={onClose} className="rounded-full bg-green-700 px-5 py-3 font-bold text-white">Continuar — escolher outra atividade</button></div>}
   </div>
  </section>;
 }
