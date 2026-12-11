@@ -159,7 +159,7 @@ function placeRaabe(items: PlayEntry[]): PlayEntry[] {
   const raabe = items.find(e => e.id === "raabe-jerico") ?? { id: "raabe-jerico", title: "Raabe e as Muralhas de Jericó", src: "/9.4-Raabe.mp4", section: "Gênesis" };
   const result = items.filter(e => e.id !== "raabe-jerico");
   const index = result.findIndex(e => e.title.startsWith("Apocalipse"));
-  result.splice(index < 0 ? result.length : index, 0, raabe);
+  result.splice(index < 0 ? result.length : index, 0, { ...raabe, poster: "/Raabe-Cover.webp" });
   return result;
 }
 export function defaultConfig(): LemosPlayConfig {
