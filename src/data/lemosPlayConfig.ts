@@ -155,9 +155,16 @@ function fromGroup(g: BibleVideoGroup, gid: string): SeriesGroupCfg {
   };
 }
 
+function placeRaabe(items: PlayEntry[]): PlayEntry[] {
+  const raabe = items.find(e => e.id === "raabe-jerico") ?? { id: "raabe-jerico", title: "Raabe e as Muralhas de Jericó", src: "/9.4-Raabe.mp4", section: "Gênesis" };
+  const result = items.filter(e => e.id !== "raabe-jerico");
+  const index = result.findIndex(e => e.title.startsWith("Apocalipse"));
+  result.splice(index < 0 ? result.length : index, 0, raabe);
+  return result;
+}
 export function defaultConfig(): LemosPlayConfig {
   return {
-    filmes: filmesVideos.map((v, i) => fromVideo(v, `f${i}`)),
+    filmes: placeRaabe(filmesVideos.map((v, i) => fromVideo(v, `f${i}`))),
     series: seriesGroups.map((g, i) => fromGroup(g, `s${i}`)),
     musicas: defaultMusicas,
     louvores: defaultLouvores,
@@ -209,7 +216,7 @@ const repairConfig = (cfg: LemosPlayConfig, def: LemosPlayConfig): LemosPlayConf
   const defaultsById = new Map(flattenDefaults(def).map((item) => [item.id, item]));
   const norm = (items: PlayEntry[]) => normalizeItemsWithDefaults(items, defaultsById).map(item => ({ ...item, enabled: true }));
   return {
-    filmes: mergeById(norm(cfg.filmes), def.filmes),
+    filmes: placeRaabe(mergeById(norm(cfg.filmes), def.filmes)),
     musicas: mergeById(norm(cfg.musicas), def.musicas),
     louvores: mergeById(norm(cfg.louvores), def.louvores),
     series: (() => {
