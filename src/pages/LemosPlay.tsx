@@ -100,9 +100,9 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
             const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
             const contCount = getContinuationCount?.(item) ?? 0;
             return (
-              <button key={item.id} onClick={() => onPlay(item)} className="relative shrink-0 w-[140px] sm:w-[180px] aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
+              <button key={item.id} onClick={() => onPlay(item)} className="relative shrink-0 w-[140px] sm:w-[180px] aspect-[9/16] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
                 {item.poster ? (
-                  <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-cover object-center" loading="lazy" decoding="async" />
+                  <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-contain object-center" loading="lazy" decoding="async" />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                     <Play className="w-12 h-12 text-white/40" />
@@ -174,9 +174,9 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
                 >
                   {rank}
                 </span>
-                <button onClick={() => onPlay(item)} className="relative w-[120px] sm:w-[160px] aspect-[2/3] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
+                <button onClick={() => onPlay(item)} className="relative w-[120px] sm:w-[160px] aspect-[9/16] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
                   {item.poster ? (
-                    <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-cover object-center" loading="lazy" decoding="async" />
+                    <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-contain object-center" loading="lazy" decoding="async" />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                       <Play className="w-10 h-10 text-white/40" />
@@ -612,7 +612,7 @@ export default function LemosPlay() {
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-4 mb-5">
-              {openGroup.poster && <img loading="lazy" decoding="async" src={openGroup.poster} alt={openGroup.title} className="w-20 h-20 rounded-lg object-cover" />}
+              {openGroup.poster && <img loading="lazy" decoding="async" src={openGroup.poster} alt={openGroup.title} className="w-20 aspect-[9/16] rounded-lg object-contain" />}
               <div>
                 <h3 className="text-2xl font-extrabold text-white">{openGroup.title}</h3>
                 <p className="text-zinc-400 text-sm">{openGroup.videos.length} episódios</p>
@@ -643,8 +643,8 @@ export default function LemosPlay() {
                       const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
                       const next = vids[idx + 1];
                       return (
-                        <button key={v.id} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative aspect-[2/3] rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
-                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className="absolute inset-0 block w-full h-full object-cover object-center" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
+                        <button key={v.id} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative aspect-[9/16] rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
+                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className="absolute inset-0 block w-full h-full object-contain object-center" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
                           
                           {next && (
                             <span title={`Em seguida: ${next.title}`} className="absolute top-1 left-1 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600/95 text-white text-[10px] font-bold shadow-lg">
