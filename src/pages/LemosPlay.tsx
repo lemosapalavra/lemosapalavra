@@ -64,6 +64,12 @@ const toPlay = (v: PlayEntry, category: string): PlayItem => {
   };
 };
 
+const coverRatio = (title: string) => {
+  const key = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const classic = ["os 10 mandamentos", "os dez mandamentos", "daniel na cova dos leoes", "apocalipse", "nascimento de jesus", "o batismo de jesus", "a tempestade", "jesus e a tempestade", "a cura do paralitico", "jesus expulsa demonios", "os irmaos esau e jaco", "esau e jaco", "jose do egito", "moises"];
+  return classic.some(t => key === t || key.startsWith(t + " —") || key.startsWith(t + " -")) ? "2 / 3" : "9 / 16";
+};
+
 const PROGRESS_KEY = "lemosplay:progress";
 type ProgressMap = Record<string, { t: number; d: number; updated: number }>;
 const loadProgress = (): ProgressMap => {
@@ -100,7 +106,7 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
             const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
             const contCount = getContinuationCount?.(item) ?? 0;
             return (
-              <button key={item.id} onClick={() => onPlay(item)} className="relative shrink-0 w-[140px] sm:w-[180px] aspect-[9/16] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
+              <button key={item.id} onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative shrink-0 w-[140px] sm:w-[180px] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
                 {item.poster ? (
                   <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-contain object-center" loading="lazy" decoding="async" />
                 ) : (
@@ -174,7 +180,7 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
                 >
                   {rank}
                 </span>
-                <button onClick={() => onPlay(item)} className="relative w-[120px] sm:w-[160px] aspect-[9/16] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
+                <button onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative w-[120px] sm:w-[160px] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
                   {item.poster ? (
                     <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-contain object-center" loading="lazy" decoding="async" />
                   ) : (
@@ -612,7 +618,7 @@ export default function LemosPlay() {
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-4 mb-5">
-              {openGroup.poster && <img loading="lazy" decoding="async" src={openGroup.poster} alt={openGroup.title} className="w-20 aspect-[9/16] rounded-lg object-contain" />}
+              {openGroup.poster && <img loading="lazy" decoding="async" src={openGroup.poster} alt={openGroup.title} style={{ aspectRatio: coverRatio(openGroup.title) }} className="w-20 rounded-lg object-contain" />}
               <div>
                 <h3 className="text-2xl font-extrabold text-white">{openGroup.title}</h3>
                 <p className="text-zinc-400 text-sm">{openGroup.videos.length} episódios</p>
@@ -643,7 +649,7 @@ export default function LemosPlay() {
                       const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
                       const next = vids[idx + 1];
                       return (
-                        <button key={v.id} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative aspect-[9/16] rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
+                        <button key={v.id} style={{ aspectRatio: coverRatio(v.title) }} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
                           {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className="absolute inset-0 block w-full h-full object-contain object-center" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
                           
                           {next && (
