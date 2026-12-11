@@ -111,6 +111,7 @@ const attachedThumbByTitle: Record<string, string> = {
 };
 
 export const defaultMusicas: PlayEntry[] = [
+  { id: "abencoado", title: "Abençoado", src: "/Aben%C3%A7oado.mp4", poster: "/Aben%C3%A7oado-Cover.jpg", section: "Músicas" },
   { id: "m6", title: "Ele é o Meu Irmão", src: bisVid.url, poster: bisThumb.url, section: "Músicas" },
   { id: "m5", title: "Rios da Babilônia", src: riosBabiloniaVid.url, poster: riosBabiloniaThumb.url, section: "Músicas" },
   { id: "m4", title: "Meu Querido Senhor", src: meuQueridoSenhorVid.url, poster: meuQueridoSenhorThumb.url, section: "Músicas" },
