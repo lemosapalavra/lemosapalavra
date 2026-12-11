@@ -100,7 +100,7 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
         <button onClick={() => scrollBy(-600)} className="absolute left-0 top-0 bottom-0 z-10 w-12 bg-black/60 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity flex items-center justify-center text-white hover:bg-black/80" aria-label="Anterior">
           <ChevronLeft className="w-8 h-8" />
         </button>
-        <div ref={scrollerRef} className="flex gap-2 overflow-x-auto scroll-smooth px-4 sm:px-12 pb-3" style={{ scrollbarWidth: "none" }}>
+        <div ref={scrollerRef} className="flex items-start gap-2 overflow-x-auto scroll-smooth px-4 sm:px-12 pb-3" style={{ scrollbarWidth: "none" }}>
           {items.map((item) => {
             const p = progress[item.id];
             const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
@@ -108,7 +108,7 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
             return (
               <button key={item.id} onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative shrink-0 w-[140px] sm:w-[180px] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
                 {item.poster ? (
-                  <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-contain object-center" loading="lazy" decoding="async" />
+                  <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"}`} loading="lazy" decoding="async" />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                     <Play className="w-12 h-12 text-white/40" />
@@ -163,7 +163,7 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
         <button onClick={() => scrollBy(-600)} className="absolute left-0 top-0 bottom-0 z-10 w-12 bg-black/60 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity flex items-center justify-center text-white hover:bg-black/80" aria-label="Anterior">
           <ChevronLeft className="w-8 h-8" />
         </button>
-        <div ref={scrollerRef} className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth px-4 sm:px-12 pb-3" style={{ scrollbarWidth: "none" }}>
+        <div ref={scrollerRef} className="flex items-start gap-3 sm:gap-4 overflow-x-auto scroll-smooth px-4 sm:px-12 pb-3" style={{ scrollbarWidth: "none" }}>
           {top.map((item, idx) => {
             const rank = idx + 1;
             const p = progress[item.id];
@@ -182,7 +182,7 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
                 </span>
                 <button onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative w-[120px] sm:w-[160px] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
                   {item.poster ? (
-                    <img src={item.poster} alt={item.title} className="absolute inset-0 block w-full h-full object-contain object-center" loading="lazy" decoding="async" />
+                    <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"}`} loading="lazy" decoding="async" />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                       <Play className="w-10 h-10 text-white/40" />
@@ -649,8 +649,8 @@ export default function LemosPlay() {
                       const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
                       const next = vids[idx + 1];
                       return (
-                        <button key={v.id} style={{ aspectRatio: coverRatio(v.title) }} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
-                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className="absolute inset-0 block w-full h-full object-contain object-center" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
+                        <button key={v.id} style={{ aspectRatio: coverRatio(v.title) }} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative self-start rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
+                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(v.title) === "2 / 3" ? "object-cover" : "object-contain"}`} /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
                           
                           {next && (
                             <span title={`Em seguida: ${next.title}`} className="absolute top-1 left-1 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600/95 text-white text-[10px] font-bold shadow-lg">
