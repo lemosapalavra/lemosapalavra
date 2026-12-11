@@ -59,7 +59,7 @@ const toPlay = (v: PlayEntry, category: string): PlayItem => {
     id: v.id,
     title: v.title,
     src: v.src,
-    poster: v.poster || n.poster,
+    poster: v.id === "raabe-jerico" ? "/Raabe-Cover.webp?v=20261211" : (v.poster || n.poster),
     category,
   };
 };
