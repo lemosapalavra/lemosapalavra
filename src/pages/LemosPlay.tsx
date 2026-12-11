@@ -106,7 +106,7 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
             const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
             const contCount = getContinuationCount?.(item) ?? 0;
             return (
-              <button key={item.id} onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative shrink-0 w-[140px] sm:w-[180px] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
+              <button key={item.id} onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative shrink-0 h-[249px] sm:h-[320px] w-auto rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
                 {item.poster ? (
                   <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"}`} loading="lazy" decoding="async" />
                 ) : (
@@ -180,7 +180,7 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
                 >
                   {rank}
                 </span>
-                <button onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative w-[120px] sm:w-[160px] rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
+                <button onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative shrink-0 h-[213px] sm:h-[284px] w-auto rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
                   {item.poster ? (
                     <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"}`} loading="lazy" decoding="async" />
                   ) : (
