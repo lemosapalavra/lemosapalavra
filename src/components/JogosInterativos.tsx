@@ -178,8 +178,8 @@ export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()
   })();
  },[completed,loadingBoard,game]);
  useEffect(() => {
-  if (completed && !loadingBoard) awardProgress(rewardKey, rewardAmount, true, "Atividade concluída! Você recebeu o prêmio integral.");
- }, [completed, rewardKey, rewardAmount, loadingBoard]);
+  if (completed && !loadingBoard && game!=="wordbuilder") awardProgress(rewardKey, rewardAmount, true, "Atividade concluída! Você recebeu o prêmio integral.");
+ }, [completed, rewardKey, rewardAmount, loadingBoard, game]);
 
  return <section className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom,0px))] top-[105px] sm:top-[115px] z-[55] overflow-y-auto bg-white px-3 pt-3 pb-5 text-amber-950" role="dialog" aria-modal="true" aria-label={gameTitle[game]}>
   <div className="mx-auto max-w-3xl rounded-3xl border-4 border-amber-400 bg-white/95 p-4 shadow-xl">
@@ -221,14 +221,14 @@ export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()
     <button onClick={reset} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Embaralhar novamente</button>
    </>}
    {game==="wordbuilder" && !completed && <>
-    <p className="mb-2 font-bold">{currentWord.hint}</p>
+    <p className="mb-2 text-sm font-bold">Palavra {round+1} de {wordRounds.length}</p><p className="mb-2 font-bold">{currentWord.hint}</p>
     <p className="mb-3 text-2xl font-black tracking-[0.25em]">{doneWord || "□".repeat(currentWord.answer.length)}</p>
     <div className="flex flex-wrap gap-2">{shuffledLetters.map((letterIndex,i)=><button key={i} disabled={letters.includes(i)} onClick={()=>setLetters(prev=>[...prev,i])}
      className="h-12 w-12 rounded-xl border-2 border-amber-500 bg-yellow-100 text-xl font-black disabled:opacity-30">{currentWord.answer[letterIndex]}</button>)}</div>
     {letters.length===currentWord.answer.length && <p className={`mt-3 font-bold ${doneWord===currentWord.answer?"text-green-700":"text-red-700"}`}>{doneWord===currentWord.answer?"Muito bem! Palavra correta!":"Tente outra ordem para as letras."}</p>}
     <div className="mt-4 flex flex-wrap gap-2">
      <button onClick={()=>setLetters([])} className="rounded-full bg-amber-200 px-4 py-2 font-bold">Recomeçar palavra</button>
-     {doneWord===currentWord.answer && <button onClick={()=>{if(round>=wordRounds.length||doneWord!==currentWord.answer)return;wordProof.current[round]=doneWord;if(round===wordRounds.length-1)void submitActivityExperience("construtor-palavras",[...wordProof.current]);setRound(r=>r+1);setLetters([]);}} className="rounded-full bg-green-700 px-4 py-2 font-bold text-white">Próxima palavra</button>}
+     {doneWord===currentWord.answer && <button onClick={()=>{if(round>=wordRounds.length||doneWord!==currentWord.answer)return;wordProof.current[round]=doneWord;setRound(round+1);setLetters([]);if(round===wordRounds.length-1){try{const credited=awardProgress(rewardKey,rewardAmount,true,"Construtor de Palavras concluído!");setXpStatus(credited?"5 moedinhas recebidas!":"Moedinhas desta atividade já registradas.");}catch{setXpStatus("Não foi possível atualizar a carteira neste navegador.");}void submitActivityExperience("construtor-palavras",[...wordProof.current]);}}} className="rounded-full bg-green-700 px-4 py-2 font-bold text-white">{round===wordRounds.length-1?"Concluir atividade":"Próxima palavra"}</button>}
     </div>
    </>}
    {game==="quiz" && <>
@@ -263,7 +263,7 @@ export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()
     {mazeStep===8 && <p className="mt-3 font-bold text-green-700">Você chegou ao final do labirinto!</p>}
     <button onClick={()=>setMazeStep(0)} className="mt-3 rounded-full bg-amber-200 px-4 py-2 font-bold">Recomeçar</button>
    </>}
-   {(completed || (game==="quiz" && quizChecked)) && <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-amber-200 pt-4"><p className="w-full font-bold text-green-700">{completed?"Parabéns! Atividade concluída!":"Você pode tentar novamente ou escolher outra atividade."}</p>{completed && game==="wordbuilder" && <button type="button" onClick={reset} className="rounded-full bg-amber-200 px-4 py-2 font-bold">Jogar novamente</button>}<button type="button" onClick={onClose} className="rounded-full bg-green-700 px-5 py-3 font-bold text-white">Continuar — escolher outra atividade</button></div>}
+   {(completed || (game==="quiz" && quizChecked)) && <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-amber-200 pt-4"><p className="w-full font-bold text-green-700">{completed?"Parabéns! Atividade concluída!":"Você pode tentar novamente ou escolher outra atividade."}</p>{completed && game==="wordbuilder" && <p className="w-full" aria-live="polite">{xpStatus}</p>}{completed && game==="wordbuilder" && <button type="button" onClick={reset} className="rounded-full bg-amber-200 px-4 py-2 font-bold">Jogar novamente</button>}<button type="button" onClick={onClose} className="rounded-full bg-green-700 px-5 py-3 font-bold text-white">Continuar — escolher outra atividade</button></div>}
   </div>
  </section>;
 }
