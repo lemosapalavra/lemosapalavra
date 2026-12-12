@@ -5,6 +5,8 @@ export type MuralItem = {
   image: string;
   activity: string;
   createdAt: number;
+  coloringId?: string;
+  coloringSource?: string;
 };
 
 const KEY = "lemos_mural";
@@ -22,7 +24,7 @@ export function loadMural(): MuralItem[] {
 function persist(items: MuralItem[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(items.slice(0, 60)));
-  } catch { /* quota */ }
+  } catch { throw new Error("Não há espaço para salvar no mural."); }
   window.dispatchEvent(new CustomEvent(MURAL_EVENT));
 }
 
