@@ -1,3 +1,4 @@
+import ColoringCanvas from "./DevotionalColoring";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { loadMural, removeMuralItem, updateMuralItem, MURAL_EVENT, type MuralItem } from "@/lib/mural";
@@ -245,7 +246,7 @@ export default function MeuMural({ open, onClose }: { open: boolean; onClose: ()
           </div>
         )}
 
-        {edit && <MuralEditor item={edit} onClose={() => setEdit(null)} />}
+        {edit && (edit.coloringId && edit.coloringSource ? <div className="fixed inset-0 z-[110] overflow-y-auto bg-amber-50 p-4"><div className="mx-auto max-w-3xl"><button onClick={() => setEdit(null)} className="rounded-xl bg-blue-900 px-4 py-2 text-white">Voltar ao mural</button><h3 className="mt-3 font-bold text-amber-900">{edit.title}</h3><ColoringCanvas key={edit.coloringId} id={edit.coloringId} image={edit.coloringSource} title={edit.title}/></div></div> : <MuralEditor item={edit} onClose={() => setEdit(null)} />)}
       </div>
     </div>
   );
