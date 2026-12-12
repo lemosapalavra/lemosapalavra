@@ -71,7 +71,9 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
 const RouteMetaSync = () => {
   const location = useLocation();
   useEffect(() => {
-    const meta = ROUTE_META[location.pathname] || ROUTE_META["/"];
+    const institutional = location.pathname === "/" || location.pathname === "/login" || location.pathname === "/login-sms";
+    const meta = institutional ? {title: "Lemos a Palavra", description: "Onde a Palavra ganha vida! Histórias bíblicas, louvores e atividades para crianças."} : ROUTE_META[location.pathname] || ROUTE_META["/"];
+    const publicPath = institutional ? "/" : location.pathname;
     document.title = meta.title;
     const setMeta = (selector: string, attr: string, key: string, value: string) => {
       let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -85,7 +87,7 @@ const RouteMetaSync = () => {
     setMeta('meta[name="description"]', "name", "description", meta.description);
     setMeta('meta[property="og:title"]', "property", "og:title", meta.title);
     setMeta('meta[property="og:description"]', "property", "og:description", meta.description);
-    setMeta('meta[property="og:url"]', "property", "og:url", `${BASE_URL}${location.pathname}`);
+    setMeta('meta[property="og:url"]', "property", "og:url", `${BASE_URL}${publicPath}`);
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", meta.description);
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -94,7 +96,7 @@ const RouteMetaSync = () => {
       canonical.setAttribute("rel", "canonical");
       document.head.appendChild(canonical);
     }
-    canonical.setAttribute("href", `${BASE_URL}${location.pathname}`);
+    canonical.setAttribute("href", `${BASE_URL}${publicPath}`);
   }, [location.pathname]);
   return null;
 };
