@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { recordVideoAudience } from "@/lib/videoAudience";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Play, Info, ChevronLeft, ChevronRight, X, ListVideo, SkipForward, RotateCcw } from "lucide-react";
@@ -282,6 +283,7 @@ export default function LemosPlay() {
     if (audienceCompleted.current !== id) {
       audienceCompleted.current = id;
       void recordVideoAudience(title,"Veja","concluido");
+      void (async()=>{try{const {data}=await supabase.auth.getSession();const uid=data.session?.user.id;if(!uid)return;const db=supabase as any;const {data:announcement}=await db.from("video_announcements").select("video_id").eq("video_id",id).maybeSingle();if(announcement)await db.from("video_announcement_reads").insert({user_id:uid,video_id:id});}catch{}})();
     }
     if (awardedRef.current.has(id)) return;
     awardedRef.current.add(id);
