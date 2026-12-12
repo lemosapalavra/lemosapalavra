@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+import { loadConfig } from "@/data/lemosPlayConfig";
 import { filmesVideos, seriesGroups } from "@/data/bibleVideos";
 import { loadEventBanner, saveEventBanner } from "@/data/eventBannerConfig";
 import { loadTrainBanner, saveTrainBanner } from "@/data/trainBannerConfig";
@@ -57,7 +59,46 @@ export default function AnimationSchedulePanel() {
         {feedback[id] && <p role={feedback[id]?.ok ? "status" : "alert"} className={feedback[id]?.ok ? "rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 p-2 text-sm font-bold" : "rounded-lg bg-red-50 border border-red-300 text-red-800 p-2 text-sm font-bold"}>{feedback[id]?.ok ? "✓ " : ""}{feedback[id]?.text}</p>}
       </div>)}
       <ChristmasThemePanel />
+      <BellAdminPanel />
     </div>
     <p className="text-xs text-muted-foreground mt-2">Trenzinho e kartzinho: avisos em texto até que as artes próprias sejam disponibilizadas.</p>
   </section>;
+}
+
+function BellAdminPanel(){
+  const [selected,setSelected]=useState("");
+  const [active,setActive]=useState<{video_id:string;title:string;poster?:string}[]>([]);
+  const [busy,setBusy]=useState(true);
+  const [error,setError]=useState("");
+  const cfg=loadConfig();
+  const options=Array.from(new Map([...cfg.filmes,...cfg.musicas,...cfg.louvores,...cfg.series.flatMap(g=>g.videos)].filter(v=>v.enabled!==false).map(v=>[v.id,v])).values());
+  const db=supabase as any;
+  const refresh=async()=>{
+    const {data,error}=await db.from("video_announcements").select("video_id,title,poster").order("published_at",{ascending:false});
+    if(error)throw error;
+    setActive(data??[]);
+  };
+  useEffect(()=>{void refresh().catch(()=>setError("Não foi possível consultar os avisos.")).finally(()=>setBusy(false));},[]);
+  const change=async(remove?:string)=>{
+    setBusy(true);setError("");
+    try{
+      const v=options.find(v=>v.id===selected);
+      if(!remove&&!v)throw new Error("Selecione um conteúdo.");
+      const result=remove?await db.from("video_announcements").delete().eq("video_id",remove).select("video_id"):await db.from("video_announcements").upsert({video_id:v!.id,title:v!.title,poster:v!.poster??null,published_at:new Date().toISOString()},{onConflict:"video_id"}).select("video_id");
+      if(result.error||!result.data?.length)throw result.error??new Error("Alteração não confirmada.");
+      await refresh();toast.success("Configuração do sininho salva!");
+    }catch(e){setError(e instanceof Error?e.message:"Não foi possível salvar o aviso. Verifique as permissões.");}finally{setBusy(false);}
+  };
+  const video=options.find(v=>v.id===selected);
+  return <div className="rounded-xl border border-amber-300 bg-white text-amber-950 p-4 space-y-3 min-w-0 md:col-span-2">
+    <h3 className="font-bold text-lg border-b border-amber-200 pb-2">🔔 Configuração do Sininho</h3>
+    <p className="text-sm">Selecione o conteúdo que será anunciado em todos os aparelhos. O aviso permanece até o usuário concluir o vídeo.</p>
+    <label className="block text-sm font-bold">Conteúdo a exibir<select className="mt-1 block w-full rounded-lg border bg-white p-2" value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Selecione um conteúdo</option>{options.map(v=><option key={v.id} value={v.id}>{v.title}</option>)}</select></label>
+    {video?.poster&&<img src={video.poster} alt={video.title} className="h-28 object-contain rounded"/>}
+    <button disabled={busy||!selected} className="w-full rounded-lg bg-amber-500 font-bold p-2 disabled:opacity-50" onClick={()=>void change()}>Ativar aviso selecionado</button>
+    <h4 className="font-bold">Avisos ativos</h4>
+    {!active.length&&!busy&&<p className="text-sm">Nenhum aviso ativo.</p>}
+    {active.map(v=><div key={v.video_id} className="flex items-center justify-between gap-2 rounded-lg border p-2"><span>{v.title}</span><button disabled={busy} className="rounded bg-red-100 text-red-800 p-2 text-sm" onClick={()=>void change(v.video_id)}>Desativar</button></div>)}
+    {busy&&<p role="status">Aguarde...</p>}{error&&<p role="alert" className="text-red-700">{error}</p>}
+  </div>;
 }
