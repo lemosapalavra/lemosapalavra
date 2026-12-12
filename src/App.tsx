@@ -345,6 +345,27 @@ const VideoNotifications = () => {
   const announce=()=>{
     if(open){stop();setOpen(false);return;}
     setOpen(true);
+    // Short, original bell chime; no external audio download.
+    let delay=0;
+    try {
+      const ctx=new AudioContext();
+      void ctx.resume().catch(()=>{});
+      [1046.5,783.99].forEach((frequency,i)=>{
+        const at=ctx.currentTime+i*0.14;
+        [1,2.01].forEach((partial,j)=>{
+          const tone=ctx.createOscillator();
+          const gain=ctx.createGain();
+          tone.type="sine";tone.frequency.value=frequency*partial;
+          gain.gain.setValueAtTime(0.001,at);
+          gain.gain.exponentialRampToValueAtTime(j?0.025:0.09,at+0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001,at+0.28);
+          tone.connect(gain);gain.connect(ctx.destination);
+          tone.start(at);tone.stop(at+0.29);
+        });
+      });
+      window.setTimeout(()=>void ctx.close().catch(()=>{}),500);
+      delay=450;
+    }catch{}
     if(!news.length)return;
     window.dispatchEvent(new CustomEvent("lemos:lia-context",{detail:null}));
     window.speechSynthesis?.cancel();
@@ -354,7 +375,7 @@ const VideoNotifications = () => {
     audio.onended=()=>{if(audioRef.current!==audio)return;audioRef.current=null;setSpeaking(false);if(news.length===1)watch(news[0]);};
     const failed=()=>{if(audioRef.current===audio){audioRef.current=null;setSpeaking(false);}};
     audio.onerror=failed;
-    void audio.play().catch(failed);
+    window.setTimeout(()=>{if(audioRef.current===audio)void audio.play().catch(failed);},delay);
   };
   if(location.pathname!=="/")return null;
   return <div className="fixed right-3 top-20 z-[105]">
