@@ -83,11 +83,11 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
       {showInvitation && (loadAnimationSchedules()["14bis"]?.invitation ?? false) && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
         <img src="/images/faixa-aviaozinho.webp" alt="Clique no Aviãozinho e Veja" className="lemos-invitation-art w-[min(92vw,680px)] h-auto object-contain" draggable={false} />
       </div>}
-      <div className="lemos-plane-lane pointer-events-none fixed inset-x-0 top-[120px] sm:top-[136px] z-[35] h-[22rem] overflow-hidden">
+      <div className="lemos-plane-lane pointer-events-none fixed inset-x-0 top-[clamp(48px,9dvh,90px)] sm:top-[clamp(55px,10dvh,100px)] z-[35] h-[22rem] overflow-hidden">
         {flying && !open && (
           <div
             key={dir}
-            className="lemos-plane-flight absolute top-5"
+            className="lemos-plane-flight absolute top-3"
             style={{ animation: `${animName} 14s linear forwards`, willChange: "transform", left: 0 }}
           >
             <div className="relative lemos-plane-glide">
@@ -121,7 +121,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
       <style>{`
         @media (min-width: 768px) {
           .lemos-plane-invitation .lemos-invitation-art { width: min(42vw, 560px); height: clamp(70px, 13dvh, 120px); object-fit: contain; }
-          .lemos-plane-lane { top: calc(max(8px, env(safe-area-inset-top, 0px)) + clamp(70px, 13dvh, 120px) + 14px); height: clamp(90px, 19dvh, 175px); }
+          .lemos-plane-lane { top: clamp(48px, 9dvh, 90px); height: clamp(90px, 19dvh, 175px); }
           .lemos-plane-lane .lemos-plane-flight { top: 16px; }
           .lemos-plane-lane .plane-clickable { height: clamp(65px, 13dvh, 125px); }
         }
