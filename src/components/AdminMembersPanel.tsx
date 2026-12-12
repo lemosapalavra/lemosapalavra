@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -77,6 +78,15 @@ export default function AdminMembersPanel() {
     } catch { setError("Não foi possível confirmar a alteração do status."); }
     finally { setSaving(null); }
   };
+  const remove = async (member: Member) => {
+    if (!window.confirm(`Excluir definitivamente ${member.name || member.email || "este usuário"}? A operação não pode ser desfeita.`)) return;
+    setSaving(member.id); setNotice(""); setError("");
+    try {
+      const {data,error:err}=await supabase.functions.invoke("admin-delete-user",{body:{target_user:member.id}});
+      if(err||!data?.ok) throw new Error("Exclusão não confirmada pelo servidor.");
+      setMembers(old=>old.filter(m=>m.id!==member.id));setNotice("Usuário excluído com sucesso.");setRefreshKey(k=>k+1);
+    }catch{setError("Não foi possível confirmar a exclusão. Verifique se a função administrativa está publicada e atualize a lista.");}finally{setSaving(null);}
+  };
   const filtered = members.filter(m => (filter === "all" || (filter === "recent" ? recent(m.id) : byUser.has(m.id))) && `${m.name || ""} ${m.email || ""}`.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")));
   return (
     <section className="mb-6 rounded-2xl border border-amber-300 bg-white/95 p-4 text-amber-950 shadow-md sm:p-6">
@@ -106,6 +116,7 @@ export default function AdminMembersPanel() {
               <select aria-label={`Status de ${member.name || member.email}`} value={member.membership} disabled={saving !== null} onChange={e => void change(member, e.target.value)} className="rounded-lg border border-amber-400 bg-white px-2 py-2 text-sm font-bold text-amber-950">
                 {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
               </select>
+              {member.email?.toLowerCase()!=="marcelloborbas@gmail.com" && <button type="button" disabled={saving!==null} onClick={()=>void remove(member)} title="Excluir usuário" aria-label={`Excluir ${member.name||member.email||"usuário"}`} className="rounded-lg bg-red-600 p-3 text-white disabled:opacity-50"><Trash2 size={20}/></button>}
             </div>
           ))}
         </div>
