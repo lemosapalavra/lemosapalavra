@@ -385,20 +385,27 @@ const VideoNotifications = () => {
     return delay;
   };
   const pending=news.length>0;
+  const bellUnlocked=useRef(false);
   useEffect(()=>{
-    if(!pending||open||speaking||location.pathname!=="/")return;
-    let unlocked=false;
-    const unlock=()=>{unlocked=true;};
+    const unlock=()=>{bellUnlocked.current=true;};
     window.addEventListener("pointerdown",unlock);
     window.addEventListener("keydown",unlock);
-    const timer=window.setInterval(()=>{if(unlocked&&!document.hidden&&!Array.from(document.querySelectorAll('audio,video')).some(el=>!(el as HTMLMediaElement).paused) && !window.speechSynthesis?.speaking)ringBell();},30000);
-    return()=>{clearInterval(timer);window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock);};
+    return()=>{window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock);};
+  },[]);
+  useEffect(()=>{
+    if(!pending||open||speaking||location.pathname!=="/")return;
+    const play=()=>{if(bellUnlocked.current&&!document.hidden&&!Array.from(document.querySelectorAll('audio,video')).some(el=>!(el as HTMLMediaElement).paused)&&!window.speechSynthesis?.speaking)ringBell();};
+    const first=window.setTimeout(play,1000);
+    const timer=window.setInterval(play,15000);
+    const unlock=()=>{bellUnlocked.current=true;play();window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock);};
+    if(!bellUnlocked.current){window.addEventListener("pointerdown",unlock);window.addEventListener("keydown",unlock);}
+    return()=>{clearTimeout(first);clearInterval(timer);window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock);};
   },[pending,open,speaking,location.pathname]);
   const announce=()=>{
     if(open){stop();setOpen(false);return;}
     setOpen(true);
-    const delay=ringBell();
     if(!news.length)return;
+    const delay=ringBell();
     window.dispatchEvent(new CustomEvent("lemos:lia-context",{detail:null}));
     window.speechSynthesis?.cancel();
     const audio=new Audio("/audio/lia/lia-novo-video.mp3");
@@ -410,8 +417,8 @@ const VideoNotifications = () => {
     window.setTimeout(()=>{if(audioRef.current===audio)void audio.play().catch(failed);},delay);
   };
   if(location.pathname!=="/")return null;
-  return <div className="fixed right-3 top-20 z-[105]"><style>{`@keyframes newsBellPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}} @keyframes newsBellSwing{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-16deg)}}`}</style>
-    <button aria-label="Notificações de vídeos" aria-expanded={open} onClick={announce} className={`relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 border-yellow-200 bg-gradient-to-br from-yellow-50 via-amber-200 to-amber-600 shadow-[0_0_14px_#facc15,0_4px_8px_#854d0e80] ${news.length?"motion-safe:animate-[newsBellPulse_2s_ease-in-out_infinite] ring-4 ring-yellow-300/80":""}`}><svg viewBox="0 0 64 64" className={`h-12 w-12 sm:h-16 sm:w-16 ${pending?"motion-safe:animate-[newsBellSwing_2s_ease-in-out_infinite] origin-top":""}`} aria-hidden="true"><defs><linearGradient id="newsBellGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff9b5"/><stop offset=".35" stopColor="#ffd83d"/><stop offset=".7" stopColor="#e9a009"/><stop offset="1" stopColor="#9a5804"/></linearGradient></defs><g fill="url(#newsBellGold)" stroke="#985708" strokeWidth="1.5"><circle cx="32" cy="9" r="4"/><path d="M11 45c7-5 8-11 8-21a13 13 0 0 1 26 0c0 10 1 16 8 21q-21 9-42 0Z"/><ellipse cx="32" cy="46" rx="21" ry="5"/><circle cx="32" cy="52" r="5"/></g><path d="M24 18q-4 7-3 16" stroke="#fff9d0" strokeWidth="4" strokeLinecap="round" fill="none"/><path d="M9 15l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/>{news.length>0&&<g stroke="#fff5a0" strokeWidth="3" strokeLinecap="round" fill="none"><path d="M6 31Q1 24 6 17M58 17Q63 24 58 31"/></g>}</svg>{news.length>0&&<span className="absolute -right-1 -top-1 rounded-full border-2 border-white bg-red-600 px-2 text-base font-bold text-white shadow-md">{news.length}</span>}</button>
+  return <div className="fixed right-3 top-20 z-[105]"><style>{`@keyframes newsBellPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}} @keyframes newsBellSwing{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(25deg)}20%,40%{transform:rotate(-25deg)}}`}</style>
+    <button aria-label="Notificações de vídeos" aria-expanded={open} style={pending?{animation:"newsBellPulse 1.4s ease-in-out infinite"}:undefined} onClick={announce} className={`relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 border-yellow-200 bg-gradient-to-br from-yellow-50 via-amber-200 to-amber-600 shadow-[0_0_14px_#facc15,0_4px_8px_#854d0e80] ${news.length?" ring-4 ring-yellow-300/80":""}`}><svg viewBox="0 0 64 64" style={pending?{animation:"newsBellSwing 1.4s ease-in-out infinite",transformOrigin:"50% 12%"}:undefined} className={`h-12 w-12 sm:h-16 sm:w-16 ${pending?"origin-top":""}`} aria-hidden="true"><defs><linearGradient id="newsBellGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff9b5"/><stop offset=".35" stopColor="#ffd83d"/><stop offset=".7" stopColor="#e9a009"/><stop offset="1" stopColor="#9a5804"/></linearGradient></defs><g fill="url(#newsBellGold)" stroke="#985708" strokeWidth="1.5"><circle cx="32" cy="9" r="4"/><path d="M11 45c7-5 8-11 8-21a13 13 0 0 1 26 0c0 10 1 16 8 21q-21 9-42 0Z"/><ellipse cx="32" cy="46" rx="21" ry="5"/><circle cx="32" cy="52" r="5"/></g><path d="M24 18q-4 7-3 16" stroke="#fff9d0" strokeWidth="4" strokeLinecap="round" fill="none"/><path d="M9 15l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/>{news.length>0&&<g stroke="#fff5a0" strokeWidth="3" strokeLinecap="round" fill="none"><path d="M6 31Q1 24 6 17M58 17Q63 24 58 31"/></g>}</svg>{news.length>0&&<span className="absolute -right-1 -top-1 rounded-full border-2 border-white bg-red-600 px-2 text-base font-bold text-white shadow-md">{news.length}</span>}</button>
     {open&&<section className="absolute right-0 mt-2 max-h-[65vh] overflow-y-auto w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right p-1" aria-label="Fechar" onClick={()=>{stop();setOpen(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">Oba! Temos novidades!</p>{speaking&&<p role="status" className="text-sm">🔊 LIA está falando...</p>}{news.map(v=><button key={v.id} className="my-2 flex w-full items-center gap-3 rounded-lg bg-amber-100 p-2 text-left" onClick={()=>watch(v)}>{v.poster&&<img src={v.poster} alt="" className="h-24 w-16 rounded object-contain"/>}<span>{v.title}<span className="block text-sm font-bold">▶ Assistir</span></span></button>)}</>:<p className="my-2 text-sm">{loadError?"Não foi possível consultar as novidades.":"Nenhuma novidade."}</p>}</section>}
   </div>;
 };
