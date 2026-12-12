@@ -15,7 +15,7 @@ export function saveAnimationSchedules(value: AnimationSchedules) {
 export function animationScheduled(id: string, now = new Date()): boolean | undefined {
   if (!animationIds.includes(id as AnimationId)) return undefined;
   const cfg = loadAnimationSchedules()[id as AnimationId];
-  if (!cfg) return undefined;
+  if (!cfg) return false;
   const day = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
   return cfg.enabled && (!cfg.start || day >= cfg.start) && (!cfg.end || day <= cfg.end);
 }
@@ -25,7 +25,7 @@ export function useActiveAnimationTheme(): AnimationId | null {
     for (const id of ["kart", "train", "14bis"] as const) {
       if (animationScheduled(id) === true) return id;
     }
-    return animationScheduled("14bis") === undefined ? "14bis" : null;
+    return null;
   };
   const [active, setActive] = useState(resolve);
   useEffect(() => {
