@@ -1,3 +1,4 @@
+import { Bell } from "lucide-react";
 import ChristmasTheme from "@/components/ChristmasTheme";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -300,6 +301,50 @@ const AuthAwareDecorations = () => {
 };
 
 
+const VideoNotifications = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [news,setNews] = useState<{title:string;src:string}[]>([]);
+  const [open,setOpen] = useState(false);
+  const [notice,setNotice] = useState(true);
+  const [permission,setPermission] = useState(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
+  useEffect(()=>{
+    if(location.pathname==="/login" || location.pathname==="/login-sms") return;
+    let alive=true;
+    void import("@/data/bibleVideos").then(({filmesVideos,seriesGroups})=>{
+      if(!alive)return;
+      const all=Array.from(new Map([...filmesVideos,...seriesGroups.flatMap(g=>g.videos)].map(v=>[v.title,v])).values());
+      try {
+        const key="lemos_video_catalog_seen_v1";
+        const previous=localStorage.getItem(key);
+        const known=new Set<string>(previous?JSON.parse(previous):all.map(v=>v.title));
+        const fresh=all.filter(v=>!known.has(v.title));
+        setNews(fresh);
+      }catch{}
+    });
+    return ()=>{alive=false;};
+  },[location.pathname]);
+  const read=async()=>{
+    const {filmesVideos,seriesGroups}=await import("@/data/bibleVideos");
+    localStorage.setItem("lemos_video_catalog_seen_v1",JSON.stringify([...filmesVideos,...seriesGroups.flatMap(g=>g.videos)].map(v=>v.title)));
+    setNews([]);setNotice(false);
+  };
+  useEffect(()=>{
+    if(news.length && permission==="granted"){
+      const key="lemos_last_mobile_notice";
+      const signature=news.map(v=>v.title).join("|");
+      if(localStorage.getItem(key)!==signature){
+        void navigator.serviceWorker?.getRegistration().then(reg=>{if(reg)return reg.showNotification("Lemos a Palavra",{body:"Novo vídeo: "+news[0].title,tag:"lemos-video"});if(!/Android|iPhone|iPad/i.test(navigator.userAgent))new Notification("Lemos a Palavra",{body:"Novo vídeo: "+news[0].title});}).then(()=>localStorage.setItem(key,signature)).catch(()=>{});
+      }
+    }
+  },[news,permission]);
+  if(location.pathname!=="/")return null;
+  return <div className="fixed right-3 top-20 z-[105]">
+    <button aria-label="Notificações" onClick={()=>setOpen(v=>!v)} className="relative rounded-full border border-amber-400 bg-white p-3 text-amber-800 shadow"><Bell size={23}/>{news.length>0&&<span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-2 text-xs text-white">{news.length}</span>}</button>
+    {(open||(notice&&news.length>0))&&<section className="absolute right-0 mt-2 w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right" aria-label="Fechar" onClick={()=>{setOpen(false);setNotice(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">LIA: Oba! Temos novos vídeos!</p>{news.map(v=><button key={v.title} className="my-1 block w-full rounded-lg bg-amber-100 p-2 text-left" onClick={()=>{setOpen(false);setNotice(false);navigate("/lemosplay");}}>{v.title} — Assistir</button>)}<button className="text-sm underline" onClick={()=>void read()}>Marcar como lidas</button></>:<p className="my-2 text-sm">Nenhuma novidade.</p>}{permission==="default"&&<button className="mt-3 block w-full rounded-lg bg-blue-900 p-2 text-white" onClick={()=>void Notification.requestPermission().then(setPermission)}>Autorizar avisos no aparelho</button>}</section>}
+  </div>;
+};
+
 // Sons globais centralizados em main.tsx.
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -313,7 +358,7 @@ const App = () => (
         <RouteMetaSync />
         <ChristmasTheme />
         {/* MysticBackground removed to improve page load performance */}
-        <AuthAwareDecorations />
+        <AuthAwareDecorations /><VideoNotifications />
         <LemosBottomNav />
         <GlobalBackArrow />
         <Suspense fallback={<PageFallback />}>
