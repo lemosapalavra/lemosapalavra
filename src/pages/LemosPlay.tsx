@@ -534,7 +534,7 @@ export default function LemosPlay() {
 
     <div className="lemos-media-page min-h-screen bg-black text-white">
       <style>{`html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
-      <PageHeader title="Histórias Bíblicas" subtitle="Gênesis, Jesus e Séries" />
+      <PageHeader title="Histórias Bíblicas" subtitle="Gênesis, Séries e Jesus" />
 
       {/* Hero — estilo Netflix: prévia em tela cheia do destaque, descrição à esquerda sobreposta */}
       <section className="relative w-full overflow-hidden bg-black">
@@ -594,9 +594,6 @@ export default function LemosPlay() {
         <div id="genesis">
           <Row title="Gênesis" items={genesisItems} onPlay={(item) => requestPlay(item)} progress={progress} />
         </div>
-        <div id="jesus">
-          <Row title="Jesus" items={jesusItems} onPlay={(item) => requestPlay(item)} progress={progress} />
-        </div>
         <div id="series"><Row
           title="Séries"
           items={seriesGroupItems.map((g) => ({ id: g.id, title: g.title, src: "", poster: g.poster, category: "Série" }))}
@@ -606,6 +603,9 @@ export default function LemosPlay() {
           }}
           progress={progress}
         />
+        </div>
+        <div id="jesus">
+          <Row title="Jesus" items={jesusItems} onPlay={(item) => requestPlay(item)} progress={progress} />
         </div>
 
 
