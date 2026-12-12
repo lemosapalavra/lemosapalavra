@@ -318,6 +318,7 @@ const VideoNotifications = () => {
         const key="lemos_video_catalog_seen_v1";
         const previous=localStorage.getItem(key);
         const known=new Set<string>(previous?JSON.parse(previous):all.map(v=>v.title));
+        if(!previous) localStorage.setItem(key,JSON.stringify(all.map(v=>v.title)));
         const fresh=all.filter(v=>!known.has(v.title));
         setNews(fresh);
       }catch{}
@@ -338,10 +339,22 @@ const VideoNotifications = () => {
       }
     }
   },[news,permission]);
+  const playNews = async (manual=false) => {
+    if(!news.length)return;
+    const signature=JSON.stringify(news.map(v=>v.title).sort());
+    const key="lemos_video_voice_played_v1";
+    try {
+      if(!manual && localStorage.getItem(key)===signature)return;
+      const audio=new Audio("/audio/lia/lia-novo-video.mp3");
+      await audio.play();
+      localStorage.setItem(key,signature);
+    }catch{/* Autoplay may be blocked; the explicit audio button remains available. */}
+  };
+  useEffect(()=>{if(location.pathname==="/" && news.length)void playNews();},[location.pathname,news]);
   if(location.pathname!=="/")return null;
   return <div className="fixed right-3 top-20 z-[105]">
     <button aria-label="Notificações" onClick={()=>setOpen(v=>!v)} className="relative rounded-full border border-amber-400 bg-white p-3 text-amber-800 shadow"><Bell size={23}/>{news.length>0&&<span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-2 text-xs text-white">{news.length}</span>}</button>
-    {(open||(notice&&news.length>0))&&<section className="absolute right-0 mt-2 w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right" aria-label="Fechar" onClick={()=>{setOpen(false);setNotice(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">LIA: Oba! Temos novos vídeos!</p>{news.map(v=><button key={v.title} className="my-1 block w-full rounded-lg bg-amber-100 p-2 text-left" onClick={()=>{setOpen(false);setNotice(false);navigate("/lemosplay");}}>{v.title} — Assistir</button>)}<button className="text-sm underline" onClick={()=>void read()}>Marcar como lidas</button></>:<p className="my-2 text-sm">Nenhuma novidade.</p>}{permission==="default"&&<button className="mt-3 block w-full rounded-lg bg-blue-900 p-2 text-white" onClick={()=>void Notification.requestPermission().then(setPermission)}>Autorizar avisos no aparelho</button>}</section>}
+    {(open||(notice&&news.length>0))&&<section className="absolute right-0 mt-2 w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right" aria-label="Fechar" onClick={()=>{setOpen(false);setNotice(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">LIA: Oba! Temos novos vídeos!</p><button type="button" className="mb-2 rounded-lg bg-blue-900 px-3 py-2 text-sm text-white" onClick={()=>void playNews(true)}>🔊 Ouvir a LIA</button>{news.map(v=><button key={v.title} className="my-1 block w-full rounded-lg bg-amber-100 p-2 text-left" onClick={()=>{setOpen(false);setNotice(false);navigate("/lemosplay");}}>{v.title} — Assistir</button>)}<button className="text-sm underline" onClick={()=>void read()}>Marcar como lidas</button></>:<p className="my-2 text-sm">Nenhuma novidade.</p>}{permission==="default"&&<button className="mt-3 block w-full rounded-lg bg-blue-900 p-2 text-white" onClick={()=>void Notification.requestPermission().then(setPermission)}>Autorizar avisos no aparelho</button>}</section>}
   </div>;
 };
 
