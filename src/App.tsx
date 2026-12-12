@@ -1,6 +1,6 @@
 import { Bell } from "lucide-react";
 import ChristmasTheme from "@/components/ChristmasTheme";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate, useNavigationType, Navigate, Outlet } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -304,57 +304,62 @@ const AuthAwareDecorations = () => {
 const VideoNotifications = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [news,setNews] = useState<{title:string;src:string}[]>([]);
+  const [news,setNews] = useState<import("@/data/lemosPlayConfig").PlayEntry[]>([]);
   const [open,setOpen] = useState(false);
-  const [notice,setNotice] = useState(true);
-  const [permission,setPermission] = useState(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
+  const [speaking,setSpeaking] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const key="lemos_video_catalog_seen_v1";
   useEffect(()=>{
-    if(location.pathname==="/login" || location.pathname==="/login-sms") return;
+    if(location.pathname!=="/")return;
     let alive=true;
-    void import("@/data/bibleVideos").then(({filmesVideos,seriesGroups})=>{
+    const refresh=()=>void import("@/data/lemosPlayConfig").then(({loadConfig})=>{
       if(!alive)return;
-      const all=Array.from(new Map([...filmesVideos,...seriesGroups.flatMap(g=>g.videos)].map(v=>[v.title,v])).values());
+      const cfg=loadConfig();
+      const all=[...cfg.filmes,...cfg.musicas,...cfg.louvores,...cfg.series.flatMap(g=>g.videos)].filter(v=>v.enabled!==false && v.src);
       try {
-        const key="lemos_video_catalog_seen_v1";
         const previous=localStorage.getItem(key);
         const known=new Set<string>(previous?JSON.parse(previous):all.map(v=>v.title));
-        if(!previous) localStorage.setItem(key,JSON.stringify(all.map(v=>v.title)));
-        const fresh=all.filter(v=>!known.has(v.title));
-        setNews(fresh);
+        if(!previous)localStorage.setItem(key,JSON.stringify([...known]));
+        setNews(all.filter(v=>!known.has(v.title)));
       }catch{}
     });
-    return ()=>{alive=false;};
+    refresh();
+    window.addEventListener("lemos_play_config_change",refresh);
+    return ()=>{alive=false;window.removeEventListener("lemos_play_config_change",refresh);};
   },[location.pathname]);
-  const read=async()=>{
-    const {filmesVideos,seriesGroups}=await import("@/data/bibleVideos");
-    localStorage.setItem("lemos_video_catalog_seen_v1",JSON.stringify([...filmesVideos,...seriesGroups.flatMap(g=>g.videos)].map(v=>v.title)));
-    setNews([]);setNotice(false);
+  const stop=()=>{
+    const audio=audioRef.current;
+    audioRef.current=null;
+    if(audio){audio.onended=null;audio.onerror=null;audio.pause();}
+    setSpeaking(false);
   };
-  useEffect(()=>{
-    if(news.length && permission==="granted"){
-      const key="lemos_last_mobile_notice";
-      const signature=news.map(v=>v.title).join("|");
-      if(localStorage.getItem(key)!==signature){
-        void navigator.serviceWorker?.getRegistration().then(reg=>{if(reg)return reg.showNotification("Lemos a Palavra",{body:"Novo vídeo: "+news[0].title,tag:"lemos-video"});if(!/Android|iPhone|iPad/i.test(navigator.userAgent))new Notification("Lemos a Palavra",{body:"Novo vídeo: "+news[0].title});}).then(()=>localStorage.setItem(key,signature)).catch(()=>{});
-      }
-    }
-  },[news,permission]);
-  const playNews = async (manual=false) => {
+  useEffect(()=>{if(location.pathname!=="/"){stop();setOpen(false);}},[location.pathname]);
+  useEffect(()=>()=>{audioRef.current?.pause();},[]);
+  const watch=(v:import("@/data/lemosPlayConfig").PlayEntry)=>{
+    stop();
+    try{const seen=new Set<string>(JSON.parse(localStorage.getItem(key)||"[]"));seen.add(v.title);localStorage.setItem(key,JSON.stringify([...seen]));}catch{}
+    setNews(old=>old.filter(n=>n.title!==v.title));
+    setOpen(false);
+    navigate("/lemosplay?video="+encodeURIComponent(v.id));
+  };
+  const announce=()=>{
+    if(open){stop();setOpen(false);return;}
+    setOpen(true);
     if(!news.length)return;
-    const signature=JSON.stringify(news.map(v=>v.title).sort());
-    const key="lemos_video_voice_played_v1";
-    try {
-      if(!manual && localStorage.getItem(key)===signature)return;
-      const audio=new Audio("/audio/lia/lia-novo-video.mp3");
-      await audio.play();
-      localStorage.setItem(key,signature);
-    }catch{/* Autoplay may be blocked; the explicit audio button remains available. */}
+    window.dispatchEvent(new CustomEvent("lemos:lia-context",{detail:null}));
+    window.speechSynthesis?.cancel();
+    const audio=new Audio("/audio/lia/lia-novo-video.mp3");
+    audioRef.current=audio;
+    setSpeaking(true);
+    audio.onended=()=>{if(audioRef.current!==audio)return;audioRef.current=null;setSpeaking(false);if(news.length===1)watch(news[0]);};
+    const failed=()=>{if(audioRef.current===audio){audioRef.current=null;setSpeaking(false);}};
+    audio.onerror=failed;
+    void audio.play().catch(failed);
   };
-  useEffect(()=>{if(location.pathname==="/" && news.length)void playNews();},[location.pathname,news]);
   if(location.pathname!=="/")return null;
   return <div className="fixed right-3 top-20 z-[105]">
-    <button aria-label="Notificações" onClick={()=>setOpen(v=>!v)} className="relative rounded-full border border-amber-400 bg-white p-3 text-amber-800 shadow"><Bell size={23}/>{news.length>0&&<span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-2 text-xs text-white">{news.length}</span>}</button>
-    {(open||(notice&&news.length>0))&&<section className="absolute right-0 mt-2 w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right" aria-label="Fechar" onClick={()=>{setOpen(false);setNotice(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">LIA: Oba! Temos novos vídeos!</p><button type="button" className="mb-2 rounded-lg bg-blue-900 px-3 py-2 text-sm text-white" onClick={()=>void playNews(true)}>🔊 Ouvir a LIA</button>{news.map(v=><button key={v.title} className="my-1 block w-full rounded-lg bg-amber-100 p-2 text-left" onClick={()=>{setOpen(false);setNotice(false);navigate("/lemosplay");}}>{v.title} — Assistir</button>)}<button className="text-sm underline" onClick={()=>void read()}>Marcar como lidas</button></>:<p className="my-2 text-sm">Nenhuma novidade.</p>}{permission==="default"&&<button className="mt-3 block w-full rounded-lg bg-blue-900 p-2 text-white" onClick={()=>void Notification.requestPermission().then(setPermission)}>Autorizar avisos no aparelho</button>}</section>}
+    <button aria-label="Notificações de vídeos" aria-expanded={open} onClick={announce} className={`relative rounded-full border border-amber-400 bg-amber-50 p-3 text-amber-600 shadow ${news.length?"motion-safe:animate-pulse ring-2 ring-amber-300 shadow-amber-400/70":""}`}><Bell size={25}/>{news.length>0&&<span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-2 text-xs font-bold text-white">{news.length}</span>}</button>
+    {open&&<section className="absolute right-0 mt-2 max-h-[65vh] overflow-y-auto w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right p-1" aria-label="Fechar" onClick={()=>{stop();setOpen(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">Oba! Temos novidades!</p>{speaking&&<p role="status" className="text-sm">🔊 LIA está falando...</p>}{news.map(v=><button key={v.id} className="my-2 flex w-full items-center gap-3 rounded-lg bg-amber-100 p-2 text-left" onClick={()=>watch(v)}>{v.poster&&<img src={v.poster} alt="" className="h-24 w-16 rounded object-contain"/>}<span>{v.title}<span className="block text-sm font-bold">▶ Assistir</span></span></button>)}</>:<p className="my-2 text-sm">Nenhuma novidade.</p>}</section>}
   </div>;
 };
 
