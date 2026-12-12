@@ -32,7 +32,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
     void refresh(); const timer = setInterval(refresh, 15000); window.addEventListener("lemos:seasonal", refresh);
     return () => { alive = false; clearInterval(timer); window.removeEventListener("lemos:seasonal", refresh); };
   }, []);
-  const planeVisible = activeTheme === "14bis" && iconVisible && christmasActive === false && (loadAnimationSchedules()["14bis"]?.enabled !== false);
+  const planeVisible = activeTheme === "14bis" && iconVisible && christmasActive === false && (loadAnimationSchedules()["14bis"]?.enabled === true);
 
   useEffect(() => {
     const h = () => setCfg(loadEventBanner());
@@ -80,7 +80,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
 
   return (
     <>
-      {showInvitation && (loadAnimationSchedules()["14bis"]?.invitation ?? true) && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
+      {showInvitation && (loadAnimationSchedules()["14bis"]?.invitation ?? false) && planeVisible && isBannerActive(cfg) && !open && <div className="lemos-plane-invitation pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top,0px))] z-40 flex justify-center px-3 text-center">
         <img src="/images/faixa-aviaozinho.webp" alt="Clique no Aviãozinho e Veja" className="lemos-invitation-art w-[min(92vw,680px)] h-auto object-contain" draggable={false} />
       </div>}
       <div className="lemos-plane-lane pointer-events-none fixed inset-x-0 top-[120px] sm:top-[136px] z-[35] h-[22rem] overflow-hidden">
