@@ -1,3 +1,4 @@
+import ColorindoPalavra from "@/components/ColorindoPalavra";
 import CoinWalletPreview from "@/components/CoinWalletPreview";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -6,6 +7,7 @@ import { MATERIAIS, STATUS, statusForPoints, rewardState } from "@/data/tesouros
 import { useRewardExperience } from "@/hooks/useRewardExperience";
 
 export default function TesourosDaPalavra() {
+  const [coloring,setColoring]=useState(false);
   const [downloadHelp, setDownloadHelp] = useState(false);
   const [xpHelp, setXpHelp] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -48,9 +50,10 @@ export default function TesourosDaPalavra() {
             <div className="flex-1 text-center"><p className="font-bold text-[clamp(7px,2.85cqw,15px)]">{storedPoints===null?(loading?"Carregando...":"Pontuação indisponível"):next?"Faltam "+(next.min-points)+" pontos!":"Nível máximo conquistado!"}</p><div className="relative mt-1 h-[clamp(12px,5.3cqw,28px)] overflow-hidden rounded-full border-2 border-amber-500 bg-amber-950"><div className="h-full rounded-full bg-gradient-to-b from-lime-300 to-green-600" style={{width:progress+"%"}}/><span className="absolute inset-0 flex items-center justify-center text-[clamp(8px,3.2cqw,16px)] font-black text-white [text-shadow:0_1px_3px_#000]">{storedPoints===null?"—":points+" / "+(next?.min??current.min)}</span></div></div>
           </div>
           <div className="absolute left-[1.5%] top-[61.5%] grid h-[17%] w-[97%] grid-cols-3 grid-rows-2 gap-[1%] rounded-xl bg-[#fff0cc] p-[1%]">
-            {MATERIAIS.map((m,i)=>{const required=STATUS.find(s=>s.id===m.requiredStatus)!;const state=rewardState(storedPoints,m);const available=state==="available";return <button key={m.id} type="button" onClick={()=>{if(available&&m.url){const a=document.createElement("a");a.href=m.url;a.download="";a.click();return;}setPanel("rewards");requestAnimationFrame(()=>document.getElementById("tesouros-detalhes")?.scrollIntoView({behavior:"smooth",block:"start"}));}} className="flex min-h-0 flex-col items-center justify-center rounded-lg border border-amber-400 bg-white/90 px-1 text-center font-bold leading-tight text-[clamp(8px,3cqw,16px)]"><span aria-hidden="true" className="text-[clamp(12px,5.3cqw,30px)]">{["🎨","🔤","📚","👪","🎁","💎"][i]}</span>{m.title}<span className={available?"text-green-700":"text-amber-800"}>{available?"Disponível":state==="preparing"?"Em preparação":state==="unknown"?"Consultar pontos":"🔒 Consultar"}</span></button>})}
+            {MATERIAIS.map((m,i)=>{const required=STATUS.find(s=>s.id===m.requiredStatus)!;const state=rewardState(storedPoints,m);const available=state==="available"||m.id==="colorir"&&storedPoints!==null;return <button key={m.id} type="button" onClick={()=>{if(m.id==="colorir"&&available){setColoring(true);return;}if(available&&m.url){const a=document.createElement("a");a.href=m.url;a.download="";a.click();return;}setPanel("rewards");requestAnimationFrame(()=>document.getElementById("tesouros-detalhes")?.scrollIntoView({behavior:"smooth",block:"start"}));}} className="flex min-h-0 flex-col items-center justify-center rounded-lg border border-amber-400 bg-white/90 px-1 text-center font-bold leading-tight text-[clamp(8px,3cqw,16px)]"><span aria-hidden="true" className="text-[clamp(12px,5.3cqw,30px)]">{["🎨","🔤","📚","👪","🎁","💎"][i]}</span>{m.title}<span className={available?"text-green-700":"text-amber-800"}>{available?"Disponível":state==="preparing"?"Em preparação":state==="unknown"?"Consultar pontos":"🔒 Consultar"}</span></button>})}
           </div>
         </div>
+        {coloring && <ColorindoPalavra onClose={()=>setColoring(false)}/>}
         {xpHelp && <div role="dialog" aria-modal="true" aria-label="Como ganhar XP" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"><section className="w-full max-w-md max-h-[80dvh] overflow-y-auto rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 shadow-xl"><div className="flex items-center justify-between gap-2"><h2 className="text-xl font-black">Como ganhar XP?</h2><button type="button" onClick={()=>setXpHelp(false)} aria-label="Fechar"><X/></button></div><p className="my-3 text-sm">Entre na sua conta, abra Aprenda e conclua as atividades corretamente. Os pontos confirmados são acumulados para conquistar novas medalhas.</p><div className="space-y-2 text-sm">{[["Quiz Bíblico principal",50],["Quiz de histórias bíblicas",20],["Quem Sou Eu?",20],["Verdadeiro ou Falso",20],["Complete o Versículo",20],["Construtor de Palavras",20]].map(([name,xp])=><div key={name} className="flex justify-between gap-2 rounded-lg bg-white p-2"><span>{name}</span><strong>{xp} XP</strong></div>)}</div><p className="mt-3 text-xs">Moedinhas e XP são diferentes. Repetir uma atividade já premiada não garante novos XP.</p><button type="button" onClick={()=>setXpHelp(false)} className="mt-4 w-full rounded-xl bg-blue-900 p-2 font-bold text-white">Entendi!</button></section></div>}
         {panel === "levels" && <CoinWalletPreview />}
         {panel && <div id="tesouros-detalhes" className="scroll-mt-24 mt-4 flex items-center justify-between rounded-xl bg-white p-3 font-bold"><span>{panel==="levels"?"Minhas conquistas":"Minhas premiações"}</span><button type="button" onClick={()=>setPanel(null)} aria-label="Fechar"><X/></button></div>}
@@ -80,10 +83,10 @@ export default function TesourosDaPalavra() {
             const required = STATUS.find(s => s.id === m.requiredStatus)!;
             const unlocked = storedPoints !== null && points >= required.min;
             const state = rewardState(storedPoints, m);
-            const available = state === "available";
+            const available = state === "available" || (m.id === "colorir" && unlocked);
             return <article key={m.id} className="rounded-2xl border-2 border-amber-300 bg-white/95 p-4 shadow-md transition-shadow hover:shadow-lg">
               <div className="flex items-start gap-3"><div className="rounded-xl bg-amber-100 p-3">{available ? <Download/> : <LockKeyhole/>}</div><div className="min-w-0 flex-1"><h3 className="font-bold">{m.title}</h3><p className="text-sm text-amber-800">{m.description}</p><p className="mt-1 text-xs font-bold">Status: {required.name}</p></div></div>
-              {available ? <a href={m.url} download className="mt-3 block rounded-xl bg-emerald-700 p-2 text-center font-bold text-white">Baixar arquivo</a> : <p className="mt-3 rounded-xl bg-amber-50 p-2 text-center text-xs font-bold text-amber-900">{state === "unknown" ? "Pontuação indisponível — tente novamente" : unlocked ? "Material em preparação" : `Desbloqueia em ${required.name}`}</p>}
+              {available && m.id==="colorir" ? <button onClick={()=>setColoring(true)} className="mt-3 w-full rounded-xl bg-blue-900 p-2 font-bold text-white">Colorindo a Palavra</button> : available ? <a href={m.url} download className="mt-3 block rounded-xl bg-emerald-700 p-2 text-center font-bold text-white">Baixar arquivo</a> : <p className="mt-3 rounded-xl bg-amber-50 p-2 text-center text-xs font-bold text-amber-900">{state === "unknown" ? "Pontuação indisponível — tente novamente" : unlocked ? "Material em preparação" : `Desbloqueia em ${required.name}`}</p>}
             </article>;
           })}
         </div>
