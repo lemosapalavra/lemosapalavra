@@ -34,9 +34,9 @@ export default function TesourosDaPalavra() {
   }, [search]);
   const progress = storedPoints === null ? 0 : next ? Math.max(0, Math.min(100, points / next.min * 100)) : 100;
   return (
-    <main className="relative min-h-[100dvh] overflow-hidden bg-[var(--lemos-scenery-base)] px-0 pb-[calc(65px+env(safe-area-inset-bottom,0px))] pt-0 text-amber-950">
+    <main className="relative min-h-[calc(100dvh-65px-env(safe-area-inset-bottom,0px))] overflow-hidden bg-[var(--lemos-scenery-base)] px-0 pb-0 pt-0 text-amber-950">
       <div className="relative mx-auto w-full max-w-[720px]">
-        <div className="relative isolate mx-auto aspect-[9/16] w-full max-w-[min(100%,calc(100dvh*9/16))] overflow-hidden [container-type:inline-size]">
+        <div className="relative isolate mx-auto h-[calc(100dvh-65px-env(safe-area-inset-bottom,0px))] min-h-[560px] w-full overflow-hidden [container-type:inline-size]">
           <img src="/images/tesouros-da-palavra-v3.webp" onError={e=>{if(!e.currentTarget.src.includes("tesouros-da-palavra-novo"))e.currentTarget.src="/images/tesouros-da-palavra-novo.webp?v=2";}} alt="Tesouros da Palavra — cenário ilustrado" className="absolute inset-0 block h-full w-full object-fill" />
           <div className="absolute left-[3%] top-[30.5%] grid h-[13.8%] w-[94%] grid-cols-6 items-center gap-[1%] rounded-2xl bg-gradient-to-b from-[#35548b] to-[#e4bd80] px-[2%]">
             {STATUS.map(s => <button key={s.id} type="button" onClick={()=>{setPanel("levels");requestAnimationFrame(()=>document.getElementById("tesouros-detalhes")?.scrollIntoView({behavior:"smooth",block:"start"}));}} aria-label={s.name+" — "+s.title} className="flex min-w-0 flex-col items-center justify-center text-center font-black text-white"><img src={"/images/conquistas/nivel-"+s.id+".webp"} alt="" className={"w-[85%] object-contain "+(storedPoints===null||points<s.min?"grayscale opacity-60":"drop-shadow-lg")}/><span className="text-[clamp(7px,3cqw,16px)] leading-tight">{s.name}</span></button>)}
