@@ -308,24 +308,42 @@ const VideoNotifications = () => {
   const [open,setOpen] = useState(false);
   const [speaking,setSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const key="lemos_video_catalog_seen_v1";
+  const [loadError,setLoadError]=useState(false);
   useEffect(()=>{
     if(location.pathname!=="/")return;
-    let alive=true;
-    const refresh=()=>void import("@/data/lemosPlayConfig").then(({loadConfig})=>{
-      if(!alive)return;
-      const cfg=loadConfig();
-      const all=[...cfg.filmes,...cfg.musicas,...cfg.louvores,...cfg.series.flatMap(g=>g.videos)].filter(v=>v.enabled!==false && v.src);
-      try {
-        const previous=localStorage.getItem(key);
-        const known=new Set<string>(previous?JSON.parse(previous):all.map(v=>v.title));
-        if(!previous)localStorage.setItem(key,JSON.stringify([...known]));
-        setNews(all.filter(v=>!known.has(v.title)));
-      }catch{}
-    });
-    refresh();
-    window.addEventListener("lemos_play_config_change",refresh);
-    return ()=>{alive=false;window.removeEventListener("lemos_play_config_change",refresh);};
+    let alive=true, sequence=0;
+    const refresh=async()=>{
+      const request=++sequence;
+      try{
+        const {data:session,error:authError}=await supabase.auth.getSession();
+        if(authError)throw authError;
+        const uid=session.session?.user.id;
+        const db=supabase as any;
+        const {data,error}=await db.from("video_announcements").select("video_id,title,poster").order("published_at",{ascending:false});
+        if(error)throw error;
+        let seen=new Set<string>();
+        if(uid){
+          const reads=await db.from("video_announcement_reads").select("video_id").eq("user_id",uid);
+          if(reads.error)throw reads.error;
+          seen=new Set((reads.data??[]).map((r:{video_id:string})=>r.video_id));
+        }
+        const {loadConfig}=await import("@/data/lemosPlayConfig");
+        const cfg=loadConfig();
+        const all=[...cfg.filmes,...cfg.musicas,...cfg.louvores,...cfg.series.flatMap(g=>g.videos)];
+        if(alive&&request===sequence){
+          setNews((data??[]).filter((r:any)=>!seen.has(r.video_id)).flatMap((r:any)=>{
+            const v=all.find(v=>v.id===r.video_id && v.enabled!==false);
+            return v?[{...v,title:r.title,poster:r.poster||v.poster}]:[];
+          }));
+          setLoadError(false);
+        }
+      }catch{if(alive&&request===sequence){setNews([]);setLoadError(true);}}
+    };
+    void refresh();
+    const timer=window.setInterval(refresh,15000);
+    window.addEventListener("focus",refresh);
+    const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{window.setTimeout(()=>{if(alive)void refresh();},0);});
+    return()=>{alive=false;clearInterval(timer);window.removeEventListener("focus",refresh);subscription.unsubscribe();};
   },[location.pathname]);
   const stop=()=>{
     const audio=audioRef.current;
@@ -337,8 +355,7 @@ const VideoNotifications = () => {
   useEffect(()=>()=>{audioRef.current?.pause();},[]);
   const watch=(v:import("@/data/lemosPlayConfig").PlayEntry)=>{
     stop();
-    try{const seen=new Set<string>(JSON.parse(localStorage.getItem(key)||"[]"));seen.add(v.title);localStorage.setItem(key,JSON.stringify([...seen]));}catch{}
-    setNews(old=>old.filter(n=>n.title!==v.title));
+    void (async()=>{try{const {data}=await supabase.auth.getSession();const uid=data.session?.user.id;if(uid){const {error}=await (supabase as any).from("video_announcement_reads").insert({user_id:uid,video_id:v.id});if(!error||error.code==="23505")setNews(old=>old.filter(n=>n.id!==v.id));}}catch{}})();
     setOpen(false);
     navigate("/lemosplay?video="+encodeURIComponent(v.id));
   };
@@ -380,7 +397,7 @@ const VideoNotifications = () => {
   if(location.pathname!=="/")return null;
   return <div className="fixed right-3 top-20 z-[105]">
     <button aria-label="Notificações de vídeos" aria-expanded={open} onClick={announce} className={`relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 border-yellow-200 bg-gradient-to-br from-yellow-50 via-amber-200 to-amber-600 shadow-[0_0_14px_#facc15,0_4px_8px_#854d0e80] ${news.length?"motion-safe:animate-pulse ring-4 ring-yellow-300/80":""}`}><svg viewBox="0 0 64 64" className="h-12 w-12 sm:h-16 sm:w-16" aria-hidden="true"><defs><linearGradient id="newsBellGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff9b5"/><stop offset=".35" stopColor="#ffd83d"/><stop offset=".7" stopColor="#e9a009"/><stop offset="1" stopColor="#9a5804"/></linearGradient></defs><g fill="url(#newsBellGold)" stroke="#985708" strokeWidth="1.5"><circle cx="32" cy="9" r="4"/><path d="M11 45c7-5 8-11 8-21a13 13 0 0 1 26 0c0 10 1 16 8 21q-21 9-42 0Z"/><ellipse cx="32" cy="46" rx="21" ry="5"/><circle cx="32" cy="52" r="5"/></g><path d="M24 18q-4 7-3 16" stroke="#fff9d0" strokeWidth="4" strokeLinecap="round" fill="none"/><path d="M9 15l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/>{news.length>0&&<g stroke="#fff5a0" strokeWidth="3" strokeLinecap="round" fill="none"><path d="M6 31Q1 24 6 17M58 17Q63 24 58 31"/></g>}</svg>{news.length>0&&<span className="absolute -right-1 -top-1 rounded-full border-2 border-white bg-red-600 px-2 text-base font-bold text-white shadow-md">{news.length}</span>}</button>
-    {open&&<section className="absolute right-0 mt-2 max-h-[65vh] overflow-y-auto w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right p-1" aria-label="Fechar" onClick={()=>{stop();setOpen(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">Oba! Temos novidades!</p>{speaking&&<p role="status" className="text-sm">🔊 LIA está falando...</p>}{news.map(v=><button key={v.id} className="my-2 flex w-full items-center gap-3 rounded-lg bg-amber-100 p-2 text-left" onClick={()=>watch(v)}>{v.poster&&<img src={v.poster} alt="" className="h-24 w-16 rounded object-contain"/>}<span>{v.title}<span className="block text-sm font-bold">▶ Assistir</span></span></button>)}</>:<p className="my-2 text-sm">Nenhuma novidade.</p>}</section>}
+    {open&&<section className="absolute right-0 mt-2 max-h-[65vh] overflow-y-auto w-[min(85vw,320px)] rounded-2xl border border-amber-300 bg-white p-4 text-amber-950 shadow-xl"><button className="float-right p-1" aria-label="Fechar" onClick={()=>{stop();setOpen(false);}}>✕</button><h3 className="font-bold">Central de Notificações</h3>{news.length?<><p className="my-2">Oba! Temos novidades!</p>{speaking&&<p role="status" className="text-sm">🔊 LIA está falando...</p>}{news.map(v=><button key={v.id} className="my-2 flex w-full items-center gap-3 rounded-lg bg-amber-100 p-2 text-left" onClick={()=>watch(v)}>{v.poster&&<img src={v.poster} alt="" className="h-24 w-16 rounded object-contain"/>}<span>{v.title}<span className="block text-sm font-bold">▶ Assistir</span></span></button>)}</>:<p className="my-2 text-sm">{loadError?"Não foi possível consultar as novidades.":"Nenhuma novidade."}</p>}</section>}
   </div>;
 };
 
