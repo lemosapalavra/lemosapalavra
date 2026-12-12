@@ -1,3 +1,4 @@
+import { useActiveAnimationTheme, loadAnimationSchedules, SCHEDULE_EVENT } from "@/lib/animationSchedule";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useState } from "react";
 import { loadKartBanner, isKartActive, KART_BANNER_EVENT, type KartBannerConfig } from "@/data/kartBannerConfig";
@@ -13,24 +14,28 @@ import kartPoster from "@/assets/kartzinho/feliz-aniversario-capa.jpg.asset.json
  * "Feliz Aniversário" com a mesma moldura e interações dos demais vídeos.
  */
 export default function EventBannerKart({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
+  const activeTheme=useActiveAnimationTheme();
   const [cfg, setCfg] = useState<KartBannerConfig>(() => loadKartBanner());
   const [dir, setDir] = useState<"rtl" | "ltr">("rtl");
   const [running, setRunning] = useState(true);
   const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
-    const h = () => setCfg(loadKartBanner());
+    const h = () => setCfg({...loadKartBanner(),videoUrl:loadAnimationSchedules()["kart"]?.videoUrl||loadKartBanner().videoUrl});
+    h();
+    window.addEventListener(SCHEDULE_EVENT,h);
     window.addEventListener(KART_BANNER_EVENT, h);
     window.addEventListener("storage", h);
     return () => {
       window.removeEventListener(KART_BANNER_EVENT, h);
+      window.removeEventListener(SCHEDULE_EVENT,h);
       window.removeEventListener("storage", h);
     };
   }, []);
 
   // Ciclo: 14s correndo + 2s parado, depois inverte o sentido
   useEffect(() => {
-    if (!isKartActive(cfg)) return;
+    if (activeTheme!=="kart") return;
     let t2: ReturnType<typeof setTimeout>;
     const t1 = setInterval(() => {
       setRunning(false);
@@ -40,10 +45,10 @@ export default function EventBannerKart({ isAuthenticated = false }: { isAuthent
       }, 2000);
     }, 16000);
     return () => { clearInterval(t1); clearTimeout(t2); };
-  }, [cfg]);
+  }, [cfg,activeTheme]);
 
   const kartVisible = useIconVisible("kart");
-  if (!kartVisible || !isKartActive(cfg)) return null;
+  if (activeTheme!=="kart") return null;
 
   const kartSrc = dir === "rtl" ? kartRtl.url : kartLtr.url;
   const animName = dir === "rtl" ? "kart-rtl" : "kart-ltr";
