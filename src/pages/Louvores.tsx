@@ -200,7 +200,7 @@ export default function Louvores() {
   return (
     <div className="lemos-media-page min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-black text-white">
       <style>{` .lemos-media-page .lemos-listen-grid { display:flex; flex-wrap:nowrap; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#a78b45 #27272a; -webkit-overflow-scrolling:touch; } .lemos-media-page .lemos-listen-grid > div { flex-shrink:0; } html:has(.lemos-media-page), body:has(.lemos-media-page) { scrollbar-width: none; } html:has(.lemos-media-page)::-webkit-scrollbar, body:has(.lemos-media-page)::-webkit-scrollbar { display: none; width: 0; }`}</style>
-      <PageHeader title="Ouça" subtitle="Músicas e Louvores" />
+      <PageHeader title="Ouça" subtitle="Louvores e Músicas" />
       <section className="relative min-h-[140px] sm:min-h-[210px] flex items-center overflow-hidden bg-gradient-to-br from-amber-950 via-zinc-900 to-black">
         {featured?.src && <div className="absolute inset-0"><img src={featured.poster || "/images/aviao-ltr.webp"} alt="" decoding="async" className="absolute inset-0 block w-full h-full object-cover object-center lemos-scenery" /></div>}
 
@@ -213,8 +213,8 @@ export default function Louvores() {
         </div>
       </section>
       <main className="w-full max-w-[1600px] mx-auto py-5 sm:py-8 pb-28">
-        {renderSection("Músicas", musicas, "musicas")}
         {renderSection("Louvores", louvores, "louvores")}
+        {renderSection("Músicas", musicas, "musicas")}
         {renderHiddenSection()}
       </main>
       {askingPassword && (
