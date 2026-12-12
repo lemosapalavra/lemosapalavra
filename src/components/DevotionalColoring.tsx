@@ -1,3 +1,4 @@
+import { Download, Printer, Undo2, ImagePlus, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { saveToMural, loadMural, updateMuralItem } from "@/lib/mural";
@@ -132,7 +133,10 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
     if (c && ctx) { ctx.clearRect(0, 0, c.width, c.height); localStorage.removeItem(storageKey); historyRef.current = []; setCanUndo(false); }
   };
 
-  const exportPainting = (download = false) => {
+  const exportPainting = (action: "download" | "print" | "mural" = "mural") => {
+    if (!ready) return;
+    const printWindow = action === "print" ? window.open("", "_blank") : null;
+    if (action === "print" && !printWindow) { toast.error("Permita a abertura da janela de impressão."); return; }
     const c = canvasRef.current;
     if (!c) return;
     const out = document.createElement("canvas");
@@ -147,7 +151,16 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
       octx.globalCompositeOperation = "multiply";
       octx.drawImage(outline, 0, 0, out.width, out.height);
       const result = out.toDataURL("image/png");
-      if (download) {
+      if (action === "print" && printWindow) {
+        const doc = printWindow.document;
+        doc.title = title;
+        doc.body.style.margin = "0";
+        const picture = doc.createElement("img");
+        picture.style.cssText = "display:block;max-width:100%;max-height:95vh;margin:auto;object-fit:contain";
+        picture.onload = () => { printWindow.focus(); printWindow.print(); };
+        doc.body.appendChild(picture); picture.src = result; return;
+      }
+      if (action === "download") {
         const a = document.createElement("a");
         a.href = result; a.download = title + ".png"; a.click(); return;
       }
@@ -158,7 +171,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
         toast.success("Pintura guardada no Meu Mural!");
       } catch { toast.error("Não foi possível guardar a pintura."); }
     };
-    outline.onerror = () => toast.error("Não foi possível carregar o desenho.");
+    outline.onerror = () => { printWindow?.close(); toast.error("Não foi possível carregar o desenho."); };
     outline.src = image;
   };
 
@@ -179,22 +192,15 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
             style={{ background: c }}
           />
         ))}
-        <button onClick={undo} disabled={!canUndo} title="Desfazer a última cor" className="px-3 h-8 rounded-full font-display text-xs font-extrabold bg-background text-foreground border-2 border-border shadow disabled:opacity-50">↶ Desfazer</button>
-        <button
-          onClick={reset}
-          title="Começar a pintura de novo"
-          className="px-3 h-8 rounded-full font-display text-xs font-extrabold bg-white text-rose-700 border-2 border-rose-300 shadow"
-        >
-          ♻️ Recomeçar
-        </button>
-        <button onClick={() => exportPainting(true)} disabled={!ready} title="Baixar pintura" className="px-3 h-8 rounded-full border border-amber-300 bg-white">⬇ Baixar</button>
-        <button
-          onClick={() => exportPainting()}
-          title="Guardar esta pintura no Meu Mural"
-          className="px-3 h-8 rounded-full font-display text-xs font-extrabold bg-white text-amber-900 border-2 border-amber-300 shadow"
-        >
-          🖼️ Colocar no Mural
-        </button>
+      </div>
+      <div className="mb-3 grid grid-cols-5 gap-1 rounded-2xl border border-amber-200 bg-white p-2">
+        {[
+          { Icon: Download, label: "Baixar", run: () => exportPainting("download"), disabled: !ready },
+          { Icon: Printer, label: "Imprimir", run: () => exportPainting("print"), disabled: !ready },
+          { Icon: Undo2, label: "Desfazer", run: undo, disabled: !ready || !canUndo },
+          { Icon: ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
+          { Icon: RotateCcw, label: "Recomeçar", run: () => { if (window.confirm("Deseja apagar as cores e recomeçar?")) reset(); }, disabled: !ready },
+        ].map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"><Icon size={24}/><span className="text-[9px] font-bold leading-tight sm:text-xs">{label}</span></button>)}
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white p-2">
