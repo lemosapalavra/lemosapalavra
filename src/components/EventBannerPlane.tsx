@@ -32,7 +32,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
     void refresh(); const timer = setInterval(refresh, 15000); window.addEventListener("lemos:seasonal", refresh);
     return () => { alive = false; clearInterval(timer); window.removeEventListener("lemos:seasonal", refresh); };
   }, []);
-  const planeVisible = activeTheme === "14bis" && iconVisible && christmasActive === false && (loadAnimationSchedules()["14bis"]?.enabled === true);
+  const planeVisible = activeTheme === "14bis" && christmasActive === false && (loadAnimationSchedules()["14bis"]?.enabled === true);
 
   useEffect(() => {
     const h = () => setCfg(loadEventBanner());
@@ -48,7 +48,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
 
   // Ciclo: 14s voando + 2s pausa, depois inverte a direção
   useEffect(() => {
-    if (!planeVisible || !isBannerActive(cfg)) return;
+    if (!planeVisible || !planeVisible) return;
     let t2: any;
     const t1 = setInterval(() => {
       setFlying(false);
@@ -72,7 +72,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
 
   if (!open && (!planeVisible || !isBannerActive(cfg))) return null;
 
-  const videoUrl = "/Aben%C3%A7oado.mp4";
+  const videoUrl = loadAnimationSchedules()["14bis"]?.videoUrl || "/Aben%C3%A7oado.mp4";
   const handleClick = () => { void recordVideoAudience("Abençoado","Aviãozinho","aberto"); setVideoError(false); setOpen(true); };
   const planeSrc = dir === "rtl" ? "/images/aviao-rtl.webp" : "/images/aviao-ltr.webp";
   const animName = dir === "rtl" ? "plane-rtl" : "plane-ltr";
