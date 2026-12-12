@@ -10,7 +10,7 @@ const labels = { "14bis": "Aviãozinho", train: "Trenzinho", kart: "Kartzinho" }
 const mascots = { "14bis": "lia-aviadora", train: "lia-maquinista", kart: "lia-piloto" };
 const videoOptions = [{title:"Abençoado",src:"/Aben%C3%A7oado.mp4"},{title:"Nasceu o Rei",src:"/videos/tematicos/Nasceu%20o%20Rei.mp4"},...filmesVideos,...seriesGroups.flatMap(g=>g.videos)];
 const currentVideo = (id: AnimationId) => id==="14bis"?loadEventBanner().videoUrl:id==="train"?loadTrainBanner().videoUrl:loadKartBanner().videoUrl;
-const initial = (id: AnimationId): AnimationSchedule => ({ enabled: id === "14bis", start: "", end: "" });
+const initial = (id: AnimationId): AnimationSchedule => ({ enabled: false, invitation: false, start: "", end: "" });
 export default function AnimationSchedulePanel() {
   const [videos,setVideos]=useState<Partial<Record<AnimationId,string>>>({});
   const [draft, setDraft] = useState(loadAnimationSchedules);
@@ -51,7 +51,7 @@ export default function AnimationSchedulePanel() {
       {animationIds.map(id => <div key={id} className="rounded-xl border border-amber-300 bg-white text-amber-950 p-4 space-y-3 min-w-0">
         <header className="flex items-center justify-between gap-2 border-b border-amber-200 pb-2"><h3 className="font-bold">Tema: {labels[id]}</h3><img src={`/images/mascotes-tematicas/${mascots[id]}.webp`} alt={`LIA — ${labels[id]}`} className="h-24 w-24 object-contain" /></header>
         <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={get(id).enabled} onChange={e=>update(id,{enabled:e.target.checked})}/> Ativar</label>
-        <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={get(id).invitation ?? (id === "14bis")} onChange={e=>update(id,{invitation:e.target.checked})}/> Exibir aviso <span className="ml-auto max-w-[55%]">{id === "14bis" ? <img src="/images/faixa-aviaozinho.webp" alt="Clique no aviãozinho e veja" className="max-h-12 w-full object-contain"/> : <span className="block rounded-md bg-amber-100 px-2 py-1 text-xs text-center">Veja o {labels[id].toLowerCase()}!</span>}</span></label>
+        <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={get(id).invitation ?? false} onChange={e=>update(id,{invitation:e.target.checked})}/> Exibir aviso <span className="ml-auto max-w-[55%]">{id === "14bis" ? <img src="/images/faixa-aviaozinho.webp" alt="Clique no aviãozinho e veja" className="max-h-12 w-full object-contain"/> : <span className="block rounded-md bg-amber-100 px-2 py-1 text-xs text-center">Veja o {labels[id].toLowerCase()}!</span>}</span></label>
         <label className="block text-sm font-bold">Vídeo vinculado ao evento<select className="mt-1 block w-full rounded-lg border bg-white p-2" value={videos[id]??currentVideo(id)} onChange={e=>setVideos(old=>({...old,[id]:e.target.value}))}><option value={currentVideo(id)}>Vídeo atual</option>{Array.from(new Map(videoOptions.map(v=>[v.src,v])).values()).filter(v=>v.src!==currentVideo(id)).map(v=><option key={v.src} value={v.src}>{v.title}</option>)}</select></label>
         <label className="block text-xs">Data inicial<input type="date" className="block w-full rounded border bg-background p-2" value={get(id).start} onChange={e=>update(id,{start:e.target.value})}/></label>
         <label className="block text-xs">Data final<input type="date" className="block w-full rounded border bg-background p-2" min={get(id).start || undefined} value={get(id).end} onChange={e=>update(id,{end:e.target.value})}/></label>
