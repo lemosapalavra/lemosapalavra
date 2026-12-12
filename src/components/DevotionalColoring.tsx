@@ -13,6 +13,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
   const [color, setColor] = useState(PALETTE[3]);
   const [dims, setDims] = useState<{ w: number; h: number }>({ w: 800, h: 1000 });
   const [ready, setReady] = useState(false);
+  const [zoom, setZoom] = useState(100);
   const historyRef = useRef<string[]>([]);
   const [canUndo, setCanUndo] = useState(false);
   const storageKey = `lemos_pintura_devo_${id}`;
@@ -162,19 +163,19 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
   };
 
   return (
-    <div className="mt-4">
-      <p className="font-body text-xs text-amber-800 mb-2 text-center">
+    <div className="mt-4 rounded-3xl border border-amber-200 bg-white/90 p-3 shadow-sm sm:p-5">
+      <p className="font-body text-sm text-amber-800 mb-3 text-center">
         🪣 Escolha uma cor e <strong>toque em cada parte do desenho</strong> para pintar. Sua pintura fica
         <strong> salva</strong> e você pode continuar depois.
       </p>
 
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-4 rounded-2xl bg-amber-50 p-3">
         {PALETTE.map((c) => (
           <button
             key={c}
-            title="Pintar com esta cor"
+            title="Pintar com esta cor" aria-label={"Selecionar cor "+c} aria-pressed={color === c}
             onClick={() => setColor(c)}
-            className={`w-8 h-8 rounded-full border-2 shadow ${color === c ? "border-amber-900 scale-110" : "border-white"}`}
+            className={`w-10 h-10 rounded-full border-2 shadow ${color === c ? "border-amber-900 scale-110" : "border-white"}`}
             style={{ background: c }}
           />
         ))}
@@ -196,16 +197,24 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
         </button>
       </div>
 
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white p-2">
+        <button type="button" aria-label="Diminuir zoom" disabled={zoom<=100} onClick={()=>setZoom(v=>Math.max(100,v-25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">−</button>
+        <button type="button" onClick={()=>setZoom(100)} title="Restaurar tamanho" className="min-w-20 rounded-xl bg-amber-100 px-3 py-2 font-bold text-amber-900">{zoom}%</button>
+        <button type="button" aria-label="Aumentar zoom" disabled={zoom>=300} onClick={()=>setZoom(v=>Math.min(300,v+25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">+</button>
+        <input type="range" min="100" max="300" step="25" value={zoom} onChange={e=>setZoom(Number(e.target.value))} aria-label="Zoom do desenho" className="w-24 accent-blue-900"/>
+        <span className="w-full text-center text-xs text-amber-800">Amplie para pintar detalhes. Deslize pelas barras para ver outras partes.</span>
+      </div>
+      <div className="mx-auto max-h-[65dvh] w-full overflow-auto rounded-2xl border-2 border-amber-200 bg-white">
       <div
-        className="relative mx-auto w-full max-w-xl rounded-2xl overflow-hidden border-2 border-amber-200 bg-white shadow-inner"
-        style={{ aspectRatio: `${dims.w} / ${dims.h}` }}
+        className="relative overflow-hidden bg-white shadow-inner"
+        style={{ aspectRatio: `${dims.w} / ${dims.h}`, width: `${zoom}%` }}
       >
         <canvas
           ref={canvasRef}
           width={dims.w}
           height={dims.h}
           onClick={fillAt}
-          className="absolute inset-0 w-full h-full touch-none cursor-pointer"
+          className="absolute inset-0 w-full h-full touch-pan-x touch-pan-y cursor-pointer"
         />
         <img
           src={image}
@@ -220,6 +229,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
             Preparando o desenho…
           </span>
         )}
+      </div>
       </div>
     </div>
   );
