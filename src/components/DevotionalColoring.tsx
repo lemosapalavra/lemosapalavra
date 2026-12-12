@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { saveToMural } from "@/lib/mural";
+import { saveToMural, loadMural, updateMuralItem } from "@/lib/mural";
 
 const PALETTE = [
   "#e11d48", "#f97316", "#facc15", "#22c55e", "#0ea5e9", "#6366f1",
@@ -81,7 +81,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
   const fillAt = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const c = canvasRef.current;
     const mask = maskRef.current;
-    if (!c || !mask) return;
+    if (!ready || !c || !mask) return;
     const ctx = c.getContext("2d")!;
     const r = c.getBoundingClientRect();
     const w = c.width, h = c.height;
@@ -131,7 +131,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
     if (c && ctx) { ctx.clearRect(0, 0, c.width, c.height); localStorage.removeItem(storageKey); historyRef.current = []; setCanUndo(false); }
   };
 
-  const toMural = () => {
+  const exportPainting = (download = false) => {
     const c = canvasRef.current;
     if (!c) return;
     const out = document.createElement("canvas");
@@ -145,13 +145,19 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
     outline.onload = () => {
       octx.globalCompositeOperation = "multiply";
       octx.drawImage(outline, 0, 0, out.width, out.height);
-      saveToMural({ title: title, image: out.toDataURL("image/webp", 0.85), activity: "Devocionais" });
-      toast.success("Pregado no Meu Mural! 🖼️");
+      const result = out.toDataURL("image/png");
+      if (download) {
+        const a = document.createElement("a");
+        a.href = result; a.download = title + ".png"; a.click(); return;
+      }
+      try {
+        const existing = loadMural().find(item => item.coloringId === id);
+        if (existing) updateMuralItem(existing.id, { image: result });
+        else saveToMural({ title, image: result, activity: id.startsWith("mulheres-") ? "Colorindo a Palavra" : "Devocionais", coloringId: id, coloringSource: image });
+        toast.success("Pintura guardada no Meu Mural!");
+      } catch { toast.error("Não foi possível guardar a pintura."); }
     };
-    outline.onerror = () => {
-      saveToMural({ title: title, image: out.toDataURL("image/webp", 0.85), activity: "Devocionais" });
-      toast.success("Pregado no Meu Mural! 🖼️");
-    };
+    outline.onerror = () => toast.error("Não foi possível carregar o desenho.");
     outline.src = image;
   };
 
@@ -180,8 +186,9 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
         >
           ♻️ Recomeçar
         </button>
+        <button onClick={() => exportPainting(true)} disabled={!ready} title="Baixar pintura" className="px-3 h-8 rounded-full border border-amber-300 bg-white">⬇ Baixar</button>
         <button
-          onClick={toMural}
+          onClick={() => exportPainting()}
           title="Guardar esta pintura no Meu Mural"
           className="px-3 h-8 rounded-full font-display text-xs font-extrabold bg-white text-amber-900 border-2 border-amber-300 shadow"
         >
