@@ -1,3 +1,4 @@
+import { useActiveAnimationTheme, loadAnimationSchedules, SCHEDULE_EVENT } from "@/lib/animationSchedule";
 import { useEffect, useState } from "react";
 import { loadTrainBanner, isTrainActive, TRAIN_BANNER_EVENT, type TrainBannerConfig } from "@/data/trainBannerConfig";
 import ColonialVideoFrame from "@/components/ColonialVideoFrame";
@@ -12,24 +13,28 @@ import trainPoster from "@/assets/trenzinho/trem-da-vida-capa.png.asset.json";
  * "Trem da Vida" com a mesma moldura e interações dos demais vídeos.
  */
 export default function EventBannerTrain({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
+  const activeTheme=useActiveAnimationTheme();
   const [cfg, setCfg] = useState<TrainBannerConfig>(() => loadTrainBanner());
   const [dir, setDir] = useState<"rtl" | "ltr">("ltr");
   const [running, setRunning] = useState(true);
   const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
-    const h = () => setCfg(loadTrainBanner());
+    const h = () => setCfg({...loadTrainBanner(),videoUrl:loadAnimationSchedules()["train"]?.videoUrl||loadTrainBanner().videoUrl});
+    h();
+    window.addEventListener(SCHEDULE_EVENT,h);
     window.addEventListener(TRAIN_BANNER_EVENT, h);
     window.addEventListener("storage", h);
     return () => {
       window.removeEventListener(TRAIN_BANNER_EVENT, h);
+      window.removeEventListener(SCHEDULE_EVENT,h);
       window.removeEventListener("storage", h);
     };
   }, []);
 
   // Ciclo: 16s andando + 2s parado, depois inverte o sentido
   useEffect(() => {
-    if (!isTrainActive(cfg)) return;
+    if (activeTheme!=="train") return;
     let t2: ReturnType<typeof setTimeout>;
     const t1 = setInterval(() => {
       setRunning(false);
@@ -39,9 +44,9 @@ export default function EventBannerTrain({ isAuthenticated = false }: { isAuthen
       }, 2000);
     }, 18000);
     return () => { clearInterval(t1); clearTimeout(t2); };
-  }, [cfg]);
+  }, [cfg,activeTheme]);
 
-  if (!isTrainActive(cfg)) return null;
+  if (activeTheme!=="train") return null;
 
   const trainSrc = dir === "rtl" ? trainRtl.url : trainLtr.url;
   const animName = dir === "rtl" ? "train-rtl" : "train-ltr";
