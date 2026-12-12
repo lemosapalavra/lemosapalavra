@@ -10,10 +10,12 @@ export const readTheme = async () => {
 export default function ChristmasTheme(){
  const [theme,setTheme]=useState<Theme|null>(null);
  const [open,setOpen]=useState(false);
+ const defaultVideo="/videos/tematicos/Nasceu%20o%20Rei.mp4";
+ const [video,setVideo]=useState(defaultVideo);
  const [failed,setFailed]=useState(false);
  useEffect(()=>{if(!open)return;document.body.classList.add("lemos-video-playing");const close=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false);};window.addEventListener("keydown",close);return()=>{document.body.classList.remove("lemos-video-playing");window.removeEventListener("keydown",close);};},[open]);
  const [fallback,setFallback]=useState(false);
- const play=()=>{setFallback(false);setFailed(false);setOpen(true);};
+ const play=()=>{setVideo(localStorage.getItem("lemos_christmas_video")||defaultVideo);setFallback(false);setFailed(false);setOpen(true);};
  const [day,setDay]=useState("");
  const {pathname}=useLocation();
  useEffect(()=>{let alive=true;const refresh=async()=>{setDay(new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo"}).format(new Date()));try{const t=await readTheme();if(alive)setTheme(t);}catch{if(alive)setTheme(null);}};void refresh();const timer=setInterval(refresh,60000);window.addEventListener("lemos:seasonal",refresh);return()=>{alive=false;clearInterval(timer);window.removeEventListener("lemos:seasonal",refresh);};},[]);
@@ -25,5 +27,5 @@ export default function ChristmasTheme(){
  {theme.lights&&<div style={{display:"flex",justifyContent:"space-around",padding:"3px 8px"}}>{Array.from({length:16},(_,i)=><b key={i} style={{width:7,height:7,borderRadius:"50%",background:["#f8ce68","#d64a43","#39a66c"][i%3],boxShadow:"0 0 8px currentColor",animationDelay:i%4*.5+"s"}}/>)}</div>}
  {Array.from({length:16},(_,i)=>{const snow=i%3===0;if(snow?!theme.snow:!theme.stars)return null;return <i key={i} style={{left:(i*37%97)+"%",color:snow?"#fff":"#e5b438",textShadow:"0 0 5px #a97930",fontSize:12+i%3*3,animationDelay:-i*1.4+"s",animationDuration:16+i%5*3+"s"}}>{snow?"❄":"✦"}</i>})}
  {pathname==="/"&&<div style={{position:"absolute",bottom:78,left:0,right:0,textAlign:"center",fontWeight:700,color:"#8a5618",textShadow:"0 1px 3px white"}}>✦ Jesus nasceu! Feliz Natal! ✦</div>}
- </div>{open&&createPortal(<div role="dialog" aria-modal="true" aria-label="Nasceu o Rei" style={{position:"fixed",inset:0,zIndex:2147483647,background:"#000",display:"flex",alignItems:"center",justifyContent:"center"}}><video key={String(fallback)} src={fallback?"https://raw.githubusercontent.com/lemosapalavra/lemosapalavra/main/public/videos/tematicos/Nasceu%20o%20Rei.mp4":"/videos/tematicos/Nasceu%20o%20Rei.mp4"} autoPlay controls playsInline onEnded={()=>setOpen(false)} onError={()=>{if(!fallback)setFallback(true);else setFailed(true);}} style={{width:"100%",height:"100%",objectFit:"contain"}}/><button type="button" onClick={()=>setOpen(false)} aria-label="Fechar vídeo" style={{position:"absolute",right:16,top:16,background:"white",color:"black",borderRadius:24,padding:12}}>✕</button>{failed&&<p role="alert" style={{position:"absolute",color:"white",background:"black"}}>Não foi possível carregar o vídeo.</p>}</div>,document.body)}</>;
+ </div>{open&&createPortal(<div role="dialog" aria-modal="true" aria-label="Nasceu o Rei" style={{position:"fixed",inset:0,zIndex:2147483647,background:"#000",display:"flex",alignItems:"center",justifyContent:"center"}}><video key={String(fallback)} src={fallback?"https://raw.githubusercontent.com/lemosapalavra/lemosapalavra/main/public/videos/tematicos/Nasceu%20o%20Rei.mp4":video} autoPlay controls playsInline onEnded={()=>setOpen(false)} onError={()=>{if(!fallback&&video===defaultVideo)setFallback(true);else setFailed(true);}} style={{width:"100%",height:"100%",objectFit:"contain"}}/><button type="button" onClick={()=>setOpen(false)} aria-label="Fechar vídeo" style={{position:"absolute",right:16,top:16,background:"white",color:"black",borderRadius:24,padding:12}}>✕</button>{failed&&<p role="alert" style={{position:"absolute",color:"white",background:"black"}}>Não foi possível carregar o vídeo.</p>}</div>,document.body)}</>;
 }
