@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Loader2, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,6 +51,7 @@ export default function AdminMembersPanel() {
   const [membersReady, setMembersReady] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [pendingDelete,setPendingDelete] = useState<Member|null>(null);
   const load = async () => {
     setLoading(true);
     try {
@@ -81,7 +83,8 @@ export default function AdminMembersPanel() {
     finally { setSaving(null); }
   };
   const remove = async (member: Member) => {
-    if (!window.confirm(`Excluir definitivamente ${member.name || member.email || "este usuário"}? A operação não pode ser desfeita.`)) return;
+    if (deleting !== null || member.email?.toLowerCase()==="marcelloborbas@gmail.com") return;
+    setPendingDelete(null);
     setDeleting(member.id); setNotice(""); setError("");
     try {
       await deleteMemberAccount(member.id);
@@ -123,11 +126,12 @@ export default function AdminMembersPanel() {
               <select aria-label={`Status de ${member.name || member.email}`} value={member.membership} disabled={saving !== null || deleting !== null} onChange={e => void change(member, e.target.value)} className="rounded-lg border border-amber-400 bg-white px-2 py-2 text-sm font-bold text-amber-950">
                 {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
               </select>
-              {member.email?.toLowerCase()!=="marcelloborbas@gmail.com" && <button type="button" disabled={saving!==null || deleting!==null} onClick={()=>void remove(member)} title={deleting===member.id ? "Excluindo usuário" : "Excluir usuário"} aria-label={`${deleting===member.id ? "Excluindo" : "Excluir"} ${member.name||member.email||"usuário"}`} aria-busy={deleting===member.id} className="rounded-lg bg-red-600 p-3 text-white disabled:opacity-50">{deleting===member.id ? <Loader2 size={20} className="animate-spin" aria-hidden="true"/> : <Trash2 size={20}/>}</button>}
+              {member.email?.toLowerCase()!=="marcelloborbas@gmail.com" && <button type="button" disabled={saving!==null || deleting!==null} onClick={(e)=>{e.stopPropagation();setPendingDelete(member);}} title={deleting===member.id ? "Excluindo usuário" : "Excluir usuário"} aria-label={`${deleting===member.id ? "Excluindo" : "Excluir"} ${member.name||member.email||"usuário"}`} aria-busy={deleting===member.id} className="rounded-lg bg-red-600 p-3 text-white disabled:opacity-50">{deleting===member.id ? <Loader2 size={20} className="animate-spin" aria-hidden="true"/> : <Trash2 size={20}/>}</button>}
             </div>
           ))}
         </div>
       )}
+      {pendingDelete && createPortal(<div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4" onClick={()=>setPendingDelete(null)}><div role="alertdialog" aria-modal="true" aria-labelledby="delete-member-title" className="w-full max-w-sm rounded-2xl bg-white p-5 text-slate-900 shadow-xl" onClick={e=>e.stopPropagation()}><h3 id="delete-member-title" className="text-lg font-bold text-red-700">Excluir usuário?</h3><p className="mt-3 font-bold">{pendingDelete.name || "Usuário"}</p><p className="break-all text-sm">{pendingDelete.email}</p><p className="my-4 text-sm">A conta será excluída definitivamente. Esta ação não pode ser desfeita.</p><div className="flex gap-3"><button type="button" autoFocus className="flex-1 rounded-lg border p-3 font-bold" onClick={()=>setPendingDelete(null)}>Cancelar</button><button type="button" className="flex-1 rounded-lg bg-red-700 p-3 font-bold text-white" onClick={()=>void remove(pendingDelete)}>Excluir definitivamente</button></div></div></div>,document.body)}
     </section>
   );
 }
