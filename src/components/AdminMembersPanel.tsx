@@ -1,6 +1,7 @@
-import { Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { deleteErrorMessage, deleteMemberAccount } from "@/lib/adminDeleteUser";
 
 type Member = { id: string; name: string | null; email: string | null; membership: string };
 const choices = [
@@ -48,6 +49,7 @@ export default function AdminMembersPanel() {
   const [loading, setLoading] = useState(true);
   const [membersReady, setMembersReady] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const load = async () => {
     setLoading(true);
     try {
@@ -80,12 +82,17 @@ export default function AdminMembersPanel() {
   };
   const remove = async (member: Member) => {
     if (!window.confirm(`Excluir definitivamente ${member.name || member.email || "este usuário"}? A operação não pode ser desfeita.`)) return;
-    setSaving(member.id); setNotice(""); setError("");
+    setDeleting(member.id); setNotice(""); setError("");
     try {
-      const {data,error:err}=await supabase.functions.invoke("admin-delete-user",{body:{target_user:member.id}});
-      if(err||!data?.ok) throw new Error("Exclusão não confirmada pelo servidor.");
-      setMembers(old=>old.filter(m=>m.id!==member.id));setNotice("Usuário excluído com sucesso.");setRefreshKey(k=>k+1);
-    }catch{setError("Não foi possível confirmar a exclusão. Verifique se a função administrativa está publicada e atualize a lista.");}finally{setSaving(null);}
+      await deleteMemberAccount(member.id);
+      setMembers(old => old.filter(m => m.id !== member.id));
+      setNotice("Usuário excluído com sucesso.");
+      setRefreshKey(k => k + 1);
+    } catch (err) {
+      setError(await deleteErrorMessage(err));
+    } finally {
+      setDeleting(null);
+    }
   };
   const filtered = members.filter(m => (filter === "all" || (filter === "recent" ? recent(m.id) : byUser.has(m.id))) && `${m.name || ""} ${m.email || ""}`.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")));
   return (
@@ -99,7 +106,7 @@ export default function AdminMembersPanel() {
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuários" className="min-w-0 flex-1 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-slate-900" />
-        <button disabled={loading || saving !== null} onClick={() => { setRefreshKey(k=>k+1); void load(); }} className="rounded-lg bg-amber-700 px-3 py-2 text-sm font-bold text-white">Atualizar</button>
+        <button disabled={loading || saving !== null || deleting !== null} onClick={() => { setRefreshKey(k=>k+1); void load(); }} className="rounded-lg bg-amber-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Atualizar</button>
       </div>
       {error && <p role="alert" className="mb-3 text-sm font-semibold text-red-700">{error}</p>}
       {notice && <p role="status" className="mb-3 text-sm font-semibold text-green-700">{notice}</p>}
@@ -113,10 +120,10 @@ export default function AdminMembersPanel() {
                 {visitsReady && <p className="text-xs mt-1 font-semibold">{recent(member.id) ? "🟢 Atividade recente" : byUser.has(member.id) ? "Último acesso: "+new Date(byUser.get(member.id)![0].visited_at).toLocaleString("pt-BR") : "Sem acesso no histórico consultado"}</p>}
                 {visitsReady && byUser.has(member.id) && <details className="mt-2 text-xs"><summary className="cursor-pointer font-bold">Páginas visitadas</summary><p className="mt-1">Último registro: {new Date(byUser.get(member.id)![0].visited_at).toLocaleString("pt-BR")}</p>{Array.from(new Set(byUser.get(member.id)!.filter(v=>!v.page.startsWith("Evento:")).map(v=>v.page))).map(page=><p key={page} className="break-all">{page} · {byUser.get(member.id)!.filter(v=>v.page===page).length} acesso(s)</p>)}</details>}
               </div>
-              <select aria-label={`Status de ${member.name || member.email}`} value={member.membership} disabled={saving !== null} onChange={e => void change(member, e.target.value)} className="rounded-lg border border-amber-400 bg-white px-2 py-2 text-sm font-bold text-amber-950">
+              <select aria-label={`Status de ${member.name || member.email}`} value={member.membership} disabled={saving !== null || deleting !== null} onChange={e => void change(member, e.target.value)} className="rounded-lg border border-amber-400 bg-white px-2 py-2 text-sm font-bold text-amber-950">
                 {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
               </select>
-              {member.email?.toLowerCase()!=="marcelloborbas@gmail.com" && <button type="button" disabled={saving!==null} onClick={()=>void remove(member)} title="Excluir usuário" aria-label={`Excluir ${member.name||member.email||"usuário"}`} className="rounded-lg bg-red-600 p-3 text-white disabled:opacity-50"><Trash2 size={20}/></button>}
+              {member.email?.toLowerCase()!=="marcelloborbas@gmail.com" && <button type="button" disabled={saving!==null || deleting!==null} onClick={()=>void remove(member)} title={deleting===member.id ? "Excluindo usuário" : "Excluir usuário"} aria-label={`${deleting===member.id ? "Excluindo" : "Excluir"} ${member.name||member.email||"usuário"}`} aria-busy={deleting===member.id} className="rounded-lg bg-red-600 p-3 text-white disabled:opacity-50">{deleting===member.id ? <Loader2 size={20} className="animate-spin" aria-hidden="true"/> : <Trash2 size={20}/>}</button>}
             </div>
           ))}
         </div>
