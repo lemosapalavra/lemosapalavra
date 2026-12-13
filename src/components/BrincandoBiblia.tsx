@@ -103,6 +103,13 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
   return () => window.clearTimeout(timer);
  }, [flipped]);
  const current=index===null?null:activities[index];
+ const isWho = current?.kind === "character";
+ const chooseAnswer = (i:number,opt:string) => {
+  if (checked) return;
+  const next = {...answers,[i]:opt};
+  setAnswers(next);
+  if (isWho && current?.questions?.every((_,n)=>next[n]!==undefined)) setChecked(true);
+ };
  const score=current?.questions?.filter((q,i)=>answers[i]===q.answer).length??0;
  const activityReward = index === null ? "" : `activity:learn:${index}`;
  const activityCompleted = Boolean(current && (current.kind === "memory" ? deck.length > 0 && matched.length === deck.length : checked && Boolean(current.questions?.length) && score === current.questions?.length));
@@ -152,7 +159,7 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
  // Cinco ícones orgânicos, sem recipiente quadrado ou halo branco.
  // Quem Sou Eu abre o desafio diário já existente e conserva sua locução própria.
  const games = [
-  { id: "who", label: "Quem Sou Eu?", icon: "/images/quem-sou-eu.webp", action: () => open(dailyWho.activityIndex) },
+  { id: "who", label: "Quem Sou Eu?", icon: "/images/quem-sou-eu.webp", action: () => open(6) },
   { id: "memory", label: "Memória Bíblica", icon: "/images/memoria-biblica.webp", action: () => onGameSelect?.("memory") },
   { id: "jigsaw", label: "Quebra-Cabeça", icon: "/images/quebra-cabeca.webp", action: () => onGameSelect?.("jigsaw") },
   { id: "wordbuilder", label: "Construtor de Palavras", icon: "/images/construtor-de-palavras.webp", action: () => onGameSelect?.("wordbuilder") },
@@ -215,8 +222,8 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
       <p className="font-bold text-slate-800 mb-2">{i+1}. {q.text}</p>
       <div className="flex flex-wrap gap-2">
        {q.options?.map(opt=>(
-        <button type="button" key={opt} aria-pressed={answers[i]===opt} disabled={checked} onClick={()=>setAnswers(a=>({...a,[i]:opt}))}
-         className={"rounded-full border-2 px-3 py-1.5 text-sm font-bold "+(answers[i]===opt?"bg-amber-300 border-amber-600 text-slate-900":"bg-white border-slate-200 text-slate-800")}>{opt}</button>
+        <button type="button" key={opt} aria-pressed={answers[i]===opt} disabled={checked} onClick={()=>chooseAnswer(i,opt)}
+         className={"rounded-full border-2 px-3 py-1.5 text-sm font-bold "+(isWho && answers[i]===opt ? (opt===q.answer?"bg-emerald-600 border-emerald-700 text-white":"bg-red-600 border-red-700 text-white") : isWho && checked && opt===q.answer ? "bg-emerald-100 border-emerald-600 text-emerald-900" : answers[i]===opt?"bg-amber-300 border-amber-600 text-slate-900":"bg-white border-slate-200 text-slate-800")}>{opt}</button>
        ))}
       </div>
       {checked && <p className={"mt-2 text-sm font-bold "+(answers[i]===q.answer?"text-emerald-700":"text-rose-700")}>{answers[i]===q.answer?"✓ Correto!":"Resposta: "+q.answer}</p>}
@@ -225,12 +232,14 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
    </div>
    <div className="mt-5 flex flex-wrap items-center gap-3 justify-center" aria-live="polite">
     {!checked ? (
-     <><p className="w-full text-center text-sm font-bold text-slate-700">{answered} de {total} perguntas respondidas</p><button type="button" onClick={()=>{if(answered!==total){toast.info(`Faltam ${total-answered} respostas!`);const missing=current.questions?.findIndex((_,i)=>answers[i]===undefined);if(missing!==undefined&&missing>=0)document.getElementById(`task-question-${missing}`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}setChecked(true);toast.success("Respostas conferidas!");}} className="rounded-full bg-emerald-600 text-white px-6 py-3 font-extrabold">Conferir respostas</button></>
+     <><p className="w-full text-center text-sm font-bold text-slate-700">{answered} de {total} perguntas respondidas</p>{!isWho && <button type="button" onClick={()=>{if(answered!==total){toast.info(`Faltam ${total-answered} respostas!`);const missing=current.questions?.findIndex((_,i)=>answers[i]===undefined);if(missing!==undefined&&missing>=0)document.getElementById(`task-question-${missing}`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}setChecked(true);toast.success("Respostas conferidas!");}} className="rounded-full bg-emerald-600 text-white px-6 py-3 font-extrabold">Conferir respostas</button>}</>
     ) : (
      <>
       <p className="font-extrabold text-emerald-800">Você acertou {score} de {total}!</p>
       {activityCompleted && index!==null && experienceIds[index] && <div className="w-full text-center text-sm font-bold" aria-live="polite">{xpState==="pending"?"Conferindo experiência...":xpState==="awarded"?"+20 XP conquistados!":xpState==="registered"?"Experiência já registrada.":xpState==="guest"?"Entre na sua conta para registrar a experiência.":xpState==="retry"?"Não foi possível registrar XP agora. Suas moedinhas foram preservadas.":""}{(xpState==="retry"||xpState==="guest")&&<button type="button" onClick={()=>void submitExperience()} className="ml-2 underline">Tentar registrar XP</button>}</div>}
-      <button onClick={()=>{setAnswers({});setChecked(false);}} className="rounded-full bg-amber-500 px-5 py-2 font-bold">Tentar novamente</button>
+      {isWho && <p className="w-full text-center text-sm font-bold">{activityCompleted ? `Parabéns! Esta parte vale ${COINS.quiz} moedas. A recompensa não se repete.` : "Você pode refazer para conquistar todas as moedas. Se avançar com erros, receberá apenas 1 moeda, pois nem todas as respostas estão corretas."}</p>}
+      <button onClick={()=>{setAnswers({});setChecked(false);}} className="rounded-full bg-amber-500 px-5 py-2 font-bold">Refazer</button>
+      {isWho && <button type="button" onClick={()=>{if(!activityCompleted) awardProgress(activityReward,1,true,"Você recebeu apenas 1 moeda porque ainda há respostas incorretas. Refazer permite conquistar as restantes."); if(index!==null && index<9) open(index+1); else setIndex(null);}} className="rounded-full bg-emerald-600 px-5 py-2 font-bold text-white">{index!==null && index<9 ? `Avançar para a Parte ${index-4}` : "Concluir"}</button>}
      </>
     )}
    </div>
