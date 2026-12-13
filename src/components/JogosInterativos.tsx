@@ -38,6 +38,8 @@ const scramble = (length:number) => {
  return a;
 };
 export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()=>void}) {
+ const [imageStage,setImageStage]=useState(0);
+ useEffect(()=>{if(game!=="memory"&&game!=="jigsaw")return; for(const picture of pictures){const image=new Image();image.src=picture.src;void image.decode().catch(()=>{});}},[game]);
  const [fishCaught,setFishCaught]=useState<number[]>([]);
  const [deck,setDeck]=useState<number[]>([]);
  const [turned,setTurned]=useState<number[]>([]);
@@ -106,7 +108,8 @@ export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()
   if(chosen!==i){moves.current.push([chosen,i]);setTiles(prev=>{const next=[...prev];[next[chosen],next[i]]=[next[i],next[chosen]];return next;});}
   setChosen(null);
  };
- const puzzleImage=avatarJesus;
+ const puzzleImage=pictures[imageStage%pictures.length].src;
+ const nextImage=()=>{setImageStage(n=>n+1);reset();};
  const rewardKey = `activity:game:${game}`;
  const rewardAmount = game === "memory" ? COINS.memory : game === "jigsaw" ? COINS.jigsaw : game === "wordbuilder" ? COINS.wordbuilder : game === "quiz" ? COINS.quiz : game === "maze" ? COINS.maze : COINS.connect;
  const total = game === "memory" ? deck.length : game === "jigsaw" ? 9 : game === "wordbuilder" ? wordRounds.length : game === "quiz" ? quizRounds.length : game === "fishing" ? 6 : game === "pairs" ? 5 : 8;
@@ -227,12 +230,12 @@ export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()
     <p className="mb-3">Encontre os pares de imagens dos personagens bíblicos.</p>
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{deck.map((id,i)=>{
      const face=turned.includes(i)||found.includes(i);
-     return <button type="button" key={i} disabled={loadingBoard || found.includes(i) || turned.includes(i) || turned.length === 2} onClick={()=>flip(i)} aria-label={face?pictures[id].name:"Virar carta"} className={`aspect-square overflow-hidden rounded-xl border-4 ${found.includes(i)?"border-green-500": "border-amber-400"} bg-sky-100`}>
-      {face?<img src={pictures[id].src} alt={pictures[id].name} className="h-full w-full object-contain"/>:<span className="text-5xl">📖</span>}
+     return <button type="button" key={i} disabled={loadingBoard || found.includes(i) || turned.includes(i) || turned.length === 2} onClick={()=>flip(i)} aria-label={face?pictures[(id+imageStage)%pictures.length].name:"Virar carta"} className={`aspect-square overflow-hidden rounded-xl border-4 ${found.includes(i)?"border-green-500": "border-amber-400"} bg-sky-100`}>
+      <img src={pictures[(id+imageStage)%pictures.length].src} alt={face?pictures[(id+imageStage)%pictures.length].name:""} aria-hidden={!face} loading="eager" decoding="async" className={`h-full w-full object-contain ${face?"block":"hidden"}`}/>{!face&&<span className="text-5xl">📖</span>}
      </button>;
     })}</div>
     <p aria-live="polite" className="mt-3 text-center font-bold text-amber-900">Pares encontrados: {found.length / 2} de {deck.length / 2}{turned.length === 2 ? " — Tente novamente!" : ""}</p>
-    {deck.length > 0 && found.length===deck.length && <><p className="mt-3 font-bold text-green-700">Parabéns! Você encontrou todas as imagens!</p><button type="button" onClick={reset} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Jogar novamente</button></>}
+    {deck.length > 0 && found.length===deck.length && <><p className="mt-3 font-bold text-green-700">Parabéns! Você encontrou todas as imagens!</p><button type="button" onClick={nextImage} className="mt-3 rounded-full bg-emerald-700 text-white px-5 py-2 font-bold">Próxima imagem</button></>}
    </>}
    {game==="jigsaw" && <>
     <p className="mb-3">Toque em duas peças para trocar de posição e montar a imagem de Jesus.</p>
@@ -242,7 +245,7 @@ export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()
      </button>
     )}</div>
     {tiles.every((x,i)=>x===i)?<p className="mt-3 text-center font-bold text-green-700">Parabéns! Quebra-cabeça completo!</p>:<p className="mt-3 text-center">Organize as 9 peças para formar a imagem.</p>}
-    <button onClick={reset} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">Embaralhar novamente</button>
+    <button onClick={completed?nextImage:reset} className="mt-3 rounded-full bg-amber-300 px-5 py-2 font-bold">{completed?"Próxima imagem":"Embaralhar novamente"}</button>
    </>}
    {game==="wordbuilder" && !completed && <>
     <p className="mb-5 text-center font-bold leading-tight" style={{fontSize:"3rem"}}>{currentWord.hint}</p>
@@ -284,7 +287,7 @@ export default function JogosInterativos({game,onClose}:{game:GameId;onClose?:()
     {mazeStep===8 && <p className="mt-3 font-bold text-green-700">Você chegou ao final do labirinto!</p>}
     <button onClick={()=>setMazeStep(0)} className="mt-3 rounded-full bg-amber-200 px-4 py-2 font-bold">Recomeçar</button>
    </>}
-   {(completed || (game==="quiz" && quizChecked)) && <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-amber-200 pt-4"><p className="w-full font-bold text-green-700">{completed?"Parabéns! Atividade concluída!":"Você pode tentar novamente ou escolher outra atividade."}</p>{completed && game==="wordbuilder" && <p className="w-full" aria-live="polite">Você acertou {wordScore} de {wordRounds.length} palavras. {xpStatus}</p>}{completed && game==="wordbuilder" && <button type="button" onClick={reset} className="rounded-full bg-amber-200 px-4 py-2 font-bold">Jogar novamente</button>}<button type="button" onClick={onClose} className="rounded-full bg-green-700 px-5 py-3 font-bold text-white">Continuar — escolher outra atividade</button></div>}
+   {(completed || (game==="quiz" && quizChecked)) && <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-amber-200 pt-4"><p className="w-full font-bold text-green-700">{completed?"Parabéns! Atividade concluída!":"Você pode tentar novamente ou escolher outra atividade."}</p>{completed && game==="wordbuilder" && <p className="w-full" aria-live="polite">Você acertou {wordScore} de {wordRounds.length} palavras. {xpStatus}</p>}{completed && game==="wordbuilder" && <button type="button" onClick={reset} className="rounded-full bg-amber-200 px-4 py-2 font-bold">Próximo desafio</button>}{!(["memory","jigsaw","wordbuilder"].includes(game)) && <button type="button" onClick={onClose} className="rounded-full bg-green-700 px-5 py-3 font-bold text-white">Continuar — escolher outra atividade</button>}</div>}
   </div>
  </section>;
 }
