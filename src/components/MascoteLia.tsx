@@ -274,7 +274,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
       : "bottom-[calc(77px+env(safe-area-inset-bottom,0px))]";
 
   // O álbum depende da LIA para explicar pacotinhos e figurinhas.
-  if (!docked && !onHome && !["/login","/login-sms"].includes(location.pathname)) return null;
+  if (!docked && !["/login","/login-sms"].includes(location.pathname)) return null;
   if (!docked && !liaVisible && !persistentHelp) return null;
   if (docked) return <div data-lemos-lia="" className="relative flex min-w-0 flex-1 items-center justify-center">
     <button type="button" aria-label={speaking?"Parar locução da LIA":"Ouvir a LIA"} onClick={()=>{setExpanded(!speaking);toggleSpeech();}} className="flex h-full w-full flex-col items-center justify-center text-amber-100">
