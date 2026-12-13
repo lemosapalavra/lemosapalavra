@@ -9,7 +9,7 @@ import avatar_jose from "@/assets/avatar-jose.png";
 import avatar_daniel from "@/assets/avatar-daniel.png";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useRef, useState } from "react";
-import { Volume2, X, Trophy, BookHeart, Download, LogIn, ChevronRight, Settings } from "lucide-react";
+import { Volume2, X, Trophy, BookHeart, Download, LogIn, ChevronRight, Settings, UserRound } from "lucide-react";
 import MeuMural from "@/components/MeuMural";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
 import { allStickers } from "@/data/stickers";
@@ -80,8 +80,7 @@ export default function UserCorner() {
       try {
         const s = localStorage.getItem("lemos_user");
         const parsed = s ? JSON.parse(s) : null;
-        const selected = parsed?.id ? localStorage.getItem(`lemos_avatar_${parsed.id}`) : null;
-        setUser(parsed ? { ...parsed, avatar: selected || parsed.avatar } : null);
+        setUser(parsed?.id ? parsed : null);
       } catch { setUser(null); }
     };
     sync();
@@ -132,7 +131,7 @@ export default function UserCorner() {
         <div className="relative mb-3 rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-100 to-yellow-50 p-3 pr-10">
           <button type="button" className="absolute right-2 top-2 rounded-full bg-white/80 p-1.5 focus-visible:ring-2 focus-visible:ring-amber-600" aria-label="Fechar" onClick={()=>setMenu(false)}><X size={20}/></button>
           <div className="flex items-center gap-3">
-            <img src={resolveAvatar(user?.avatar)} alt="" className="h-14 w-14 shrink-0 rounded-full border-2 border-amber-400 bg-white object-contain shadow-sm"/>
+            {user?.avatar ? <img src={resolveAvatar(user.avatar)} onError={()=>setUser(u=>u?{...u,avatar:undefined}:null)} alt="Foto do usuário" className="h-14 w-14 shrink-0 rounded-full border-2 border-amber-400 bg-white object-cover shadow-sm"/> : <UserRound size={42} className="shrink-0 text-amber-800"/>}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <strong className="min-w-0 break-words text-lg leading-tight">{user?.name || "Visitante"}</strong>
