@@ -1,4 +1,4 @@
-import { Download, Printer, Undo2, ImagePlus, RotateCcw } from "lucide-react";
+import { Download, Printer, Undo2, ImagePlus, RotateCcw, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { saveToMural, loadMural, updateMuralItem } from "@/lib/mural";
@@ -8,7 +8,7 @@ const PALETTE = [
   "#a855f7", "#ec4899", "#78350f", "#f5d0a9", "#111827", "#94a3b8",
 ];
 
-export default function ColoringCanvas({ image, title, id }: { image: string; title: string; id: string }) {
+export default function ColoringCanvas({ image, title, id, storyMode = false, onPaint }: { image: string; title: string; id: string; storyMode?: boolean; onPaint?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const maskRef = useRef<Uint8Array | null>(null);
   const [color, setColor] = useState(PALETTE[3]);
@@ -113,6 +113,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
     historyRef.current = [...historyRef.current.slice(-9), before];
     setCanUndo(true);
     save();
+    onPaint?.();
   };
 
   const undo = () => {
@@ -133,7 +134,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
     if (c && ctx) { ctx.clearRect(0, 0, c.width, c.height); localStorage.removeItem(storageKey); historyRef.current = []; setCanUndo(false); }
   };
 
-  const exportPainting = (action: "download" | "print" | "mural" = "mural") => {
+  const exportPainting = (action: "download" | "print" | "mural" | "share" = "mural") => {
     if (!ready) return;
     const printWindow = action === "print" ? window.open("", "_blank") : null;
     if (action === "print" && !printWindow) { toast.error("Permita a abertura da janela de impressão."); return; }
@@ -160,6 +161,7 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
         picture.onload = () => { printWindow.focus(); printWindow.print(); };
         doc.body.appendChild(picture); picture.src = result; return;
       }
+      if (action === "share") { out.toBlob(async blob=>{if(!blob)return;const file=new File([blob],title+".png",{type:"image/png"});try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title});else toast.info("Compartilhamento de imagem indisponível. Use Baixar.");}catch{}}, "image/png");return; }
       if (action === "download") {
         const a = document.createElement("a");
         a.href = result; a.download = title + ".png"; a.click(); return;
@@ -193,14 +195,15 @@ export default function ColoringCanvas({ image, title, id }: { image: string; ti
           />
         ))}
       </div>
-      <div className="mb-3 grid grid-cols-5 gap-1 rounded-2xl border border-amber-200 bg-white p-2">
+      <div className={`mb-3 grid ${storyMode?"grid-cols-2":"grid-cols-5"} gap-1 rounded-2xl border border-amber-200 bg-white p-2`}>
         {[
           { Icon: Download, label: "Baixar", run: () => exportPainting("download"), disabled: !ready },
           { Icon: Printer, label: "Imprimir", run: () => exportPainting("print"), disabled: !ready },
           { Icon: Undo2, label: "Desfazer", run: undo, disabled: !ready || !canUndo },
           { Icon: ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
           { Icon: RotateCcw, label: "Recomeçar", run: () => { if (window.confirm("Deseja apagar as cores e recomeçar?")) reset(); }, disabled: !ready },
-        ].map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"><Icon size={24}/><span className="text-[9px] font-bold leading-tight sm:text-xs">{label}</span></button>)}
+          ...(storyMode?[{Icon:Share2,label:"Compartilhar",run:()=>exportPainting("share"),disabled:!ready}]:[]),
+        ].filter(item=>!storyMode||["Baixar","Compartilhar"].includes(item.label)).map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"><Icon size={24}/><span className="text-[9px] font-bold leading-tight sm:text-xs">{label}</span></button>)}
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white p-2">
