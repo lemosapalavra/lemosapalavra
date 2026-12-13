@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCoins } from "@/hooks/useCoins";
 import { resolveAvatar } from "@/components/UserCorner";
-import { House, BookOpen, LogOut } from "lucide-react";
+import { House, BookOpen, LogOut, UserRound } from "lucide-react";
 
 const items = [
   { label: "Início", path: "/", Icon: House },
@@ -16,7 +16,7 @@ export default function LemosBottomNav() {
   const navigate = useNavigate();
   const { coins } = useCoins();
   const [avatar, setAvatar] = useState<string>();
-  useEffect(() => { const sync = () => { try { const u = JSON.parse(localStorage.getItem("lemos_user") || "null"); setAvatar(resolveAvatar((u?.id && localStorage.getItem(`lemos_avatar_${u.id}`)) || u?.avatar)); } catch { setAvatar(resolveAvatar()); } }; sync(); window.addEventListener("storage",sync); window.addEventListener("focus",sync); window.addEventListener("lemos:coins",sync); return () => { window.removeEventListener("storage",sync); window.removeEventListener("focus",sync); window.removeEventListener("lemos:coins",sync); }; }, [pathname]);
+  useEffect(() => { const sync = () => { try { const u = JSON.parse(localStorage.getItem("lemos_user") || "null"); setAvatar(u?.id && u?.avatar ? resolveAvatar(u.avatar) : undefined); } catch { setAvatar(undefined); } }; sync(); window.addEventListener("lemos_admin_change",sync); window.addEventListener("storage",sync); window.addEventListener("focus",sync); window.addEventListener("lemos:coins",sync); return () => { window.removeEventListener("lemos_admin_change",sync); window.removeEventListener("storage",sync); window.removeEventListener("focus",sync); window.removeEventListener("lemos:coins",sync); }; }, [pathname]);
   if (pathname === "/login" || pathname === "/login-sms") return null;
 
   return createPortal(
@@ -37,7 +37,7 @@ export default function LemosBottomNav() {
           </NavLink>
         ))}
         <button type="button" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) { window.alert("Não foi possível sair. Tente novamente."); return; } localStorage.removeItem("lemos_user"); localStorage.removeItem("lemos_admin_mode"); navigate("/login", { replace: true }); }} className="flex flex-1 flex-col items-center justify-center gap-1 text-[#f7edce]"><LogOut size={25}/><span className="text-xs font-bold">Sair</span></button>
-        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex flex-1 items-center justify-center"><img src={avatar || resolveAvatar()} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-contain" /><span className="absolute top-0 right-1 whitespace-nowrap text-[12px] font-bold leading-4 text-yellow-200 drop-shadow-md" aria-label={`${coins} moedas`}>🪙 {coins}</span></button>
+        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex flex-1 items-center justify-center">{avatar ? <img src={avatar} onError={()=>setAvatar(undefined)} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-cover" /> : <UserRound size={32} className="text-amber-100"/>}<span className="absolute top-0 right-1 whitespace-nowrap text-[12px] font-bold leading-4 text-yellow-200 drop-shadow-md" aria-label={`${coins} moedas`}>🪙 {coins}</span></button>
       </div>
     </nav>,
     document.body
