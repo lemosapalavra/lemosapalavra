@@ -51,7 +51,7 @@ export default function LemosBottomNav() {
           </NavLink>
         ))}
         <button type="button" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) { window.alert("Não foi possível sair. Tente novamente."); return; } localStorage.removeItem("lemos_user"); localStorage.removeItem("lemos_admin_mode"); navigate("/login", { replace: true }); }} className="flex flex-1 flex-col items-center justify-center gap-1 text-[#f7edce]"><LogOut size={25}/><span className="text-xs font-bold">Sair</span></button>
-        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex flex-1 items-center justify-center"><img src={avatar || resolveAvatar()} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-contain" /><span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-300 bg-amber-950 px-1.5 text-[11px] font-bold leading-4 text-yellow-200" aria-label={`${coins} moedas`}>🪙 {coins}</span></button>
+        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex flex-1 items-center justify-center"><img src={avatar || resolveAvatar()} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-contain" /><span className="absolute top-0 right-1 whitespace-nowrap text-[12px] font-bold leading-4 text-yellow-200 drop-shadow-md" aria-label={`${coins} moedas`}>🪙 {coins}</span></button>
       </div>
     </nav>,
     document.body
