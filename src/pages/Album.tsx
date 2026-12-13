@@ -79,10 +79,7 @@ type BookPage =
 export default function Album() {
   const navigate = useNavigate();
   const { coins, spendCoins } = useCoins();
-  const [view, setView] = useState<View>(() => {
-    const saved = readOwned();
-    return isAlbumComplete(allStickers.filter(s => (saved[s.id] || 0) > 0).length, allStickers.length) ? "cover" : "pages";
-  });
+  const [view, setView] = useState<View>("pages");
   const [packResult, setPackResult] = useState<StickerResult[] | null>(null);
   const [owned, setOwned] = useState<Owned>(readOwned());
   const [selected, setSelected] = useState<Sticker | null>(null);
@@ -153,7 +150,7 @@ export default function Album() {
       else if (packResult) { event.preventDefault(); setPackResult(null); }
       else if (showCompletion) { event.preventDefault(); setShowCompletion(false); }
       else if (view === "trade") { event.preventDefault(); setView("pages"); }
-      else if (view === "pages" && isAlbumComplete(allStickers.filter(s => (owned[s.id] || 0) > 0).length, allStickers.length)) { event.preventDefault(); setView("cover"); }
+      else if (view === "cover" && isAlbumComplete(totalOwned, allStickers.length)) { event.preventDefault(); setView("pages"); }
     };
     window.addEventListener("lemos:back", back);
     return () => window.removeEventListener("lemos:back", back);
@@ -324,7 +321,7 @@ export default function Album() {
 
 
         <div className="flex items-center gap-1.5">
-          {isAlbumComplete(totalOwned, allStickers.length) && <button type="button" onClick={() => setView("cover")} className="rounded-full bg-amber-900 px-3 py-2 text-xs font-bold text-white">Volumes</button>}
+          {isAlbumComplete(totalOwned, allStickers.length) && <button type="button" onClick={() => setView("cover")} className="rounded-full bg-amber-900 px-3 py-2 text-xs font-bold text-white">Volumes 1 e 2</button>}
           <button onClick={() => setShowCompletion(true)}
             aria-label="Conquistas" title="Conquistas"
             className="relative w-11 h-11 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 hover:brightness-110 shadow-lg flex items-center justify-center text-white transition">
