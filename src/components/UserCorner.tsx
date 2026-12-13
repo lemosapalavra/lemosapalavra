@@ -8,10 +8,11 @@ import avatar_jose from "@/assets/avatar-jose.png";
 import avatar_daniel from "@/assets/avatar-daniel.png";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useRef, useState } from "react";
-import { Volume2, X, Trophy, BookHeart, Gift, Download, LogIn, ChevronRight } from "lucide-react";
+import { Volume2, X, Trophy, BookHeart, Download, LogIn, ChevronRight } from "lucide-react";
 import MeuMural from "@/components/MeuMural";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
-import { statusForPoints } from "@/data/tesourosDaPalavra";
+import { allStickers } from "@/data/stickers";
+import { STATUS, statusForPoints } from "@/data/tesourosDaPalavra";
 const iconUsuario = "/usuario.png";
 function profileStatus(user: Record<string, unknown> | null): string {
   if (String(user?.email || "").trim().toLowerCase() === "marcelloborbas@gmail.com") return "Administrador";
@@ -99,6 +100,8 @@ export default function UserCorner() {
 
 
   const [menu, setMenu] = useState(false);
+  const [collected, setCollected] = useState(0);
+  useEffect(() => { if (!menu) return; try { const owned = JSON.parse(localStorage.getItem("lemos_stickers_v3") || "{}"); setCollected(allStickers.filter(s => Number(owned?.[s.id]) > 0).length); } catch { setCollected(0); } }, [menu, pathname]);
   useEffect(() => {
     const toggle = () => setMenu(v => !v);
     window.addEventListener("lemos:user-menu", toggle);
@@ -131,15 +134,22 @@ export default function UserCorner() {
 
             </div>
           </div>
-          <div className="mt-3 border-t border-amber-300/70 pt-2">
-            <p className="text-sm font-bold">Status: {profileStatus(user)}</p>
-            <p className="text-xs">{achievement ? achievement.title : loading ? "Consultando conquista…" : "Conquista não disponível"}</p>
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-amber-300 pt-3 text-center">
+            <div className="rounded-xl bg-emerald-50 p-2"><strong className="block text-lg text-emerald-800">{collected}</strong><span className="text-xs">Figurinhas coladas</span></div>
+            <div className="rounded-xl bg-amber-100 p-2"><strong className="block text-lg">{allStickers.length-collected}</strong><span className="text-xs">Figurinhas faltantes</span></div>
+          </div>
+          <div className="mt-3 border-t border-amber-300 pt-3">
+            <h3 className="mb-2 text-center text-sm font-bold">Evolução das conquistas</h3>
+            <div className="relative grid grid-cols-6 gap-0.5">
+              <div className="absolute left-[8%] right-[8%] top-3 h-1 rounded bg-amber-200"><div className="h-full rounded bg-amber-600" style={{width: `${achievement ? STATUS.findIndex(s=>s.id===achievement.id)*20 : 0}%`}} /></div>
+              {STATUS.map(s=><div key={s.id} className="relative flex min-w-0 flex-col items-center gap-1"><Trophy size={25} fill={s.color} color={s.color} className={points!==null && points>=s.min ? "drop-shadow-sm" : "opacity-30 grayscale"} /><span className="text-[8px] font-bold">{s.name}</span></div>)}
+            </div>
+            <p className="mt-2 text-center text-xs">{loading ? "Consultando conquista…" : achievement?.title || "Conquista não disponível"}</p>
           </div>
         </div>
         <div className="grid gap-2">
           {[
             {label:"Mural",description:"Meu cantinho especial",Icon:BookHeart,color:"bg-sky-100 text-sky-800",action:()=>{setMenu(false);setOpen(true);}},
-            {label:"Premiações",description:"Minhas conquistas e tesouros",Icon:Gift,color:"bg-amber-100 text-amber-800",action:()=>{setMenu(false);navigate("/tesouros");}},
             {label:"Downloads",description:"Materiais para aprender",Icon:Download,color:"bg-emerald-100 text-emerald-800",action:()=>{setMenu(false);navigate("/tesouros?painel=downloads");}},
             ...(!user?.name ? [{label:"Entrar / Cadastrar",description:"Venha aprender conosco",Icon:LogIn,color:"bg-violet-100 text-violet-800",action:()=>{setMenu(false);navigate("/login");}}] : [])
           ].map(({label,description,Icon,color,action})=><button key={label} type="button" onClick={action} className="flex w-full items-center gap-3 rounded-xl border border-amber-200 bg-white px-3 py-2 text-left shadow-sm transition-colors hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
