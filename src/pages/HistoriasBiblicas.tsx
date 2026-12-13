@@ -1,20 +1,27 @@
-import { useState } from "react";
-import { awardProgress } from "@/hooks/useCoins";
-export default function HistoriasBiblicas() {
- const [opened,setOpened]=useState<number|null>(null);
- const [read,setRead]=useState<number[]>([]);
+import { useEffect, useState } from "react";
+import { awardProgress, hasClaimed } from "@/hooks/useCoins";
+
+function dailyDay() {
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const part=(type:string)=>Number(parts.find(p=>p.type===type)?.value);
- const day=Math.floor(Date.UTC(part("year"),part("month")-1,part("day"))/86400000);
+ return Math.floor(Date.UTC(part("year"),part("month")-1,part("day"))/86400000);
+}
+export default function HistoriasBiblicas() {
+ const [day,setDay]=useState(dailyDay);
+ const [opened,setOpened]=useState<{index:number;day:number}|null>(null);
+ const [,refresh]=useState(0);
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{const sync=()=>{setDay(dailyDay());refresh(n=>n+1);};const timer=window.setInterval(sync,60000);window.addEventListener("focus",sync);window.addEventListener("storage",sync);return()=>{clearInterval(timer);window.removeEventListener("focus",sync);window.removeEventListener("storage",sync);};},[]);
+ useEffect(()=>{if(!opened)return;const back=(e:Event)=>{e.preventDefault();setOpened(null);};window.addEventListener("lemos:back",back);return()=>window.removeEventListener("lemos:back",back);},[opened]);
  const first=((day%26+26)%26)*2;
+ const key=(d:number,i:number)=>"activity:story:"+d+":"+i;
  const url=(i:number)=>"/historias-biblicas/historias-biblicas.pdf#page="+(i+2+(i>=40?1:0));
- const finish=(i:number)=>{awardProgress("activity:story:"+day+":"+i,5,true,"Leitura concluída! Você ganhou 5 moedinhas!");setRead(prev=>[...prev,i]);setOpened(null);};
- return <main className="fixed inset-x-0 top-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 overflow-y-auto bg-[#241238] pt-16">
- <div className="mx-auto max-w-3xl p-3">
- <img src="/images/capa-historias-biblicas.webp" alt="Histórias Bíblicas" className="mx-auto block w-full max-h-[45dvh] object-contain"/>
- <section className="mt-3 space-y-3 rounded-3xl bg-amber-50 p-4 text-center text-amber-950">
- <h2 className="text-2xl font-black">Duas histórinhas por dia!</h2><p className="font-bold">Leia, aprenda e ganhe 5 moedinhas por história. Amanhã tem mais!</p>
- {[first,first+1].map((i,n)=><button key={i} onClick={()=>setOpened(i)} className="block w-full rounded-2xl bg-violet-700 p-4 text-lg font-black text-white">📖 História {n+1} do dia · {read.includes(i)?"✓ Lida":"🪙 5 moedas"}</button>)}
- {opened!==null&&<div className="space-y-3 rounded-2xl bg-white p-3"><iframe key={opened} src={url(opened)} title="Leitura bíblica" className="h-[65dvh] w-full rounded-xl border"/><a href={url(opened)} target="_blank" rel="noopener noreferrer" className="block font-bold text-violet-700">Abrir leitura / imprimir</a><button onClick={()=>finish(opened)} className="w-full rounded-xl bg-emerald-700 p-4 font-bold text-white">Concluí a leitura 🪙</button><button onClick={()=>setOpened(null)} className="font-bold">Voltar às histórias</button></div>}
- </section></div></main>;
+ const finish=()=>{if(!opened)return;awardProgress(key(opened.day,opened.index),5,true,"Leitura concluída!");refresh(n=>n+1);setOpened(null);};
+ return <main className="fixed inset-x-0 top-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 overflow-y-auto bg-[#241238]">
+ {!opened ? <div className="flex min-h-full items-center justify-center">
+ <div className="relative w-full max-w-[calc((100dvh-68px-env(safe-area-inset-bottom,0px))*928/1648)]">
+ {!failed&&<img src="/images/historias-biblicas-diarias.webp" width={928} height={1648} fetchPriority="high" decoding="async" onError={()=>setFailed(true)} alt="Histórias Bíblicas para aprender e colorir. Duas histórinhas por dia, cinco moedinhas por leitura." className="block h-auto w-full"/>}
+ {[first,first+1].map((i,n)=>{const done=hasClaimed(key(day,i));return <button key={i} aria-label={`História ${n+1} do dia, ${done?"já lida":"5 moedinhas"}`} onClick={()=>setOpened({index:i,day})} style={failed?undefined:{left:"8%",width:"84%",top:n===0?"71.7%":"77%",height:"4.9%"}} className={failed?"m-2 block rounded-xl bg-violet-700 p-4 font-bold text-white":"absolute rounded-full bg-transparent focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 active:bg-white/20"}>{failed?`História ${n+1} do dia · ${done?"Lida":"5 moedas"}`:done?<span className="absolute right-1 top-0 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">✓</span>:null}</button>;})}
+ </div></div> : <section className="mx-auto max-w-4xl space-y-3 p-3 pt-16 text-center text-white"><h2 className="text-xl font-black">Hora da leitura!</h2><iframe key={opened.index} src={url(opened.index)} title="Leitura bíblica" className="h-[65dvh] w-full rounded-xl bg-white"/><a href={url(opened.index)} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-violet-700 p-3 font-bold">Abrir leitura / imprimir</a><button onClick={finish} className="w-full rounded-xl bg-emerald-700 p-4 font-bold">{hasClaimed(key(opened.day,opened.index))?"Leitura já premiada — concluir":"Concluí a leitura · 5 moedinhas"}</button><button onClick={()=>setOpened(null)} className="p-3 font-bold">Voltar às histórias</button></section>}
+ </main>;
 }
