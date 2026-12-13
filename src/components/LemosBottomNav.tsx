@@ -8,7 +8,7 @@ import { House, BookOpen, LogOut } from "lucide-react";
 
 const items = [
   { label: "Início", path: "/", Icon: House },
-  { label: "Histórias Bíblicas", path: "/historias-biblicas", Icon: BookOpen },
+  { label: "Histórinhas", path: "/historias-biblicas", Icon: BookOpen },
 ];
 
 export default function LemosBottomNav() {
