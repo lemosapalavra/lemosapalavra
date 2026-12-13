@@ -161,7 +161,6 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
  const games = [
   { id: "who", label: "Quem Sou Eu?", icon: "/images/quem-sou-eu.webp", action: () => open(6) },
   { id: "memory", label: "Memória Bíblica", icon: "/images/memoria-biblica.webp", action: () => onGameSelect?.("memory") },
-  { id: "jigsaw", label: "Quebra-Cabeça", icon: "/images/quebra-cabeca.webp", action: () => onGameSelect?.("jigsaw") },
   { id: "wordbuilder", label: "Construtor de Palavras", icon: "/images/construtor-de-palavras.webp", action: () => onGameSelect?.("wordbuilder") },
   { id: "quiz", label: "Quiz Bíblico", icon: "/images/quiz-biblico.webp", action: () => onGameSelect?.("quiz") },
   { id: "verse", label: "Complete o Versículo", icon: "/images/complete-o-versiculo.webp", action: () => onGameSelect?.("verse") },
@@ -173,7 +172,7 @@ export default function BrincandoBiblia({onBack,onGameSelect}:{onBack:()=>void;o
       void audio.play().catch(() => {});
     } catch { /* sound optional */ }
   };
-  // Six evenly spaced icons orbit the centered Aprenda scenery.
+  // Five evenly spaced icons orbit the centered Aprenda scenery.
   const orbitPeriod = 90;
  if (index===null || !current) {
   return (
