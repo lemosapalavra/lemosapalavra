@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import avatar_jesus from "@/assets/avatar-jesus.png";
 import avatar_maria from "@/assets/avatar-maria.png";
@@ -8,7 +9,7 @@ import avatar_jose from "@/assets/avatar-jose.png";
 import avatar_daniel from "@/assets/avatar-daniel.png";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useRef, useState } from "react";
-import { Volume2, X, Trophy, BookHeart, Download, LogIn, ChevronRight } from "lucide-react";
+import { Volume2, X, Trophy, BookHeart, Download, LogIn, ChevronRight, Settings } from "lucide-react";
 import MeuMural from "@/components/MeuMural";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
 import { allStickers } from "@/data/stickers";
@@ -100,6 +101,15 @@ export default function UserCorner() {
 
 
   const [menu, setMenu] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let changed = false;
+    const check = (email?: string) => { if (active) setIsAdmin(email?.trim().toLowerCase() === "marcelloborbas@gmail.com"); };
+    const {data: sub} = supabase.auth.onAuthStateChange((_event, session) => { changed = true; check(session?.user?.email); });
+    void supabase.auth.getSession().then(({data}) => { if (!changed) check(data.session?.user?.email); }).catch(() => { if (!changed) check(); });
+    return () => { active = false; sub.subscription.unsubscribe(); };
+  }, []);
   const [collected, setCollected] = useState(0);
   useEffect(() => { if (!menu) return; try { const owned = JSON.parse(localStorage.getItem("lemos_stickers_v3") || "{}"); setCollected(allStickers.filter(s => Number(owned?.[s.id]) > 0).length); } catch { setCollected(0); } }, [menu, pathname]);
   useEffect(() => {
@@ -151,6 +161,7 @@ export default function UserCorner() {
           {[
             {label:"Mural",description:"Meu cantinho especial",Icon:BookHeart,color:"bg-sky-100 text-sky-800",action:()=>{setMenu(false);setOpen(true);}},
             {label:"Downloads",description:"Materiais para aprender",Icon:Download,color:"bg-emerald-100 text-emerald-800",action:()=>{setMenu(false);navigate("/tesouros?painel=downloads");}},
+            ...(isAdmin ? [{label:"Administração",description:"Painel administrativo",Icon:Settings,color:"bg-indigo-100 text-indigo-800",action:()=>{setMenu(false);navigate("/config");}}] : []),
             ...(!user?.name ? [{label:"Entrar / Cadastrar",description:"Venha aprender conosco",Icon:LogIn,color:"bg-violet-100 text-violet-800",action:()=>{setMenu(false);navigate("/login");}}] : [])
           ].map(({label,description,Icon,color,action})=><button key={label} type="button" onClick={action} className="flex w-full items-center gap-3 rounded-xl border border-amber-200 bg-white px-3 py-2 text-left shadow-sm transition-colors hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${color}`}><Icon size={23} aria-hidden="true"/></span>
