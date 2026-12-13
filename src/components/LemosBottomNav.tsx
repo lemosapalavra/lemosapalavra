@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCoins } from "@/hooks/useCoins";
 import { resolveAvatar } from "@/components/UserCorner";
 import { House, BookOpen, LogOut, Settings } from "lucide-react";
 
@@ -14,6 +15,7 @@ const items = [
 export default function LemosBottomNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { coins } = useCoins();
   const [avatar, setAvatar] = useState<string>();
   useEffect(() => { const sync = () => { try { const u = JSON.parse(localStorage.getItem("lemos_user") || "null"); setAvatar(resolveAvatar((u?.id && localStorage.getItem(`lemos_avatar_${u.id}`)) || u?.avatar)); } catch { setAvatar(resolveAvatar()); } }; sync(); window.addEventListener("storage",sync); window.addEventListener("focus",sync); window.addEventListener("lemos:coins",sync); return () => { window.removeEventListener("storage",sync); window.removeEventListener("focus",sync); window.removeEventListener("lemos:coins",sync); }; }, [pathname]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -49,7 +51,7 @@ export default function LemosBottomNav() {
           </NavLink>
         ))}
         <button type="button" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) { window.alert("Não foi possível sair. Tente novamente."); return; } localStorage.removeItem("lemos_user"); localStorage.removeItem("lemos_admin_mode"); navigate("/login", { replace: true }); }} className="flex flex-1 flex-col items-center justify-center gap-1 text-[#f7edce]"><LogOut size={25}/><span className="text-xs font-bold">Sair</span></button>
-        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="flex flex-1 items-center justify-center"><img src={avatar || resolveAvatar()} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-contain" /></button>
+        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex flex-1 items-center justify-center"><img src={avatar || resolveAvatar()} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-contain" /><span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-300 bg-amber-950 px-1.5 text-[11px] font-bold leading-4 text-yellow-200" aria-label={`${coins} moedas`}>🪙 {coins}</span></button>
       </div>
     </nav>,
     document.body
