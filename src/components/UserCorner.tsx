@@ -8,9 +8,8 @@ import avatar_jose from "@/assets/avatar-jose.png";
 import avatar_daniel from "@/assets/avatar-daniel.png";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useRef, useState } from "react";
-import { Volume2, X, Trophy, BookHeart, Gift, Download, LogOut, LogIn, ChevronRight } from "lucide-react";
+import { Volume2, X, Trophy, BookHeart, Gift, Download, LogIn, ChevronRight } from "lucide-react";
 import MeuMural from "@/components/MeuMural";
-import { useCoins } from "@/hooks/useCoins";
 import { useRewardExperience } from "@/hooks/useRewardExperience";
 import { statusForPoints } from "@/data/tesourosDaPalavra";
 const iconUsuario = "/usuario.png";
@@ -42,7 +41,6 @@ export function resolveAvatar(value?: string): string {
 }
 import { Button } from "@/components/ui/button";
 import { useLocation, useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Avatar do usuário fixo no canto inferior direito, na mesma linha da LIA.
@@ -50,7 +48,6 @@ import { supabase } from "@/integrations/supabase/client";
  * Ao tocar, abre a janela "Meu Mural".
  */
 export default function UserCorner() {
-  const { coins } = useCoins();
   const { points, loading, accountId } = useRewardExperience();
   const achievement = points !== null && Number.isFinite(points) ? statusForPoints(points) : null;
   const navigate = useNavigate();
@@ -116,13 +113,6 @@ export default function UserCorner() {
     window.addEventListener("keydown", escape);
     return () => { window.removeEventListener("lemos:back", close, true); window.removeEventListener("keydown", escape); };
   }, [menu]);
-  const logout = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) return;
-    localStorage.removeItem("lemos_user");
-    localStorage.removeItem("lemos_admin_mode");
-    window.location.assign("/login");
-  };
   return <>
     {menu && <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/40 pb-[calc(65px+env(safe-area-inset-bottom,0px))]" onClick={() => setMenu(false)}>
       <section role="dialog" aria-label="Usuário" className="w-full max-w-sm max-h-[calc(100dvh-85px-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-t-[28px] border-2 border-amber-400 bg-gradient-to-b from-amber-50 via-white to-amber-50 p-4 text-amber-950 shadow-xl" onClick={e=>e.stopPropagation()}>
@@ -138,7 +128,7 @@ export default function UserCorner() {
                   <span className="text-[10px] font-bold">{achievement.name}</span>
                 </div>}
               </div>
-              <p className="mt-1 text-sm font-semibold">🪙 {coins} moedas</p>
+
             </div>
           </div>
           <div className="mt-3 border-t border-amber-300/70 pt-2">
@@ -151,7 +141,7 @@ export default function UserCorner() {
             {label:"Mural",description:"Meu cantinho especial",Icon:BookHeart,color:"bg-sky-100 text-sky-800",action:()=>{setMenu(false);setOpen(true);}},
             {label:"Premiações",description:"Minhas conquistas e tesouros",Icon:Gift,color:"bg-amber-100 text-amber-800",action:()=>{setMenu(false);navigate("/tesouros");}},
             {label:"Downloads",description:"Materiais para aprender",Icon:Download,color:"bg-emerald-100 text-emerald-800",action:()=>{setMenu(false);navigate("/tesouros?painel=downloads");}},
-            {label:user?.name?"Sair":"Entrar / Cadastrar",description:user?.name?"Até a próxima aventura!":"Venha aprender conosco",Icon:user?.name?LogOut:LogIn,color:user?.name?"bg-rose-100 text-rose-800":"bg-violet-100 text-violet-800",action:()=>{if(user?.name)void logout();else{setMenu(false);navigate("/login");}}}
+            ...(!user?.name ? [{label:"Entrar / Cadastrar",description:"Venha aprender conosco",Icon:LogIn,color:"bg-violet-100 text-violet-800",action:()=>{setMenu(false);navigate("/login");}}] : [])
           ].map(({label,description,Icon,color,action})=><button key={label} type="button" onClick={action} className="flex w-full items-center gap-3 rounded-xl border border-amber-200 bg-white px-3 py-2 text-left shadow-sm transition-colors hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${color}`}><Icon size={23} aria-hidden="true"/></span>
             <span className="min-w-0 flex-1"><strong className="block text-sm">{label}</strong><span className="block text-xs text-amber-900/80">{description}</span></span>
