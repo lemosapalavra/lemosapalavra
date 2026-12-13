@@ -232,7 +232,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
     }
     if (["/historias-biblicas", "/historias-do-dia"].includes(location.pathname) || location.pathname === "/login" || location.pathname === "/" || location.pathname === "/biblia" || location.pathname === "/devocionais" || location.pathname === "/pedidos-oracao" || location.pathname === "/veja" || location.pathname === "/lemosplay" || location.pathname === "/musicas" || location.pathname === "/louvores" || location.pathname === "/ouca" || location.pathname === "/atividades" || location.pathname === "/album") {
       const audioPath = ["/historias-biblicas", "/historias-do-dia"].includes(location.pathname) ? "" : location.pathname === "/" ? "/audio/lia/lia-inicio-v3.mp3" : location.pathname === "/biblia" ? "/audio/lia/lia-biblia.mp3" : location.pathname === "/devocionais" ? "/audio/lia/lia-devocional.mp3" : location.pathname === "/pedidos-oracao" ? "/audio/lia/lia-orar.mp3" : ["/veja", "/lemosplay"].includes(location.pathname) ? "/audio/lia/lia-veja.mp3" : ["/ouca", "/musicas", "/louvores"].includes(location.pathname) ? "/audio/lia/lia-ouca.mp3?v=20261207" : location.pathname === "/atividades" && currentContext === "jigsaw" ? "/audio/lia/lia-quebra-cabeca.mp3" : location.pathname === "/atividades" && currentContext === "memory" ? "/audio/lia/lia-memoria.mp3" : location.pathname === "/atividades" && currentContext === "wordbuilder" ? "/audio/lia/lia-construtor-palavras.mp3" : location.pathname === "/atividades" && (currentContext === "activity:Quiz Bíblico" || currentContext === "quiz") ? "/audio/lia/lia-quiz-biblico.mp3" : location.pathname === "/atividades" && currentContext === "activity:Quem Sou Eu? — Parte 3" ? "/audio/lia/lia-quem-sou-eu-parte-3.mp3" : location.pathname === "/atividades" ? (currentContext ? "" : "/audio/lia/lia-aprenda.mp3") : location.pathname === "/album" ? (currentContext === "album:pages" ? "/audio/lia/lia-album-vol1.mp3" : currentContext && currentContext !== "album:cover" ? "" : "/audio/lia/lia-album.mp3") : "/audio/lia/lia-login.mp3";
-      if (!audioPath) { speakBrowserVoice(); return; }
+      if (!audioPath) { setSpeaking(false); return; }
       const audio = new Audio(audioPath);
       audio.loop = false;
       recordedAudioRef.current = audio;
@@ -244,21 +244,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
     }
     speakBrowserVoice();
   };
-  const speakBrowserVoice = () => {
-    if (!("speechSynthesis" in window)) return;
-    const speech = new SpeechSynthesisUtterance(cleanSpeechText(message));
-    speech.lang="pt-BR"; speech.rate=0.94; speech.pitch=1.18;
-    const femaleVoice = getLiaFeminineVoice(window.speechSynthesis.getVoices());
-    // Nem todos os celulares disponibilizam uma voz feminina. Use a voz
-    // portuguesa disponível ou a voz padrão para não deixar a LIA muda.
-    const availableVoices = window.speechSynthesis.getVoices();
-    const portugueseVoice = availableVoices.find((voice) => voice.lang.toLowerCase() === "pt-br")
-      || availableVoices.find((voice) => voice.lang.toLowerCase().startsWith("pt"));
-    if (femaleVoice || portugueseVoice) speech.voice = femaleVoice || portugueseVoice!;
-    speech.onboundary=(event)=>{ if(speechRef.current===speech) setBoundaryIndex(event.charIndex); };
-    speech.onend=speech.onerror=()=>{ if(speechRef.current===speech){speechRef.current=null;setSpeaking(false);} };
-    speechRef.current=speech;setSpeaking(true);window.speechSynthesis.speak(speech);
-  };
+  const speakBrowserVoice = () => { setSpeaking(false); };
   useEffect(() => {
     const openFromArtwork = () => { setExpanded(true); if (!speaking && !recordedAudioRef.current && !speechRef.current) toggleSpeech(); };
     window.addEventListener("lemos:lia-open", openFromArtwork);
