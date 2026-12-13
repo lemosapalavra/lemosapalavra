@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCoins } from "@/hooks/useCoins";
 import { resolveAvatar } from "@/components/UserCorner";
-import { House, BookOpen, LogOut, Settings } from "lucide-react";
+import { House, BookOpen, LogOut } from "lucide-react";
 
 const items = [
   { label: "Início", path: "/", Icon: House },
   { label: "Histórias Bíblicas", path: "/historias-biblicas", Icon: BookOpen },
-  { label: "Adm", path: "/config", Icon: Settings },
 ];
 
 export default function LemosBottomNav() {
@@ -18,25 +17,12 @@ export default function LemosBottomNav() {
   const { coins } = useCoins();
   const [avatar, setAvatar] = useState<string>();
   useEffect(() => { const sync = () => { try { const u = JSON.parse(localStorage.getItem("lemos_user") || "null"); setAvatar(resolveAvatar((u?.id && localStorage.getItem(`lemos_avatar_${u.id}`)) || u?.avatar)); } catch { setAvatar(resolveAvatar()); } }; sync(); window.addEventListener("storage",sync); window.addEventListener("focus",sync); window.addEventListener("lemos:coins",sync); return () => { window.removeEventListener("storage",sync); window.removeEventListener("focus",sync); window.removeEventListener("lemos:coins",sync); }; }, [pathname]);
-  const [isAdmin, setIsAdmin] = useState(false);
-  useEffect(() => {
-    let active = true;
-    let authChanged = false;
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      authChanged = true;
-      if (active) setIsAdmin(!!session?.user?.id && session.user.email?.trim().toLowerCase() === "marcelloborbas@gmail.com");
-    });
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (active && !authChanged) setIsAdmin(!error && !!data.session?.user?.id && data.session.user.email?.trim().toLowerCase() === "marcelloborbas@gmail.com");
-    }).catch(() => { if (active && !authChanged) setIsAdmin(false); });
-    return () => { active = false; sub.subscription.unsubscribe(); };
-  }, []);
   if (pathname === "/login" || pathname === "/login-sms") return null;
 
   return createPortal(
     <nav data-lemos-bottom-nav="" aria-label="Menu principal Lemos a Palavra" className="fixed inset-x-0 bottom-0 z-[9999] border-t-[3px] border-amber-400 bg-gradient-to-br from-[#a9652c] via-[#794015] to-[#49250c] shadow-[0_-4px_16px_rgba(0,0,0,.5)]" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="mx-auto flex h-[65px] max-w-[640px] items-stretch justify-around">
-        {items.filter(item => isAdmin || item.path !== "/config").map(({ label, path, Icon }) => (
+        {items.map(({ label, path, Icon }) => (
           <NavLink key={path} to={path} end={path === "/"} aria-label={label}
             className={({ isActive }) => `group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 transition-all duration-200 active:scale-95 ${isActive ? "text-[#ffdc71]" : "text-[#f7edce] hover:text-[#ffe5a1]"}`}>
             {({ isActive }) => (
