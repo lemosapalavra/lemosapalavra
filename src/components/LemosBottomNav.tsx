@@ -1,30 +1,18 @@
-import { NavLink, useLocation } from "react-router-dom";
-import { useCoins } from "@/hooks/useCoins";
-import { resolveAvatar } from "@/components/UserCorner";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { House, BookOpen, Heart, HandHeart, Settings, UserRound } from "lucide-react";
+import { House, BookOpen, LogOut, Settings } from "lucide-react";
 
 const items = [
   { label: "Início", path: "/", Icon: House },
-  { label: "Bíblia", path: "/biblia", Icon: BookOpen },
-  { label: "Devocionais", path: "/devocionais", Icon: Heart },
-  { label: "Orar", path: "/pedidos-oracao", Icon: HandHeart },
+  { label: "Histórias Bíblicas", path: "/historias-biblicas", Icon: BookOpen },
   { label: "Adm", path: "/config", Icon: Settings },
 ];
 
 export default function LemosBottomNav() {
   const { pathname } = useLocation();
-  const { coins } = useCoins();
-  const [avatar, setAvatar] = useState<string | null>(null);
-  useEffect(() => {
-    const sync = () => { try { const u = JSON.parse(localStorage.getItem("lemos_user") || "null"); setAvatar(u ? resolveAvatar((u.id && localStorage.getItem(`lemos_avatar_${u.id}`)) || u.avatar) : null); } catch { setAvatar(null); } };
-    sync();
-    const events = ["storage","focus","pageshow","lemos:coins","lemos_admin_change"];
-    events.forEach(e=>window.addEventListener(e,sync));
-    return ()=>events.forEach(e=>window.removeEventListener(e,sync));
-  }, [pathname]);
+  const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     let active = true;
@@ -57,14 +45,7 @@ export default function LemosBottomNav() {
             )}
           </NavLink>
         ))}
-        {(
-          <button type="button" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} aria-label={`Usuário, ${coins} moedas`} title={`Usuário · ${coins} moedas`}
-            className="group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[#f7edce] transition-all duration-200 hover:text-[#ffe5a1] active:scale-95">
-            <span className="absolute -top-3 right-0 z-10 inline-flex items-center gap-0.5 rounded-full border border-amber-400 bg-[#63380e] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#ffdf80] shadow-sm tabular-nums"><span aria-hidden="true" className="text-[12px] leading-none">🪙</span>{coins}</span>
-            <span className="flex h-9 w-10 items-center justify-center rounded-xl group-hover:bg-white/10">{avatar ? <img src={avatar} alt="" className="h-9 w-9 rounded-full border-2 border-amber-300 object-cover" onError={()=>setAvatar(null)}/> : <UserRound size={25} strokeWidth={2.1} />}</span>
-            <span className="text-[10px] font-bold leading-none sm:text-xs">Usuário</span>
-          </button>
-        )}
+        <button type="button" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) { window.alert("Não foi possível sair. Tente novamente."); return; } navigate("/login", { replace: true }); }} className="flex flex-1 flex-col items-center justify-center gap-1 text-[#f7edce]"><LogOut size={25}/><span className="text-xs font-bold">Sair</span></button>
       </div>
     </nav>,
     document.body
