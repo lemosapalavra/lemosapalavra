@@ -1,11 +1,10 @@
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useCoins } from "@/hooks/useCoins";
 import { resolveAvatar } from "@/components/UserCorner";
 import MascoteLia from "@/components/MascoteLia";
-import { House, BookOpen, LogOut } from "lucide-react";
+import { House, BookOpen } from "lucide-react";
 
 const items = [
   { label: "Início", path: "/", Icon: House },
@@ -14,7 +13,6 @@ const items = [
 
 export default function LemosBottomNav() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const { coins } = useCoins();
   const [avatar, setAvatar] = useState<string>();
   const [initial,setInitial]=useState('?');
@@ -24,7 +22,7 @@ export default function LemosBottomNav() {
   return createPortal(
     <nav data-lemos-bottom-nav="" aria-label="Menu principal Lemos a Palavra" className="fixed inset-x-0 bottom-0 z-[9999] border-t-[3px] border-amber-400 bg-gradient-to-br from-[#a9652c] via-[#794015] to-[#49250c] shadow-[0_-4px_16px_rgba(0,0,0,.5)]" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="mx-auto flex h-[65px] max-w-[640px] items-stretch justify-around">
-        {pathname !== "/" && <MascoteLia docked />}
+        <MascoteLia docked />
         {items.map(({ label, path, Icon }) => (
           <NavLink key={path} to={path} end={path === "/"} aria-label={label}
             className={({ isActive }) => `group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 transition-all duration-200 active:scale-95 ${isActive ? "text-[#ffdc71]" : "text-[#f7edce] hover:text-[#ffe5a1]"}`}>
@@ -39,7 +37,6 @@ export default function LemosBottomNav() {
             )}
           </NavLink>
         ))}
-        {pathname === "/" && <button type="button" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) { window.alert("Não foi possível sair. Tente novamente."); return; } localStorage.removeItem("lemos_user"); localStorage.removeItem("lemos_admin_mode"); navigate("/login", { replace: true }); }} className="flex flex-1 flex-col items-center justify-center gap-1 text-[#f7edce]"><LogOut size={25}/><span className="text-xs font-bold">Sair</span></button>}
         <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex flex-1 items-center justify-center">{avatar ? <img src={avatar} onError={()=>setAvatar(undefined)} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-amber-400 bg-amber-100 text-2xl font-black text-amber-900">{initial}</span>}<span className="absolute top-0 right-1 whitespace-nowrap text-[12px] font-bold leading-4 text-yellow-200 drop-shadow-md" aria-label={`${coins} moedas`}>🪙 {coins}</span></button>
       </div>
     </nav>,
