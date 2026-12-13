@@ -299,7 +299,7 @@ const AuthAwareDecorations = () => {
   const location = useLocation();
   if (location.pathname === "/login") return null;
   if (location.pathname === "/login-sms") return <MascoteLia />;
-  return <><MascoteLia /><UserCorner /></>;
+  return <UserCorner />;
 };
 
 
