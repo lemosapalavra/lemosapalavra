@@ -75,7 +75,7 @@ const CONTEXT_TIPS: Record<string, string> = {
   "album:trade": "Repetiu? 🔄 Vamos trocar pela figurinha que falta! 😄",
 };
 
-export default function MascoteLia() {
+export default function MascoteLia({ docked = false }: { docked?: boolean } = {}) {
   const christmasLia = useChristmasLia();
   const activeTheme = useActiveAnimationTheme();
   const location = useLocation();
@@ -274,7 +274,15 @@ export default function MascoteLia() {
       : "bottom-[calc(77px+env(safe-area-inset-bottom,0px))]";
 
   // O álbum depende da LIA para explicar pacotinhos e figurinhas.
-  if (location.pathname === "/tesouros" || (!liaVisible && !persistentHelp)) return null;
+  if (!docked && !onHome && !["/login","/login-sms"].includes(location.pathname)) return null;
+  if (!docked && !liaVisible && !persistentHelp) return null;
+  if (docked) return <div data-lemos-lia="" className="relative flex min-w-0 flex-1 items-center justify-center">
+    <button type="button" aria-label={speaking?"Parar locução da LIA":"Ouvir a LIA"} onClick={()=>{setExpanded(!speaking);toggleSpeech();}} className="flex h-full w-full flex-col items-center justify-center text-amber-100">
+      <img src={avatar} alt="LIA" className="h-11 w-12 object-contain" onError={e=>{if(!e.currentTarget.src.endsWith(liaFallback))e.currentTarget.src=liaFallback;}}/>
+      <span className="text-[10px] font-bold">{speaking?"Parar":"LIA"}</span>
+    </button>
+    {expanded&&<div role="dialog" aria-label="Orientação da LIA" className="absolute bottom-full left-0 mb-2 w-[min(300px,85vw)] rounded-2xl border-2 border-amber-400 bg-white p-3 text-slate-900 shadow-xl"><button type="button" aria-label="Fechar ajuda" className="float-right p-1" onClick={()=>{setExpanded(false);if(speaking)toggleSpeech();}}><X size={20}/></button><p className="max-h-[35dvh] overflow-y-auto whitespace-pre-line text-sm font-semibold">{highlighted.map(part=><span key={part.key} className={part.highlighted?"text-amber-700 font-bold":""}>{part.text}</span>)}</p></div>}
+  </div>;
 
   if (!expanded) {
     return (
