@@ -138,7 +138,8 @@ export default function Login() {
         <img
           src={loginBackground}
           alt="Imagem de boas-vindas da página de login do Lemos a Palavra"
-          className="absolute inset-0 h-full w-full object-cover object-center lemos-scenery"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          style={{ opacity: 1, maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 100%)", WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 100%)" }}
         />
         <div className="relative z-10 flex min-h-[100dvh] flex-col items-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="flex-1 min-h-[8vh]" />
