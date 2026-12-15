@@ -1,17 +1,21 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { useCoins } from "@/hooks/useCoins";
 import { resolveAvatar } from "@/components/UserCorner";
 import MascoteLia from "@/components/MascoteLia";
-import { House, BookOpen } from "lucide-react";
+import { House, BookOpen, LogOut } from "lucide-react";
+
+import { supabase } from "@/integrations/supabase/client";
+import { clearLocalSession } from "@/lib/sessionReset";
 
 const items = [
   { label: "Início", path: "/", Icon: House },
-  { label: "Histórinhas", path: "/historias-biblicas", Icon: BookOpen },
+  { label: "Histórias", path: "/historias-biblicas", Icon: BookOpen },
 ];
 
 export default function LemosBottomNav() {
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const { coins } = useCoins();
   const [avatar, setAvatar] = useState<string>();
@@ -37,7 +41,8 @@ export default function LemosBottomNav() {
             )}
           </NavLink>
         ))}
-        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex flex-1 items-center justify-center">{avatar ? <img src={avatar} onError={()=>setAvatar(undefined)} alt="Usuário" className="h-12 w-12 rounded-full border-2 border-amber-400 bg-white object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-amber-400 bg-amber-100 text-2xl font-black text-amber-900">{initial}</span>}<span className="absolute top-0 right-1 whitespace-nowrap text-[12px] font-bold leading-4 text-yellow-200 drop-shadow-md" aria-label={`${coins} moedas`}>🪙 {coins}</span></button>
+        <button type="button" aria-label="Sair" onClick={async()=>{if(!window.confirm("Deseja sair?"))return;try{await supabase.auth.signOut();}finally{clearLocalSession();window.dispatchEvent(new Event("lemos_admin_change"));navigate("/login",{replace:true});}}} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[#f7edce]"><LogOut size={25}/><span className="text-[10px] font-bold">Sair</span></button>
+        <button type="button" aria-label="Usuário" onClick={() => window.dispatchEvent(new Event("lemos:user-menu"))} className="relative flex min-w-0 flex-1 flex-col items-center justify-center">{avatar ? <img src={avatar} onError={()=>setAvatar(undefined)} alt="Usuário" className="h-10 w-10 rounded-full border-2 border-amber-400 bg-white object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-amber-400 bg-amber-100 text-2xl font-black text-amber-900">{initial}</span>}<span className="absolute top-0 right-1 whitespace-nowrap text-[12px] font-bold leading-4 text-yellow-200 drop-shadow-md" aria-label={`${coins} moedas`}>🪙 {coins}</span><span className="text-[10px] font-bold text-[#f7edce]">Usuário</span></button>
       </div>
     </nav>,
     document.body
