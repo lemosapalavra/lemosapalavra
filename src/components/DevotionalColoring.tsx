@@ -195,7 +195,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
           />
         ))}
       </div>
-      <div className={`mb-3 grid ${storyMode?"grid-cols-2":"grid-cols-5"} gap-1 rounded-2xl border border-amber-200 bg-white p-2`}>
+      <div className={`mb-3 grid ${storyMode?"grid-cols-3 sm:grid-cols-6":"grid-cols-5"} gap-1 rounded-2xl border border-amber-200 bg-white p-2`}>
         {[
           { Icon: Download, label: "Baixar", run: () => exportPainting("download"), disabled: !ready },
           { Icon: Printer, label: "Imprimir", run: () => exportPainting("print"), disabled: !ready },
@@ -203,7 +203,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
           { Icon: ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
           { Icon: RotateCcw, label: "Recomeçar", run: () => { if (window.confirm("Deseja apagar as cores e recomeçar?")) reset(); }, disabled: !ready },
           ...(storyMode?[{Icon:Share2,label:"Compartilhar",run:()=>exportPainting("share"),disabled:!ready}]:[]),
-        ].filter(item=>!storyMode||["Baixar","Compartilhar"].includes(item.label)).map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"><Icon size={24}/><span className="text-[9px] font-bold leading-tight sm:text-xs">{label}</span></button>)}
+        ].map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"><Icon size={24}/><span className="text-[9px] font-bold leading-tight sm:text-xs">{label}</span></button>)}
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white p-2">
