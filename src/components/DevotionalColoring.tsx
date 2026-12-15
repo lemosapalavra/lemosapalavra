@@ -178,8 +178,8 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
   };
 
   return (
-    <div className="mt-4 rounded-3xl border border-amber-200 bg-white/90 p-3 shadow-sm sm:p-5">
-      <p className="font-body text-sm text-amber-800 mb-3 text-center">
+    <div className={storyMode ? "mt-4 w-full bg-transparent p-0 border-0 shadow-none" : "mt-4 rounded-3xl border border-amber-200 bg-white/90 p-3 shadow-sm sm:p-5"}>
+      <p className={`font-body text-sm ${storyMode ? "text-white" : "text-amber-800"} mb-3 text-center`}>
         🪣 Escolha uma cor e <strong>toque em cada parte do desenho</strong> para pintar. Sua pintura fica
         <strong> salva</strong> e você pode continuar depois.
       </p>
@@ -213,9 +213,9 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
         <input type="range" min="100" max="300" step="25" value={zoom} onChange={e=>setZoom(Number(e.target.value))} aria-label="Zoom do desenho" className="w-24 accent-blue-900"/>
         <span className="w-full text-center text-xs text-amber-800">Amplie para pintar detalhes. Deslize pelas barras para ver outras partes.</span>
       </div>
-      <div className="mx-auto max-h-[65dvh] w-full overflow-auto rounded-2xl border-2 border-amber-200 bg-white">
+      <div className={storyMode ? "mx-auto w-full overflow-auto border-0 rounded-none bg-transparent" : "mx-auto max-h-[65dvh] w-full overflow-auto rounded-2xl border-2 border-amber-200 bg-white"}>
       <div
-        className="relative overflow-hidden bg-white shadow-inner"
+        className={storyMode ? "relative overflow-hidden bg-white border-0 rounded-none shadow-none" : "relative overflow-hidden bg-white shadow-inner"}
         style={{ aspectRatio: `${dims.w} / ${dims.h}`, width: `${zoom}%` }}
       >
         <canvas
