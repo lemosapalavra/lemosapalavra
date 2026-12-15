@@ -1,7 +1,6 @@
 import { recordVideoAudience } from "@/lib/videoAudience";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Play, Lock, LockOpen } from "lucide-react";
-import ColonialVideoFrame from "@/components/ColonialVideoFrame";
 import { normalizeVideo } from "@/lib/videoEmbed";
 import VideoSideActions from "@/components/VideoSideActions";
 import PageHeader from "@/components/PageHeader";
@@ -90,10 +89,10 @@ export default function Louvores() {
   if (playing) {
     const media = normalizeVideo(playing.src || "", true);
     return (
-      <div className="fixed inset-0 z-50 bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
-        <VideoSideActions videoId={`ouca:${playing.id}`} />
+      <div className="fixed inset-0 z-[150] bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
+        <VideoSideActions videoId={`ouca:${playing.id}`} title={playing.title} />
         {playing.src ? (
-          <ColonialVideoFrame variant={playingCategory === "louvores" ? "silver" : "green"} aspect="9/16">{media.kind === "mp4" ? <video src={playing.src} poster={playing.poster} className="w-full h-full bg-black object-contain" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="metadata" onEnded={() => completeVideo(playing, playingCategory)} /> : <iframe ref={playerFrame} src={media.embedUrl} title={playing.title} className="w-full h-full bg-black" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}</ColonialVideoFrame>
+          <div className="absolute inset-0 w-full h-full bg-black">{media.kind === "mp4" ? <video src={playing.src} poster={playing.poster} className="w-full h-full bg-black object-contain" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="metadata" onEnded={() => completeVideo(playing, playingCategory)} /> : <iframe ref={playerFrame} src={media.embedUrl} title={playing.title} className="w-full h-full bg-black" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}</div>
         ) : (
           <div className="max-w-md mx-auto text-center text-white p-6">
             <h2 className="font-display text-3xl font-bold mb-3">Vídeo em atualização</h2>
