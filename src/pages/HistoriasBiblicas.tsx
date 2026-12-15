@@ -1,4 +1,4 @@
-import { useEffect,useState } from "react";
+import { useEffect,useState,useRef } from "react";
 import { awardProgress,hasClaimed } from "@/hooks/useCoins";
 import ColoringCanvas from "@/components/DevotionalColoring";
 import { useSearchParams } from "react-router-dom";
@@ -13,16 +13,36 @@ export default function HistoriasBiblicas(){
  const opened=selected!==null&&Number.isInteger(selected)&&selected>=0&&selected<stories.length?selected:null;
  const [day,setDay]=useState(dailyDay);
  const first=0;
- const open=(i:number)=>setParams({historia:String(i+1)});
+ const audioRef=useRef<HTMLAudioElement|null>(null);
+ const open=(i:number)=>{
+   audioRef.current?.pause();
+   const audio=new Audio("/historias-biblicas/historia-"+String(i+1).padStart(2,"0")+".mp3");
+   audioRef.current=audio;
+   void audio.play().catch(()=>{});
+   setParams({historia:String(i+1)});
+ };
+ useEffect(()=>{if(opened===null){audioRef.current?.pause();audioRef.current=null;}},[opened]);
+ useEffect(()=>()=>{audioRef.current?.pause();},[]);
  useEffect(()=>{const t=setInterval(()=>setDay(dailyDay()),60000);return()=>clearInterval(t)},[]);
  useEffect(()=>{const back=(e:Event)=>{if(opened!==null){e.preventDefault();setParams({}, {replace:true})}};window.addEventListener("lemos:back",back);return()=>window.removeEventListener("lemos:back",back)},[opened,setParams]);
  return <main className="fixed inset-x-0 top-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 overflow-y-auto bg-[#241238] text-white">
- {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-lg px-3 pb-[136px] sm:pb-[160px]"><div className="grid grid-cols-2 gap-2">{[first,first+1].map((i,n)=><button key={i} onClick={()=>open(i)} className="min-w-0 w-full aspect-[2/1] border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(n+1)+": "+stories[i].title}><img src={banner(i)} alt={stories[i].title} className="block w-full h-full object-contain object-center" style={{transform:i===0?"scale(0.90)":"none"}}/></button>)}</div><style>{`@keyframes dailyStoryGlow{0%,100%{transform:scale(.97);text-shadow:0 0 8px #ffda38,0 0 16px #ffbd00}50%{transform:scale(1.025);text-shadow:0 0 12px #fff3a0,0 0 24px #ffdf00,0 0 34px #ffbd00}} .daily-story-glow{animation:dailyStoryGlow 1.8s ease-in-out infinite} @media(prefers-reduced-motion:reduce){.daily-story-glow{animation:none;text-shadow:0 0 12px #ffdf00}}`}</style><p className="daily-story-glow absolute inset-x-0 bottom-10 sm:bottom-12 px-1 text-center text-2xl sm:text-3xl font-black leading-tight text-yellow-300" style={{WebkitTextStroke:"1.8px #000",paintOrder:"stroke fill"}}>Todo dia uma nova História</p></div></div>: <StoryPage key={opened} index={opened} day={day}/>}
+ {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-lg px-3 pb-[136px] sm:pb-[160px]"><div className="grid grid-cols-2 gap-2">{[first,first+1].map((i,n)=><button key={i} onClick={()=>open(i)} className="min-w-0 w-full aspect-[2/1] border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(n+1)+": "+stories[i].title}><img src={banner(i)} alt={stories[i].title} className="block w-full h-full object-contain object-center" style={{transform:i===0?"scale(0.90)":"none"}}/></button>)}</div><style>{`@keyframes dailyStoryGlow{0%,100%{transform:scale(.97);text-shadow:0 0 8px #ffda38,0 0 16px #ffbd00}50%{transform:scale(1.025);text-shadow:0 0 12px #fff3a0,0 0 24px #ffdf00,0 0 34px #ffbd00}} .daily-story-glow{animation:dailyStoryGlow 1.8s ease-in-out infinite} @media(prefers-reduced-motion:reduce){.daily-story-glow{animation:none;text-shadow:0 0 12px #ffdf00}}`}</style><p className="daily-story-glow absolute inset-x-0 bottom-10 sm:bottom-12 px-1 text-center text-2xl sm:text-3xl font-black leading-tight text-yellow-300" style={{WebkitTextStroke:"1.8px #000",paintOrder:"stroke fill"}}>Todo dia uma nova História</p></div></div>: <StoryPage key={opened} index={opened} day={day} initialAudio={audioRef.current}/>}
  </main>
 }
-function StoryPage({index,day}:{index:number;day:string}){
+function StoryPage({index,day,initialAudio}:{index:number;day:string;initialAudio:HTMLAudioElement|null}){
  const story=stories[index];
  const [seconds,setSeconds]=useState(0),[fills,setFills]=useState(0),[audioError,setAudioError]=useState(false),[error,setError]=useState(false),[finished,setFinished]=useState(false);
+ const narration=useRef<HTMLAudioElement|null>(null);
+ const [paused,setPaused]=useState(false);
+ useEffect(()=>{
+   const audio=initialAudio||new Audio("/historias-biblicas/historia-"+String(index+1).padStart(2,"0")+".mp3");
+   narration.current=audio;
+   const ended=()=>{setSeconds(s=>Math.max(s,30));setPaused(true)};
+   const failed=()=>{setAudioError(true);setPaused(true)};
+   audio.addEventListener("ended",ended);audio.addEventListener("error",failed);
+   void audio.play().then(()=>setPaused(false)).catch(()=>setPaused(true));
+   return()=>{audio.pause();audio.removeEventListener("ended",ended);audio.removeEventListener("error",failed);};
+ },[index,initialAudio]);
  const rewardKey="activity:story:"+day+":"+index;
  useEffect(()=>{const t=setInterval(()=>{if(document.visibilityState==="visible")setSeconds(s=>s+1)},1000);return()=>clearInterval(t)},[]);
  useEffect(()=>{setFinished(hasClaimed(rewardKey));},[rewardKey]);
@@ -30,7 +50,7 @@ function StoryPage({index,day}:{index:number;day:string}){
  useEffect(()=>{const img=new Image();img.onerror=()=>setError(true);img.src=drawing(index);return()=>{img.onerror=null}},[index]);
  return <article className="mx-auto min-h-full w-full max-w-xl space-y-4 px-4 pb-28 pt-20 sm:pt-24" style={{background:"linear-gradient(180deg,#34234d,#55436e 30%,#6b597f 40%,#83728f 50%,#a99ab5 100%)"}}>
  <header className="mx-auto w-full border-0 bg-transparent p-0 shadow-none rounded-none"><img src={banner(index)} alt={story.title} className="block w-full h-auto object-contain"/><h1 className="sr-only">{story.title}</h1><p className="mt-2 text-center font-bold text-amber-100">{story.verse}</p></header>
- <section className="rounded-2xl bg-white/95 p-4 text-violet-950"><h2 className="text-center font-bold">🔊 Ouvir a histórinha</h2>{!audioError?<audio controls preload="none" className="mt-2 w-full" src={"/historias-biblicas/historia-"+String(index+1).padStart(2,"0")+".mp3"} onError={()=>setAudioError(true)} onEnded={()=>setSeconds(s=>Math.max(s,30))}/>:<p className="text-sm">Narração indisponível. Você já pode ler a história!</p>}</section>
+ <div className="flex justify-end">{audioError?<span className="text-xs">Narração indisponível.</span>:<button type="button" className="bg-transparent text-white p-2 text-xl" aria-label={paused?"Reproduzir narração":"Pausar narração"} onClick={()=>{const audio=narration.current;if(!audio)return;if(audio.paused){void audio.play().then(()=>setPaused(false)).catch(()=>setPaused(true));}else{audio.pause();setPaused(true);}}}>{paused?"🔊":"⏸"}</button>}</div>
  <section className="rounded-2xl bg-white/95 p-5 text-lg leading-relaxed text-violet-950"><p className="whitespace-pre-line">{story.text}</p><p className="mt-4 rounded-xl bg-amber-100 p-3 font-bold text-amber-950">{story.lesson}</p></section>
  <section><h2 className="text-center text-2xl font-black text-white">Vamos colorir?</h2>{error?<p role="alert">Não foi possível carregar o desenho original.</p>:<ColoringCanvas image={drawing(index)} title={story.title} id={"historia-original-v2-"+index} storyMode onPaint={()=>setFills(n=>n+1)}/>}</section>
  <p role="status" className="rounded-xl bg-violet-950/80 p-3 text-center text-sm">{finished?"✓ Atividade premiada": "Leia e pinte o desenho para ganhar 5 moedinhas!"}</p>
