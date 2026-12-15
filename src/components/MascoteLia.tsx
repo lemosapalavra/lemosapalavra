@@ -266,7 +266,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
     <style>{`@keyframes liaFooterGlow { 0%,100% { transform:scale(1); filter:drop-shadow(0 0 3px #ffd54f); } 50% { transform:scale(1.09); filter:drop-shadow(0 0 9px #ffe082); } }`}</style>
     <button type="button" aria-label={speaking?"Parar locução da LIA":"Ouvir a LIA"} onClick={()=>{setExpanded(!speaking);toggleSpeech();}} className="flex h-full w-full flex-col items-center justify-center text-amber-100">
       <img src="/images/lia-rodape.webp" alt="LIA" className="absolute bottom-[22px] left-1/2 -ml-9 h-[72px] w-[72px] max-w-none object-contain drop-shadow-[0_0_7px_#ffd54f] motion-safe:animate-[liaFooterGlow_2s_ease-in-out_infinite]" onError={e=>{if(!e.currentTarget.src.endsWith(liaFallback))e.currentTarget.src=liaFallback;}}/>
-      <span className="mt-auto mb-1 text-[10px] font-bold leading-none text-center">Lia<span className="block">Ajuda</span></span>
+      <span className="mt-auto mb-1 text-[10px] font-bold leading-none text-center whitespace-nowrap">Lia - Ajuda</span>
     </button>
     {expanded&&<div role="dialog" aria-label="Orientação da LIA" className="absolute bottom-full left-0 mb-2 w-[min(300px,85vw)] rounded-2xl border-2 border-amber-400 bg-white p-3 text-slate-900 shadow-xl"><button type="button" aria-label="Fechar ajuda" className="float-right p-1" onClick={()=>{setExpanded(false);if(speaking)toggleSpeech();}}><X size={20}/></button><p className="max-h-[35dvh] overflow-y-auto whitespace-pre-line text-sm font-semibold">{highlighted.map(part=><span key={part.key} className={part.highlighted?"text-amber-700 font-bold":""}>{part.text}</span>)}</p></div>}
   </div>;
