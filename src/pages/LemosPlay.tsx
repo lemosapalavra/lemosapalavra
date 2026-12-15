@@ -5,7 +5,6 @@ import { Play, Info, ChevronLeft, ChevronRight, X, ListVideo, SkipForward, Rotat
 import lemosPlayLogo from "@/assets/lemos-play-logo.png";
 import PageHeader from "@/components/PageHeader";
 import ShareButton from "@/components/ShareButton";
-import ColonialVideoFrame from "@/components/ColonialVideoFrame";
 import VideoActionsColumn from "@/components/VideoSideActions";
 import LemosPlayAdminPanel from "@/components/LemosPlayAdminPanel";
 import CoinBadge from "@/components/CoinBadge";
@@ -684,7 +683,7 @@ export default function LemosPlay() {
       {playing && (
         <div
           ref={playerContainerRef}
-          className="fixed inset-0 z-50 bg-black flex flex-col"
+          className="fixed inset-0 z-[150] bg-black flex flex-col"
         >
           <button onClick={() => { setProgress(loadProgress()); setPlaying(null); }} className="absolute top-4 right-4 z-30 w-12 h-12 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur flex items-center justify-center text-white" title="Fechar">
             <X className="w-6 h-6" />
@@ -693,7 +692,7 @@ export default function LemosPlay() {
           {/* Video stage — leaves room for the suggestions strip below */}
           <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center">
             {(playInfo?.kind === "mp4" || playSrc) && (
-              <ColonialVideoFrame>
+              <div className="absolute inset-0 w-full h-full bg-black">
                 {playInfo?.kind === "mp4" ? (
                   <video
                     key={playing.id}
@@ -737,10 +736,10 @@ export default function LemosPlay() {
                     onError={() => setPlayError(true)}
                   />
                 ) : null}
-              </ColonialVideoFrame>
+              </div>
             )}
 
-            <VideoActionsColumn videoId={`lemosplay:${playing.id}`} />
+            <VideoActionsColumn videoId={`lemosplay:${playing.id}`} title={playing.title} />
             
             {nextInGroup && (
               <button
