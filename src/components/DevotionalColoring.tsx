@@ -1,4 +1,4 @@
-import { Download, Printer, Undo2, Redo2, ImagePlus, RotateCcw, Share2 } from "lucide-react";
+import { Download, Printer, Undo2, Redo2, ImagePlus, RotateCcw, Share2, MessageCircle, Images } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { saveToMural, loadMural, updateMuralItem } from "@/lib/mural";
@@ -13,6 +13,8 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
   const maskRef = useRef<Uint8Array | null>(null);
   const [color, setColor] = useState(PALETTE[3]);
   const [dims, setDims] = useState<{ w: number; h: number }>({ w: 800, h: 1000 });
+  const [commentOpen,setCommentOpen]=useState(false);
+  const [comment,setComment]=useState(()=>localStorage.getItem("lemos:painting:comment:"+id)||"");
   const [ready, setReady] = useState(false);
   const [zoom, setZoom] = useState(100);
   const historyRef = useRef<ImageData[]>([]);
@@ -199,17 +201,19 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
           />
         ))}
       </div>
-      <div className={`mb-3 grid ${storyMode?"grid-cols-3 sm:grid-cols-6":"grid-cols-5"} gap-1 rounded-2xl border border-amber-200 bg-white p-2`}>
+      <div className={`mb-3 grid ${storyMode?"grid-cols-6":"grid-cols-5"} gap-1 rounded-2xl border border-amber-200 bg-white p-2`}>
         {[
           { Icon: Download, label: "Baixar", run: () => exportPainting("download"), disabled: !ready },
           { Icon: Printer, label: "Imprimir", run: () => exportPainting("print"), disabled: !ready },
           ...(!storyMode?[{ Icon: Undo2, label: "Desfazer", run: undo, disabled: !ready || !canUndo }]:[]),
-          { Icon: ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
-          { Icon: RotateCcw, label: "Recomeçar", run: () => { if (window.confirm("Deseja apagar as cores e recomeçar?")) reset(); }, disabled: !ready },
+          { Icon: storyMode?Images:ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
           ...(storyMode?[{Icon:Share2,label:"Compartilhar",run:()=>exportPainting("share"),disabled:!ready}]:[]),
-        ].map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"><Icon size={24}/><span className="text-[9px] font-bold leading-tight sm:text-xs">{label}</span></button>)}
+          { Icon: RotateCcw, label: "Recomeçar", run: () => { if (window.confirm("Deseja apagar as cores e recomeçar?")) reset(); }, disabled: !ready },
+          ...(storyMode?[{Icon:MessageCircle,label:"Comentar",run:()=>setCommentOpen(v=>!v),disabled:!ready}]:[]),
+        ].map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className={storyMode?"flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 px-0.5 py-2 text-amber-100 shadow-sm disabled:opacity-40 active:scale-95":"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"}><Icon className="h-5 w-5 sm:h-6 sm:w-6"/><span className="text-[8px] font-bold leading-tight break-words max-w-full sm:text-xs">{label}</span></button>)}
       </div>
 
+      {storyMode&&commentOpen&&<div className="mb-3 rounded-xl bg-white p-3 text-violet-950"><label className="block font-bold text-sm">Meu comentário sobre a pintura (privado)</label><textarea className="mt-2 w-full rounded-lg border border-violet-300 p-2" maxLength={300} value={comment} onChange={e=>setComment(e.target.value)}/><button type="button" className="rounded-lg bg-violet-900 px-3 py-2 text-white" onClick={()=>{localStorage.setItem("lemos:painting:comment:"+id,comment);setCommentOpen(false);toast.success("Comentário salvo neste aparelho!")}}>Salvar comentário</button></div>}
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white p-2">
         <button type="button" aria-label="Diminuir zoom" disabled={zoom<=100} onClick={()=>setZoom(v=>Math.max(100,v-25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">−</button>
         <button type="button" onClick={()=>setZoom(100)} title="Restaurar tamanho" className="min-w-20 rounded-xl bg-amber-100 px-3 py-2 font-bold text-amber-900">{zoom}%</button>
@@ -217,7 +221,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
         <span className="w-full text-center text-xs text-amber-800">Amplie para pintar detalhes. Deslize pelas barras para ver outras partes.</span>
       </div>
       <div className="relative min-w-0">
-      {storyMode&&<div className="absolute right-2 top-2 z-20 flex gap-2">{[{Icon:Undo2,label:"Desfazer",run:undo,enabled:canUndo},{Icon:Redo2,label:"Refazer",run:redo,enabled:canRedo}].map(({Icon,label,run,enabled})=><button type="button" key={label} aria-label={label} title={label} disabled={!ready||!enabled} onClick={run} className="rounded-full bg-blue-900 p-3 text-white shadow disabled:opacity-40"><Icon size={22}/></button>)}</div>}
+      {storyMode&&<div className="absolute right-2 top-2 z-20 flex gap-2">{[{Icon:Undo2,label:"Desfazer",run:undo,enabled:canUndo},{Icon:Redo2,label:"Refazer",run:redo,enabled:canRedo}].map(({Icon,label,run,enabled})=><button type="button" key={label} aria-label={label} title={label} disabled={!ready||!enabled} onClick={run} className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 text-amber-100 shadow-lg active:scale-95 disabled:opacity-40"><Icon size={27} strokeWidth={2.7}/></button>)}</div>}
       <div className={storyMode ? "mx-auto w-full overflow-auto border-0 rounded-none bg-transparent" : "mx-auto max-h-[65dvh] w-full overflow-auto rounded-2xl border-2 border-amber-200 bg-white"}>
       <div
         className={storyMode ? "relative overflow-hidden bg-white border-0 rounded-none shadow-none" : "relative overflow-hidden bg-white shadow-inner"}
