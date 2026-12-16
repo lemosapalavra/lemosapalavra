@@ -19,7 +19,7 @@ export default function Login() {
   const [liaOpen, setLiaOpen] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const loginHelp = "Olá, é uma imensa alegria em ter você por aqui!\nSeja muito bem-vindo ao nosso cantinho de fé, amor e descobertas!\n\nVamos lá! Comece entrando com o Google ou clique no envelope para receber seu link por e-mail.\n\nFacilite seu acesso único! Baixe o atalho no celular, espere um pouquinho e prontinho!\n\nAgora é só aproveitar! Jesus te ama e nós também!";
+  const loginHelp = "Oi estrelinha!\n\nQue alegria ter você aqui!\n\nBem-vindo ao nosso cantinho de fé, amor e diversão!\n\nPeça ajuda ao papai ou à mamãe para entrar pelo Google ou pelo envelopinho para receber seu link por e-mail.\n\nQuer deixar tudo mais facinho? Toque em Baixar o atalho em seu celular, espere um pouquinho e prontinho!\n\nAgora é só brincar, aprender e descobrir as maravilhas de Deus!\n\nNunca se esqueça: Jesus ama muito você!\n\nE nós também!";
   useEffect(() => () => { audioRef.current?.pause(); window.speechSynthesis?.cancel(); }, []);
   const stopSpeech = () => {
     audioRef.current?.pause();
@@ -185,8 +185,8 @@ export default function Login() {
                 <div className="relative flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="max-h-[min(50dvh,330px)] overflow-y-auto overscroll-contain">
-                      <p className="whitespace-pre-line text-[13px] font-medium leading-[1.35] text-slate-900">{loginHelp.split("Jesus te ama e nós também!")[0].trimEnd()}</p>
-                      <p className="mt-3 text-center text-[15px] font-extrabold leading-snug text-slate-900">Jesus te ama e nós também!</p>
+                      <p className="whitespace-pre-line text-[13px] font-medium leading-[1.35] text-slate-900">{loginHelp.split("Nunca se esqueça:")[0].trimEnd()}</p>
+                      <p className="mt-3 text-center text-[15px] font-extrabold leading-snug text-slate-900">Nunca se esqueça: Jesus ama muito você!<br />E nós também!</p>
                       <div className="mt-3 border-t border-amber-200 pt-3"><p className="mb-2 text-center text-xs font-bold text-amber-900">Baixe o atalho para acessar mais rápido!</p><InstallShortcut compact /></div>
                     </div>
                   </div>
