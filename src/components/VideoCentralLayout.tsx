@@ -96,7 +96,7 @@ export default function VideoCentralLayout({ title, subtitle, videos }: Props) {
             }}
           />
         </ColonialVideoFrame>
-        <button type="button" aria-label="Fechar vídeo" className="absolute right-4 top-4 z-[80] rounded-full bg-black/60 text-white w-11 h-11 text-2xl" onClick={()=>{savePosition();setPlaying(null)}}>×</button><VideoSideActions videoId={`central:${playing.title}`} title={playing.title} />
+        <VideoSideActions videoId={`central:${playing.title}`} title={playing.title} src={playing.src} onClose={()=>{savePosition();setPlaying(null)}} />
       </div>
     );
   }
