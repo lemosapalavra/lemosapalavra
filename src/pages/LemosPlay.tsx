@@ -683,7 +683,7 @@ export default function LemosPlay() {
       {playing && (
         <div
           ref={playerContainerRef}
-          className="fixed inset-0 z-[150] bg-black flex flex-col"
+          className="fixed inset-0 z-[10000] bg-black flex flex-col"
         >
           <button onClick={() => { setProgress(loadProgress()); setPlaying(null); }} className="absolute top-4 right-4 z-30 w-12 h-12 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur flex items-center justify-center text-white" title="Fechar">
             <X className="w-6 h-6" />
@@ -697,7 +697,7 @@ export default function LemosPlay() {
                   <video
                     key={playing.id}
                     src={playSrc}
-                    className="w-full h-full bg-black object-contain"
+                    className="w-full h-full bg-black object-cover"
                     controls
                     controlsList="nodownload noremoteplayback noplaybackrate"
                     disablePictureInPicture
