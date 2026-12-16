@@ -66,7 +66,7 @@ export default function VideoCentralLayout({ title, subtitle, videos }: Props) {
 
   if (playing) {
     return (
-      <div className="fixed inset-0 z-50 bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
+      <div className="fixed inset-0 z-[10000] bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
         <ColonialVideoFrame>
           <video
             ref={playerRef}
@@ -75,7 +75,7 @@ export default function VideoCentralLayout({ title, subtitle, videos }: Props) {
             controls
             autoPlay
             playsInline
-            className="w-full h-full object-contain"
+            className="w-full h-full object-cover"
             onLoadedMetadata={(event) => {
               const saved = resumeTimes[videoKey(playing)] || 0;
               if (saved > 0 && saved < event.currentTarget.duration - 2) event.currentTarget.currentTime = saved;
@@ -96,7 +96,7 @@ export default function VideoCentralLayout({ title, subtitle, videos }: Props) {
             }}
           />
         </ColonialVideoFrame>
-        <VideoSideActions videoId={`central:${playing.title}`} />
+        <button type="button" aria-label="Fechar vídeo" className="absolute right-4 top-4 z-[80] rounded-full bg-black/60 text-white w-11 h-11 text-2xl" onClick={()=>{savePosition();setPlaying(null)}}>×</button><VideoSideActions videoId={`central:${playing.title}`} title={playing.title} />
       </div>
     );
   }
