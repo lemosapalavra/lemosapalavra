@@ -1,4 +1,4 @@
-import { Download, Printer, Undo2, ImagePlus, RotateCcw, Share2 } from "lucide-react";
+import { Download, Printer, Undo2, Redo2, ImagePlus, RotateCcw, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { saveToMural, loadMural, updateMuralItem } from "@/lib/mural";
@@ -15,7 +15,9 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
   const [dims, setDims] = useState<{ w: number; h: number }>({ w: 800, h: 1000 });
   const [ready, setReady] = useState(false);
   const [zoom, setZoom] = useState(100);
-  const historyRef = useRef<string[]>([]);
+  const historyRef = useRef<ImageData[]>([]);
+  const redoRef = useRef<ImageData[]>([]);
+  const [canRedo,setCanRedo]=useState(false);
   const [canUndo, setCanUndo] = useState(false);
   const storageKey = `lemos_pintura_devo_${id}`;
 
@@ -24,6 +26,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
     let cancelled = false;
     setReady(false);
     historyRef.current = [];
+    redoRef.current=[];setCanRedo(false);setZoom(100);
     setCanUndo(false);
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -92,7 +95,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
     if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
     if (mask[sy * w + sx]) return;
 
-    const before = c.toDataURL("image/webp", 0.85);
+    const before = ctx.getImageData(0,0,w,h);
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
     const [rr, gg, bb] = hexToRgb(color);
@@ -111,27 +114,28 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
     }
     ctx.putImageData(imgData, 0, 0);
     historyRef.current = [...historyRef.current.slice(-9), before];
-    setCanUndo(true);
+    setCanUndo(true);redoRef.current=[];setCanRedo(false);
     save();
     onPaint?.();
   };
 
-  const undo = () => {
-    const previous = historyRef.current.pop();
-    if (!previous) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const img = new Image();
-    img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); save(); };
-    img.src = previous;
-    setCanUndo(historyRef.current.length > 0);
+  const restore = (redo:boolean) => {
+    const c=canvasRef.current,ctx=c?.getContext("2d");
+    if(!c||!ctx)return;
+    const from=redo?redoRef.current:historyRef.current;
+    const to=redo?historyRef.current:redoRef.current;
+    const previous=from.pop();if(!previous)return;
+    to.push(ctx.getImageData(0,0,c.width,c.height));
+    ctx.putImageData(previous,0,0);save();
+    setCanUndo(historyRef.current.length>0);setCanRedo(redoRef.current.length>0);
   };
+  const undo=()=>restore(false);
+  const redo=()=>restore(true);
 
   const reset = () => {
     const c = canvasRef.current;
     const ctx = c?.getContext("2d");
-    if (c && ctx) { ctx.clearRect(0, 0, c.width, c.height); localStorage.removeItem(storageKey); historyRef.current = []; setCanUndo(false); }
+    if (c && ctx) { ctx.clearRect(0, 0, c.width, c.height); localStorage.removeItem(storageKey); historyRef.current = []; redoRef.current=[];setCanRedo(false);setCanUndo(false); }
   };
 
   const exportPainting = (action: "download" | "print" | "mural" | "share" = "mural") => {
@@ -189,7 +193,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
           <button
             key={c}
             title="Pintar com esta cor" aria-label={"Selecionar cor "+c} aria-pressed={color === c}
-            onClick={() => setColor(c)}
+            type="button" onClick={() => setColor(c)}
             className={`w-10 h-10 rounded-full border-2 shadow ${color === c ? "border-amber-900 scale-110" : "border-white"}`}
             style={{ background: c }}
           />
@@ -199,7 +203,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
         {[
           { Icon: Download, label: "Baixar", run: () => exportPainting("download"), disabled: !ready },
           { Icon: Printer, label: "Imprimir", run: () => exportPainting("print"), disabled: !ready },
-          { Icon: Undo2, label: "Desfazer", run: undo, disabled: !ready || !canUndo },
+          ...(!storyMode?[{ Icon: Undo2, label: "Desfazer", run: undo, disabled: !ready || !canUndo }]:[]),
           { Icon: ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
           { Icon: RotateCcw, label: "Recomeçar", run: () => { if (window.confirm("Deseja apagar as cores e recomeçar?")) reset(); }, disabled: !ready },
           ...(storyMode?[{Icon:Share2,label:"Compartilhar",run:()=>exportPainting("share"),disabled:!ready}]:[]),
@@ -210,9 +214,10 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
         <button type="button" aria-label="Diminuir zoom" disabled={zoom<=100} onClick={()=>setZoom(v=>Math.max(100,v-25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">−</button>
         <button type="button" onClick={()=>setZoom(100)} title="Restaurar tamanho" className="min-w-20 rounded-xl bg-amber-100 px-3 py-2 font-bold text-amber-900">{zoom}%</button>
         <button type="button" aria-label="Aumentar zoom" disabled={zoom>=300} onClick={()=>setZoom(v=>Math.min(300,v+25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">+</button>
-        <input type="range" min="100" max="300" step="25" value={zoom} onChange={e=>setZoom(Number(e.target.value))} aria-label="Zoom do desenho" className="w-24 accent-blue-900"/>
         <span className="w-full text-center text-xs text-amber-800">Amplie para pintar detalhes. Deslize pelas barras para ver outras partes.</span>
       </div>
+      <div className="relative min-w-0">
+      {storyMode&&<div className="absolute right-2 top-2 z-20 flex gap-2">{[{Icon:Undo2,label:"Desfazer",run:undo,enabled:canUndo},{Icon:Redo2,label:"Refazer",run:redo,enabled:canRedo}].map(({Icon,label,run,enabled})=><button type="button" key={label} aria-label={label} title={label} disabled={!ready||!enabled} onClick={run} className="rounded-full bg-blue-900 p-3 text-white shadow disabled:opacity-40"><Icon size={22}/></button>)}</div>}
       <div className={storyMode ? "mx-auto w-full overflow-auto border-0 rounded-none bg-transparent" : "mx-auto max-h-[65dvh] w-full overflow-auto rounded-2xl border-2 border-amber-200 bg-white"}>
       <div
         className={storyMode ? "relative overflow-hidden bg-white border-0 rounded-none shadow-none" : "relative overflow-hidden bg-white shadow-inner"}
@@ -238,6 +243,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
             Preparando o desenho…
           </span>
         )}
+      </div>
       </div>
       </div>
     </div>
