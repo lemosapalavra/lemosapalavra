@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Heart, Share2, MessageCircle, AtSign, X } from "lucide-react";
+import { Heart, Share2, MessageCircle, AtSign, X, UserPlus, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 
 interface Props { videoId: string; className?: string; title?: string; }
@@ -12,6 +12,7 @@ const empty = (): Store => ({ liked: false, comments: [] });
 
 export default function VideoSideActions({ videoId, className = "", title }: Props) {
   const [state, setState] = useState<Store>(() => loadAll()[videoId] || empty());
+  const [following,setFollowing]=useState(()=>localStorage.getItem("lemos:following")==="1");
   const [panel, setPanel] = useState<"comment" | "tag" | null>(null);
   const [draft, setDraft] = useState("");
   useEffect(() => { setState(loadAll()[videoId] || empty()); setPanel(null); setDraft(""); }, [videoId]);
@@ -39,6 +40,7 @@ export default function VideoSideActions({ videoId, className = "", title }: Pro
     <button type="button" className={control} aria-label="Gostei" aria-pressed={state.liked} onClick={()=>save({...state, liked:!state.liked})}><span className={circle+" bg-red-600"}><Heart size={20} fill={state.liked?"currentColor":"none"}/></span><span title="Contagem demonstrativa + interações neste aparelho">{count(demo[1]+(state.liked?1:0))}</span></button>
     <button type="button" className={control} aria-label="Comentar" onClick={()=>{setDraft("");setPanel("comment");}}><span className={circle+" bg-blue-600"}><MessageCircle size={20}/></span><span title="Contagem demonstrativa + interações neste aparelho">{count(demo[2]+(state.comments||[]).length)}</span></button>
     <button type="button" className={control} aria-label="Marcar alguém" onClick={()=>{setDraft("");setPanel("tag");}}><span className={circle+" bg-violet-600"}><AtSign size={20}/></span><span title="Contagem demonstrativa + interações neste aparelho">{count(demo[3]+(state.tags||0))}</span></button>
+    <button type="button" className={control} aria-label={following?"Deixar de seguir":"Seguir Lemos a Palavra"} aria-pressed={following} onClick={()=>{const next=!following;setFollowing(next);localStorage.setItem("lemos:following",next?"1":"0");toast.success(next?"Você está seguindo a Lemos a Palavra!":"Você deixou de seguir.");}}><span className={circle+" bg-amber-600"}>{following?<UserCheck size={20}/>:<UserPlus size={20}/>}</span><span>{following?"Seguindo":"Seguir"}</span><span>{count(180+seed%720+(following?1:0))}</span></button>
     <span className="text-[9px] text-white/80">Dados fictícios</span>
     {panel && <section role="dialog" aria-label={panel==="comment"?"Comentários":"Marcar alguém"} className="absolute right-full mr-2 top-1/2 -translate-y-1/2 w-[min(65vw,320px)] max-h-[min(60dvh,320px)] overflow-auto rounded-xl bg-white text-amber-950 p-3 shadow-xl">
       <div className="flex justify-between items-center gap-2 mb-2"><strong>{panel==="comment"?"Comentários":"Marcar alguém"}</strong><button type="button" aria-label="Fechar" onClick={()=>setPanel(null)}><X size={20}/></button></div>
