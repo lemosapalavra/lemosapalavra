@@ -685,9 +685,7 @@ export default function LemosPlay() {
           ref={playerContainerRef}
           className="fixed inset-0 z-[10000] bg-black flex flex-col"
         >
-          <button onClick={() => { setProgress(loadProgress()); setPlaying(null); }} className="absolute top-4 right-4 z-30 w-12 h-12 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur flex items-center justify-center text-white" title="Fechar">
-            <X className="w-6 h-6" />
-          </button>
+          
 
           {/* Video stage — leaves room for the suggestions strip below */}
           <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center">
@@ -739,7 +737,7 @@ export default function LemosPlay() {
               </div>
             )}
 
-            <VideoActionsColumn videoId={`lemosplay:${playing.id}`} title={playing.title} />
+            <VideoActionsColumn videoId={`lemosplay:${playing.id}`} title={playing.title} src={playing.src} onClose={()=>{setProgress(loadProgress());setPlaying(null)}} />
             
             {nextInGroup && (
               <button
