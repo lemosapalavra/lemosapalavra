@@ -90,7 +90,7 @@ export default function Louvores() {
     const media = normalizeVideo(playing.src || "", true);
     return (
       <div className="fixed inset-0 z-[10000] bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
-        <VideoSideActions videoId={`ouca:${playing.id}`} title={playing.title} />
+        <VideoSideActions videoId={`ouca:${playing.id}`} title={playing.title} src={playing.src} onClose={()=>setPlaying(null)} />
         {playing.src ? (
           <div className="absolute inset-0 w-full h-full bg-black">{media.kind === "mp4" ? <video src={playing.src} poster={playing.poster} className="w-full h-full bg-black object-cover" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="metadata" onEnded={() => completeVideo(playing, playingCategory)} /> : <iframe ref={playerFrame} src={media.embedUrl} title={playing.title} className="w-full h-full bg-black" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}</div>
         ) : (
