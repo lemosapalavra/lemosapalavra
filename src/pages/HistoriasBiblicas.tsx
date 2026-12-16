@@ -26,15 +26,14 @@ function StoryButtonArt({index,title,completed}:{index:number;title:string;compl
        const sw=x1-x0+1,sh=y1-y0+1;
        const out=document.createElement("canvas");out.width=1000;out.height=500;
        const oc=out.getContext("2d");if(!oc)return;
-       const scale=Math.min(980/sw,480/sh);
-       const dw=sw*scale,dh=sh*scale;
-       oc.drawImage(input,x0,y0,sw,sh,(1000-dw)/2,(500-dh)/2,dw,dh);
+       // Todos os botões ocupam exatamente a mesma área visível.
+       oc.drawImage(input,x0,y0,sw,sh,10,10,980,480);
        if(!cancelled)setSrc(out.toDataURL("image/webp",0.95));
      }catch{if(!cancelled)setSrc(banner(index));}
    };
    img.src=banner(index);return()=>{cancelled=true;};
  },[index]);
- return <img src={src} alt={title} className="block w-full h-full object-contain object-center" style={{filter:completed?"grayscale(1)":"none"}}/>;
+ return <img src={src} alt={title} className="block w-full h-full object-fill object-center" style={{filter:completed?"grayscale(1)":"none"}}/>;
 }
 
 export default function HistoriasBiblicas(){
