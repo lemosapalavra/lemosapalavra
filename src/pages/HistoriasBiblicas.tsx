@@ -13,6 +13,8 @@ export default function HistoriasBiblicas(){
  const opened=selected!==null&&Number.isInteger(selected)&&selected>=0&&selected<stories.length?selected:null;
  const [completed,setCompleted]=useState(()=>stories.map((_,i)=>hasClaimed(rewardKeyFor(i))));
  useEffect(()=>{const sync=()=>setCompleted(stories.map((_,i)=>hasClaimed(rewardKeyFor(i))));sync();window.addEventListener("lemos:coins",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("lemos:coins",sync);window.removeEventListener("storage",sync);};},[opened]);
+ const carouselRef=useRef<HTMLDivElement>(null);
+ const move=(dir:number)=>{const el=carouselRef.current;const item=el?.firstElementChild;if(el&&item)el.scrollBy({left:dir*(item.getBoundingClientRect().width+8),behavior:"smooth"});};
  const audioRef=useRef<HTMLAudioElement|null>(null);
  const open=(i:number)=>{
    audioRef.current?.pause();
@@ -25,7 +27,7 @@ export default function HistoriasBiblicas(){
  useEffect(()=>()=>{audioRef.current?.pause();},[]);
  useEffect(()=>{const back=(e:Event)=>{if(opened!==null){e.preventDefault();setParams({}, {replace:true})}};window.addEventListener("lemos:back",back);return()=>window.removeEventListener("lemos:back",back)},[opened,setParams]);
  return <main className="fixed inset-x-0 top-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 overflow-y-auto bg-[#241238] text-white">
- {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-4xl min-w-0 px-3 pt-20 pb-24"><div className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3">{stories.map((story,i)=><button key={i} onClick={()=>open(i)} className="shrink-0 w-[calc(50%-4px)] sm:w-[calc(33.333%-6px)] aspect-[2/1] snap-start border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(i+1)+": "+story.title+(completed[i]?" (concluída)":"")}><img src={banner(i)} alt={stories[i].title} className="block w-full h-full object-contain object-center" style={{filter:completed[i]?"grayscale(1)":"none"}}/></button>)}</div></div></div>: <StoryPage key={opened} index={opened} initialAudio={audioRef.current}/>}
+ {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-4xl min-w-0 px-3 pt-20 pb-12"><div className="flex items-center gap-1"><button type="button" aria-label="História anterior" onClick={()=>move(-1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">‹</button><div ref={carouselRef} className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3">{stories.map((story,i)=><button key={i} onClick={()=>open(i)} className="shrink-0 w-[calc(50%-4px)] sm:w-[calc(33.333%-6px)] aspect-[2/1] snap-start border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(i+1)+": "+story.title+(completed[i]?" (concluída)":"")}><img src={banner(i)} alt={stories[i].title} className="block w-full h-full object-contain object-center" style={{filter:completed[i]?"grayscale(1)":"none"}}/></button>)}</div><button type="button" aria-label="Próxima história" onClick={()=>move(1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">›</button></div></div></div>: <StoryPage key={opened} index={opened} initialAudio={audioRef.current}/>}
  </main>
 }
 function StoryPage({index,initialAudio}:{index:number;initialAudio:HTMLAudioElement|null}){
@@ -33,6 +35,15 @@ function StoryPage({index,initialAudio}:{index:number;initialAudio:HTMLAudioElem
  const [seconds,setSeconds]=useState(0),[fills,setFills]=useState(0),[audioError,setAudioError]=useState(false),[error,setError]=useState(false),[finished,setFinished]=useState(()=>hasClaimed(rewardKeyFor(index)));
  const narration=useRef<HTMLAudioElement|null>(null);
  const [paused,setPaused]=useState(false);
+ const [activeWord,setActiveWord]=useState(-1);
+ const wordRef=useRef<HTMLSpanElement|null>(null);
+ const tokens=story.text.split(/(\s+)/);
+ const count=tokens.filter(t=>t.trim()).length;
+ useEffect(()=>{
+   const timer=window.setInterval(()=>{const a=narration.current;setActiveWord(a&&!a.paused&&Number.isFinite(a.duration)&&a.duration>0?Math.min(count-1,Math.floor(a.currentTime/a.duration*count)):-1);},80);
+   return()=>clearInterval(timer);
+ },[count]);
+ useEffect(()=>{if(activeWord>=0){const el=wordRef.current;if(el){const rect=el.getBoundingClientRect();if(rect.top<90||rect.bottom>window.innerHeight-110)el.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}}},[activeWord]);
  useEffect(()=>{
    const audio=initialAudio||new Audio("/historias-biblicas/historia-"+String(index+1).padStart(2,"0")+".mp3");
    narration.current=audio;
@@ -50,7 +61,7 @@ function StoryPage({index,initialAudio}:{index:number;initialAudio:HTMLAudioElem
  return <article className="mx-auto min-h-full w-full max-w-xl space-y-4 px-4 pb-28 pt-20 sm:pt-24" style={{background:"linear-gradient(180deg,#34234d,#55436e 30%,#6b597f 40%,#83728f 50%,#a99ab5 100%)"}}>
  <header className="mx-auto w-full border-0 bg-transparent p-0 shadow-none rounded-none"><img src={banner(index)} alt={story.title} className="block w-full h-auto object-contain"/><h1 className="sr-only">{story.title}</h1><p className="mt-2 text-center font-bold text-amber-100">{story.verse}</p></header>
  <div className="flex justify-end">{audioError?<span className="text-xs">Narração indisponível.</span>:<button type="button" className="bg-transparent text-white p-2 text-xl" aria-label={paused?"Reproduzir narração":"Pausar narração"} onClick={()=>{const audio=narration.current;if(!audio)return;if(audio.paused){void audio.play().then(()=>setPaused(false)).catch(()=>setPaused(true));}else{audio.pause();setPaused(true);}}}>{paused?"🔊":"⏸"}</button>}</div>
- <section className="rounded-2xl bg-white/95 p-5 text-lg leading-relaxed text-violet-950"><p className="whitespace-pre-line">{story.text}</p><p className="mt-4 rounded-xl bg-amber-100 p-3 font-bold text-amber-950">{story.lesson}</p></section>
+ <section className="rounded-2xl bg-white/95 p-5 text-lg leading-relaxed text-violet-950"><style>{`@keyframes storyWordJump{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-5px) scale(1.16)}100%{transform:translateY(-2px) scale(1.08)}} .story-word-active{display:inline-block;color:#b45309;font-weight:700;text-shadow:0 0 8px #ffdc73;animation:storyWordJump .35s ease-out both}@media(prefers-reduced-motion:reduce){.story-word-active{animation:none}}`}</style><p className="whitespace-pre-line">{(()=>{let n=-1;return tokens.map((token,j)=>{if(!token.trim())return token;const active=++n===activeWord;return <span key={j} ref={active?wordRef:undefined} className={active?"story-word-active":undefined}>{token}</span>})})()}</p><p className="mt-4 rounded-xl bg-amber-100 p-3 font-bold text-amber-950">{story.lesson}</p></section>
  <section><h2 className="text-center text-2xl font-black text-white">Vamos colorir?</h2>{error?<p role="alert">Não foi possível carregar o desenho original.</p>:<ColoringCanvas image={drawing(index)} title={story.title} id={"historia-original-v2-"+index} storyMode onPaint={()=>setFills(n=>n+1)}/>}</section>
  <p role="status" className="rounded-xl bg-violet-950/80 p-3 text-center text-sm">{finished?"✓ Atividade premiada": "Leia e pinte o desenho para ganhar 5 moedinhas!"}</p>
  </article>
