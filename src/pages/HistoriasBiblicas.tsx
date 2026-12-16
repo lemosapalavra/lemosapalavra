@@ -6,6 +6,37 @@ const stories=[{"title":"A Criação do Mundo","verse":"Gênesis 1–2","text":"
 const rewardKeyFor=(i:number)=>"activity:story:"+(i<2?"2026-12-15":"2026-12-16")+":"+i;
 const drawing=(i:number)=>i===0?"/historias-biblicas/colorir-historia-01.png?v=cc33d4bb":i===1?"/historias-biblicas/colorir-historia-02.webp?v=f4327207":"/historias-biblicas/colorir-historia-"+String(i+1).padStart(2,"0")+".webp";
 const banner=(i:number)=>"/historias-biblicas/botao-historia-"+String(i+1).padStart(2,"0")+".webp";
+
+// Normaliza a área visível da arte, sem alterar o arquivo original.
+function StoryButtonArt({index,title,completed}:{index:number;title:string;completed:boolean}){
+ const [src,setSrc]=useState(()=>banner(index));
+ useEffect(()=>{
+   let cancelled=false;
+   const img=new Image();
+   img.onload=()=>{
+     if(cancelled)return;
+     try{
+       const input=document.createElement("canvas");input.width=img.naturalWidth;input.height=img.naturalHeight;
+       const ctx=input.getContext("2d");if(!ctx)return;
+       ctx.drawImage(img,0,0);
+       const {width:w,height:h}=input;const data=ctx.getImageData(0,0,w,h).data;
+       let x0=w,y0=h,x1=-1,y1=-1;
+       for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(data[(y*w+x)*4+3]>32){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}}
+       if(x1<x0||y1<y0)return;
+       const sw=x1-x0+1,sh=y1-y0+1;
+       const out=document.createElement("canvas");out.width=1000;out.height=500;
+       const oc=out.getContext("2d");if(!oc)return;
+       const scale=Math.min(980/sw,480/sh);
+       const dw=sw*scale,dh=sh*scale;
+       oc.drawImage(input,x0,y0,sw,sh,(1000-dw)/2,(500-dh)/2,dw,dh);
+       if(!cancelled)setSrc(out.toDataURL("image/webp",0.95));
+     }catch{if(!cancelled)setSrc(banner(index));}
+   };
+   img.src=banner(index);return()=>{cancelled=true;};
+ },[index]);
+ return <img src={src} alt={title} className="block w-full h-full object-contain object-center" style={{filter:completed?"grayscale(1)":"none"}}/>;
+}
+
 export default function HistoriasBiblicas(){
  const [params,setParams]=useSearchParams();
  const raw=params.get("historia");
@@ -27,7 +58,7 @@ export default function HistoriasBiblicas(){
  useEffect(()=>()=>{audioRef.current?.pause();},[]);
  useEffect(()=>{const back=(e:Event)=>{if(opened!==null){e.preventDefault();setParams({}, {replace:true})}};window.addEventListener("lemos:back",back);return()=>window.removeEventListener("lemos:back",back)},[opened,setParams]);
  return <main className="fixed inset-x-0 top-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 overflow-y-auto bg-[#241238] text-white">
- {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-4xl min-w-0 px-3 pt-20 pb-12"><div className="flex items-center gap-1"><button type="button" aria-label="História anterior" onClick={()=>move(-1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">‹</button><div ref={carouselRef} className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3">{stories.map((story,i)=><button key={i} onClick={()=>open(i)} className="shrink-0 w-[calc(50%-4px)] sm:w-[calc(33.333%-6px)] aspect-[2/1] snap-start border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(i+1)+": "+story.title+(completed[i]?" (concluída)":"")}><img src={banner(i)} alt={stories[i].title} className="block w-full h-full object-contain object-center" style={{filter:completed[i]?"grayscale(1)":"none"}}/></button>)}</div><button type="button" aria-label="Próxima história" onClick={()=>move(1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">›</button></div></div></div>: <StoryPage key={opened} index={opened} initialAudio={audioRef.current}/>}
+ {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-4xl min-w-0 px-3 pt-20 pb-12"><div className="flex items-center gap-1"><button type="button" aria-label="História anterior" onClick={()=>move(-1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">‹</button><div ref={carouselRef} className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3">{stories.map((story,i)=><button key={i} onClick={()=>open(i)} className="shrink-0 w-[calc(50%-4px)] sm:w-[calc(33.333%-6px)] aspect-[2/1] snap-start border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(i+1)+": "+story.title+(completed[i]?" (concluída)":"")}><StoryButtonArt index={i} title={story.title} completed={completed[i]}/></button>)}</div><button type="button" aria-label="Próxima história" onClick={()=>move(1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">›</button></div></div></div>: <StoryPage key={opened} index={opened} initialAudio={audioRef.current}/>}
  </main>
 }
 function StoryPage({index,initialAudio}:{index:number;initialAudio:HTMLAudioElement|null}){
