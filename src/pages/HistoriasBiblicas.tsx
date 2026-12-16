@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect,useState,useRef } from "react";
 import { awardProgress,hasClaimed } from "@/hooks/useCoins";
 import ColoringCanvas from "@/components/DevotionalColoring";
@@ -43,7 +44,10 @@ export default function HistoriasBiblicas(){
  const opened=selected!==null&&Number.isInteger(selected)&&selected>=0&&selected<stories.length?selected:null;
  const [completed,setCompleted]=useState(()=>stories.map((_,i)=>hasClaimed(rewardKeyFor(i))));
  useEffect(()=>{const sync=()=>setCompleted(stories.map((_,i)=>hasClaimed(rewardKeyFor(i))));sync();window.addEventListener("lemos:coins",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("lemos:coins",sync);window.removeEventListener("storage",sync);};},[opened]);
+ const [seen,setSeen]=useState(()=>stories.map((_,i)=>localStorage.getItem("lemos:story:seen:"+i)==="1"||hasClaimed(rewardKeyFor(i))));
+ useEffect(()=>{const sync=()=>setSeen(stories.map((_,i)=>localStorage.getItem("lemos:story:seen:"+i)==="1"||hasClaimed(rewardKeyFor(i))));window.addEventListener("lemos:story:seen",sync);sync();return()=>window.removeEventListener("lemos:story:seen",sync)},[opened]);
  const carouselRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>{const el=carouselRef.current;if(!el)return;const sync=()=>{const item=el.querySelector("[data-story-art]");if(item)el.parentElement?.style.setProperty("--story-height",item.getBoundingClientRect().height+"px")};const observer=new ResizeObserver(sync);observer.observe(el);sync();return()=>observer.disconnect()},[opened]);
  const move=(dir:number)=>{const el=carouselRef.current;const item=el?.firstElementChild;if(el&&item)el.scrollBy({left:dir*(item.getBoundingClientRect().width+8),behavior:"smooth"});};
  const audioRef=useRef<HTMLAudioElement|null>(null);
  const open=(i:number)=>{
@@ -57,7 +61,7 @@ export default function HistoriasBiblicas(){
  useEffect(()=>()=>{audioRef.current?.pause();},[]);
  useEffect(()=>{const back=(e:Event)=>{if(opened!==null){e.preventDefault();setParams({}, {replace:true})}};window.addEventListener("lemos:back",back);return()=>window.removeEventListener("lemos:back",back)},[opened,setParams]);
  return <main className="fixed inset-x-0 top-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 overflow-y-auto bg-[#241238] text-white">
- {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-4xl min-w-0 px-3 pt-20 pb-12"><div className="flex items-center gap-1"><button type="button" aria-label="História anterior" onClick={()=>move(-1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">‹</button><div ref={carouselRef} className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3">{stories.map((story,i)=><button key={i} onClick={()=>open(i)} className="shrink-0 w-[calc(50%-4px)] sm:w-[calc(33.333%-6px)] aspect-[2/1] snap-start border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(i+1)+": "+story.title+(completed[i]?" (concluída)":"")}><StoryButtonArt index={i} title={story.title} completed={completed[i]}/></button>)}</div><button type="button" aria-label="Próxima história" onClick={()=>move(1)} className="shrink-0 rounded-full bg-blue-900/90 w-9 h-9 text-2xl">›</button></div></div></div>: <StoryPage key={opened} index={opened} initialAudio={audioRef.current}/>}
+ {opened===null?<div className="relative isolate flex min-h-full flex-col justify-end"><img src="/Lemos-fundo-9x16.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center"/><div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/65 to-transparent"/><div className="relative mx-auto w-full max-w-4xl min-w-0 px-3 pt-20 pb-12"><div className="flex items-start gap-1"><button type="button" aria-label="História anterior" onClick={()=>move(-1)} className="shrink-0 w-9 sm:w-12 h-[var(--story-height)] rounded-xl border-2 border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 text-amber-100 shadow-md flex items-center justify-center active:scale-95"><ChevronLeft size={28}/></button><div ref={carouselRef} className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3">{stories.map((story,i)=><button key={i} onClick={()=>open(i)} className="shrink-0 w-[calc(50%-4px)] sm:w-[calc(33.333%-6px)] snap-start border-0 bg-transparent p-0 shadow-none rounded-none transition-transform active:scale-95" aria-label={"História "+(i+1)+": "+story.title+(completed[i]?" (concluída)":"")}><div data-story-art className="aspect-[2/1]"><StoryButtonArt index={i} title={story.title} completed={completed[i]}/></div><span className="block h-5 text-center text-xs font-bold text-amber-100">{seen[i]?"✓ Já Visto":""}</span></button>)}</div><button type="button" aria-label="Próxima história" onClick={()=>move(1)} className="shrink-0 w-9 sm:w-12 h-[var(--story-height)] rounded-xl border-2 border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 text-amber-100 shadow-md flex items-center justify-center active:scale-95"><ChevronRight size={28}/></button></div></div></div>: <StoryPage key={opened} index={opened} initialAudio={audioRef.current}/>}
  </main>
 }
 function StoryPage({index,initialAudio}:{index:number;initialAudio:HTMLAudioElement|null}){
@@ -68,16 +72,19 @@ function StoryPage({index,initialAudio}:{index:number;initialAudio:HTMLAudioElem
  const [activeWord,setActiveWord]=useState(-1);
  const wordRef=useRef<HTMLSpanElement|null>(null);
  const tokens=story.text.split(/(\s+)/);
- const count=tokens.filter(t=>t.trim()).length;
+ const words=tokens.filter(t=>t.trim());
+ const count=words.length;
+ const weights=words.map(w=>Math.max(1,w.replace(/[^\p{L}\p{N}]/gu,"").length/4)+(/[.!?]$/.test(w)?1.2:/[,;:]$/.test(w)?0.45:0));
+ const totalWeight=weights.reduce((a,b)=>a+b,0);
  useEffect(()=>{
-   const timer=window.setInterval(()=>{const a=narration.current;setActiveWord(a&&!a.paused&&Number.isFinite(a.duration)&&a.duration>0?Math.min(count-1,Math.floor(a.currentTime/a.duration*count)):-1);},80);
+   const timer=window.setInterval(()=>{const a=narration.current;setActiveWord(a&&!a.paused&&Number.isFinite(a.duration)&&a.duration>0?(()=>{let remaining=a.currentTime/a.duration*totalWeight;let i=0;while(i<count-1&&remaining>=weights[i])remaining-=weights[i++];return i})():-1);},40);
    return()=>clearInterval(timer);
- },[count]);
- useEffect(()=>{if(activeWord>=0){const el=wordRef.current;if(el){const rect=el.getBoundingClientRect();if(rect.top<90||rect.bottom>window.innerHeight-110)el.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}}},[activeWord]);
+ },[index,count,totalWeight]);
+ useEffect(()=>{if(activeWord>=0){const el=wordRef.current;if(el){const rect=el.getBoundingClientRect();if(rect.top<90||rect.bottom>window.innerHeight-110)el.scrollIntoView({block:"center",behavior:"auto"});}}},[activeWord]);
  useEffect(()=>{
    const audio=initialAudio||new Audio("/historias-biblicas/historia-"+String(index+1).padStart(2,"0")+".mp3");
    narration.current=audio;
-   const ended=()=>{setSeconds(s=>Math.max(s,30));setPaused(true)};
+   const ended=()=>{localStorage.setItem("lemos:story:seen:"+index,"1");window.dispatchEvent(new Event("lemos:story:seen"));setSeconds(s=>Math.max(s,30));setPaused(true)};
    const failed=()=>{setAudioError(true);setPaused(true)};
    audio.addEventListener("ended",ended);audio.addEventListener("error",failed);
    void audio.play().then(()=>setPaused(false)).catch(()=>setPaused(true));
