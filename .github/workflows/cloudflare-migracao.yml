@@ -22,6 +22,10 @@ jobs:
         run: |
           node scripts/cloudflare-media-manifest.mjs > /tmp/lemos-media-manifest.json
           node -e 'const {objects,references,bytes,over25MiB}=require("/tmp/lemos-media-manifest.json");console.log({objects,references,bytes,over25MiB})'
+      - name: Verificar origem da mídia pública (amostra)
+        run: |
+          node -e 'const fs=require("node:fs"); const m=JSON.parse(fs.readFileSync("/tmp/lemos-media-manifest.json")); const types=[...new Set(m.media.map(x=>x.contentType))]; const sample=types.map(t=>m.media.filter(x=>x.contentType===t).sort((a,b)=>b.size-a.size)[0]); fs.writeFileSync("/tmp/lemos-media-sample.json",JSON.stringify({objects:sample.length,media:sample}))'
+          node scripts/cloudflare-media-transfer.mjs /tmp/lemos-media-sample.json --check
       - name: Sintaxe Worker
         run: node --check cloudflare/worker.mjs
       - name: Instalar dependências
