@@ -26,7 +26,7 @@ export default {
     if (!head) return new Response("Mídia não encontrada", { status: 404, headers: { "Cache-Control": "no-store" } });
     const headers = metadata(head);
     const ifNoneMatch = request.headers.get("If-None-Match");
-    if (ifNoneMatch && (ifNoneMatch.trim() === "*" || ifNoneMatch.split(",").some(value => value.trim().replace(/^W\\//, "") === head.httpEtag))) {
+    if (ifNoneMatch && (ifNoneMatch.trim() === "*" || ifNoneMatch.split(",").some(value => (value.trim().startsWith("W/") ? value.trim().slice(2) : value.trim()) === head.httpEtag))) {
       return new Response(null, { status: 304, headers });
     }
     if (request.method === "HEAD") {
