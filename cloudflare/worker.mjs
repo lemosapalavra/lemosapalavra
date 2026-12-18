@@ -14,6 +14,17 @@ function metadata(object) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/migration/health") {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+      // Verifica o binding sem listar ou expor os objetos privados da conta.
+      try {
+        if (!env.MEDIA) throw new Error("missing binding");
+        await env.MEDIA.head("__l5e/assets-v1/__migration_health_check__");
+        return Response.json({ worker: "ready", r2: "connected" }, { headers: { "Cache-Control": "no-store" } });
+      } catch {
+        return Response.json({ worker: "ready", r2: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      }
+    }
     if (!url.pathname.startsWith(prefix)) return env.ASSETS.fetch(request);
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Método não permitido", { status: 405, headers: { Allow: "GET, HEAD" } });
@@ -21,6 +32,7 @@ export default {
     // Não redireciona para a Lovable nem devolve HTML no lugar de um vídeo.
     if (!env.MEDIA) return new Response("Mídia aguardando migração", { status: 503, headers: { "Cache-Control": "no-store" } });
     // Chaves armazenadas com o caminho URL (sem barra inicial), sem decodificar.
+    // Somente o prefixo de mídias públicas do inventário; nunca image/ ou video/ privados.
     const key = url.pathname.slice(1);
     const head = await env.MEDIA.head(key);
     if (!head) return new Response("Mídia não encontrada", { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -34,24 +46,33 @@ export default {
       return new Response(null, { headers });
     }
     const ifRange = request.headers.get("If-Range");
-    const rangeHeaders = !ifRange || ifRange === head.httpEtag ? request.headers : undefined;
-    let object;
-    try {
-      object = await env.MEDIA.get(key, { range: rangeHeaders });
-    } catch (error) {
-      if (error instanceof Error && error.message.endsWith("(10039)")) {
+    const rangeHeader = (!ifRange || ifRange === head.httpEtag) ? request.headers.get("Range") : null;
+    let offset, length;
+    if (rangeHeader) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+      const bad = () => {
         headers.set("Content-Range", `bytes */${head.size}`);
         return new Response(null, { status: 416, headers });
+      };
+      if (!match || (!match[1] && !match[2]) || !head.size) return bad();
+      if (match[1]) {
+        offset = Number(match[1]);
+        const end = match[2] ? Number(match[2]) : head.size - 1;
+        if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(end) || offset >= head.size || end < offset) return bad();
+        length = Math.min(end, head.size - 1) - offset + 1;
+      } else {
+        const suffix = Number(match[2]);
+        if (!Number.isSafeInteger(suffix) || suffix <= 0) return bad();
+        length = Math.min(suffix, head.size);
+        offset = head.size - length;
       }
-      throw error;
     }
+    const object = await env.MEDIA.get(key, rangeHeader ? { range: { offset, length } } : undefined);
     if (!object) return new Response("Mídia não encontrada", { status: 404, headers: { "Cache-Control": "no-store" } });
     const responseHeaders = metadata(object);
-    const range = object.range;
-    if (rangeHeaders?.has("Range") && range && typeof range.offset === "number" &&
-      typeof range.length === "number" && range.length > 0 && range.length < object.size) {
-      responseHeaders.set("Content-Range", `bytes ${range.offset}-${range.offset + range.length - 1}/${object.size}`);
-      responseHeaders.set("Content-Length", String(range.length));
+    if (rangeHeader) {
+      responseHeaders.set("Content-Range", `bytes ${offset}-${offset + length - 1}/${object.size}`);
+      responseHeaders.set("Content-Length", String(length));
       return new Response(object.body, { status: 206, headers: responseHeaders });
     }
     responseHeaders.set("Content-Length", String(object.size));

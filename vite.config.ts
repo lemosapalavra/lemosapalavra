@@ -4,7 +4,16 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+  if (mode === "cloudflare") {
+    if (process.env.VITE_SUPABASE_URL !== "https://udkxoenyxfkintinfdxp.supabase.co") {
+      throw new Error("Configure VITE_SUPABASE_URL com o projeto Supabase independente da Lemos.");
+    }
+    if (!process.env.VITE_SUPABASE_PUBLISHABLE_KEY || !process.env.VITE_SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")) {
+      throw new Error("Configure VITE_SUPABASE_PUBLISHABLE_KEY com a chave publishable (sb_publishable_) do novo Supabase. Nunca utilize a service_role.");
+    }
+  }
+  return ({
   server: {
     host: "::",
     port: 8080,
@@ -22,4 +31,5 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: {
     include: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query"],
   },
-}));
+});
+});

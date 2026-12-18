@@ -1,5 +1,5 @@
 # Configuração inicial isolada: não vincula o domínio de produção.
-name = "lemos-a-palavra"
+name = "lemosapalavra"
 compatibility_date = "2026-12-17"
 main = "cloudflare/worker.mjs"
 workers_dev = true
@@ -8,9 +8,9 @@ workers_dev = true
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/__l5e/assets-v1/*"]
+run_worker_first = ["/__l5e/assets-v1/*", "/api/migration/health"]
 
-# Ativar somente após criar e preencher o bucket dedicado:
-# [[r2_buckets]]
-# binding = "MEDIA"
-# bucket_name = "lemos-a-palavra-media"
+# O bucket existe no painel da Cloudflare. Não expõe o bucket publicamente.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lemos-play-videos"

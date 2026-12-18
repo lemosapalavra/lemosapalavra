@@ -14,7 +14,8 @@ export default function AuthCallback() {
         const code = url.searchParams.get("code");
         const tokenHash = url.searchParams.get("token_hash");
         const type = url.searchParams.get("type");
-        const errorDescription = url.searchParams.get("error_description");
+        const hashParams = new URLSearchParams(url.hash.slice(1));
+        const errorDescription = url.searchParams.get("error_description") || hashParams.get("error_description");
         if (errorDescription) throw new Error(errorDescription);
         if (code) {
           const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);

@@ -15,7 +15,7 @@ if (!manifestPath || !["--check", "--copy"].includes(mode)) {
 }
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const origin = "https://lemosapalavra.live";
-const bucket = "lemos-a-palavra-media";
+const bucket = "lemos-play-videos";
 const media = manifest.media;
 if (!Array.isArray(media) || media.length !== manifest.objects) throw Error("Inventário inválido");
 for (const item of media) {
