@@ -47,8 +47,8 @@ async function head(x) {
 function matches(meta,x) {
   return meta && meta.ContentLength===x.size && meta.ContentType?.split(";")[0].toLowerCase()===x.contentType.toLowerCase();
 }
-async function download(x,path) {
-  const r = await fetch(origin+x.url,{method:"GET",redirect:"error",headers:{"Accept-Encoding":"identity"},signal:AbortSignal.timeout(180000)});
+async function downloadOnce(x,path) {
+  const r = await fetch(origin+x.url,{method:"GET",redirect:"error",headers:{"Accept-Encoding":"identity","Cache-Control":"no-cache"},signal:AbortSignal.timeout(180000)});
   const type = r.headers.get("Content-Type")?.split(";")[0].toLowerCase();
   const size = r.headers.get("Content-Length");
   if(r.status!==200 || !r.body || (type!==x.contentType.toLowerCase() && type!=="application/octet-stream") || (size!==null && Number(size)!==x.size)) {
@@ -58,6 +58,16 @@ async function download(x,path) {
   if((await stat(path)).size!==x.size) throw Error("Tamanho baixado incorreto");
   const hash=createHash("md5"); for await(const chunk of createReadStream(path)) hash.update(chunk);
   return hash.digest("base64");
+}
+async function download(x,path) {
+  for(let attempt=1;attempt<=3;attempt++) {
+    try { return await downloadOnce(x,path); }
+    catch(e) {
+      if(attempt===3 || !(/HTTP (?:429|500|502|503|504)\b/.test(e.message) || /fetch failed|timeout|aborted/i.test(e.message))) throw e;
+      console.log("Nova tentativa de download ("+attempt+"/3): "+x.key);
+      await new Promise(r=>setTimeout(r,attempt*5000));
+    }
+  }
 }
 const media = mode === "--probe" ? [...new Set(manifest.media.map(x=>x.contentType))].map(t=>manifest.media.filter(x=>x.contentType===t).sort((a,b)=>a.size-b.size)[0]) : manifest.media;
 let next=0, ok=0, failed=0, imported=0, existing=0;

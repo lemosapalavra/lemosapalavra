@@ -72,7 +72,8 @@ jobs:
           AWS_EC2_METADATA_DISABLED: 'true'
         run: |
           aws --version
-          node scripts/cloudflare-r2-transfer.mjs /tmp/lemos-media-manifest.json --copy
+          node -e 'const fs=require("node:fs");const m=JSON.parse(fs.readFileSync("/tmp/lemos-media-manifest.json"));const keys=JSON.parse(fs.readFileSync("scripts/cloudflare-r2-retry.json"));const wanted=new Set(keys);const missing=m.media.filter(x=>wanted.has(x.key));if(missing.length!==keys.length)throw Error("Inventário divergente");const media=[...new Map([m.media[0],...missing].map(x=>[x.key,x])).values()];fs.writeFileSync("/tmp/lemos-media-retry.json",JSON.stringify({objects:media.length,media}));console.log("Objetos a conferir:",media.length);'
+          node scripts/cloudflare-r2-transfer.mjs /tmp/lemos-media-retry.json --copy
       - name: Verificação final de todos os objetos via Worker
-        if: ${{ contains(github.event.head_commit.message, '[copiar-r2]') }}
+        if: ${{ always() && contains(github.event.head_commit.message, '[copiar-r2]') }}
         run: node scripts/cloudflare-media-verify.mjs /tmp/lemos-media-manifest.json
