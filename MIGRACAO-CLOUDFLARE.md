@@ -15,15 +15,16 @@ Esta branch não altera o domínio oficial nem os dados da Lovable.
 - [x] Configurar a branch de produção do Worker `migracao-cloudflare`, os dois comandos de build/deploy e as duas variáveis do Supabase (confirmado no painel).
 - [x] Confirmar que o novo commit dispara o build do Worker e que a publicação aparece como Ready.
 - [x] Acessar o endpoint de saúde; aguardar `worker: ready` e `r2: connected`.
-- [ ] Validar a transferência de mídias, OAuth, funções e dados antes de alterar o domínio oficial.
+- [x] Login Google validado pelo administrador no endereço de teste.
+- [ ] Validar a transferência de mídias, funções e dados antes de alterar o domínio oficial.
 
 ## Transferência dos arquivos públicos Lovable
 O inventário identifica 565 descritores, aproximadamente 2,71 GB. Não inclui os uploads privados do Supabase; esses precisam ser tratados separadamente com autorização e URLs válidas.
-O script baixa somente as URLs públicas do site atual, valida tipo e tamanho e envia pelo Wrangler para o prefixo `__l5e/assets-v1/` do R2. Não apague os arquivos originais. 
-- A cópia temporária usa o binding R2 já configurado, sem nenhuma credencial adicional. Somente URLs do inventário público, no host de preview e com validação de tamanho e tipo, são aceitas. A rota não importa arquivos privados; desativar a cópia após verificação completa e antes do corte DNS.
-- Quando autorizado, um commit na branch contendo `[copiar-midias]` dispara a cópia na Action. Sem esse marcador ela só valida.
-- Alternativa local, com Node 22, Wrangler autenticado e acesso ao repositório: `node scripts/cloudflare-media-manifest.mjs > media-manifest.json` e `node scripts/cloudflare-media-transfer.mjs media-manifest.json --copy`.
-- Verificar: `node scripts/cloudflare-media-verify.mjs media-manifest.json`.
+A tentativa de cópia por fetch no Worker falhou ao acessar a origem. O Worker agora serve somente objetos já existentes; não aceita uploads públicos.
+- O novo script `scripts/cloudflare-r2-transfer.mjs` usa o cliente S3 (AWS CLI), restrito ao bucket `lemos-play-videos`, e valida tipo/tamanho e Content-MD5. Não sobrescreve objetos nem acessa os prefixos privados.
+- Criar credencial R2 temporária do tipo Object Read & Write com escopo exclusivo neste bucket, e configurar somente em GitHub Actions Secrets: LEMOS_R2_ENDPOINT, LEMOS_R2_ACCESS_KEY_ID e LEMOS_R2_SECRET_ACCESS_KEY. Revogar após a migração e remover os segredos do GitHub.
+- Um commit explícito `[diagnosticar-r2]` testa o download de uma amostra sem chaves. `[copiar-r2]` testa a amostra, transfere e confere todos pelo Worker. Sem esses marcadores, só roda a verificação de compilação.
+- Não apagar a origem nem alterar DNS antes da confirmação completa.
 
 ## Supabase e autenticação
 - Configurar provedor Google OAuth no novo projeto e o redirect URI em Google Cloud: `https://udkxoenyxfkintinfdxp.supabase.co/auth/v1/callback`.

@@ -47,11 +47,11 @@ jobs:
           node --input-type=module -e 'import {readdir,stat} from "node:fs/promises";import {join} from "node:path";let count=0;async function scan(dir){for(const e of await readdir(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())await scan(p);else if(e.isFile()){count++;if((await stat(p)).size>25*1024*1024)throw Error("Arquivo excede 25 MiB: "+p)}}}await scan("dist");if(count>20000)throw Error("Arquivos excedem limite Workers Free");console.log("Arquivos estáticos:",count);'
 
   copiar:
-    # A transferência só roda quando solicitada expressamente por um commit de migração.
-    if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[copiar-midias]') || contains(github.event.head_commit.message, '[diagnosticar-midias]')) }}
+    # Apenas solicitações explícitas de migração na branch isolada.
+    if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[copiar-r2]') || contains(github.event.head_commit.message, '[diagnosticar-r2]')) }}
     needs: verificar
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,17 +59,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Copiar e conferir mídias públicas via Worker isolado
-        if: ${{ contains(github.event.head_commit.message, '[copiar-midias]') }}
+      - name: Gerar inventário
+        run: node scripts/cloudflare-media-manifest.mjs > /tmp/lemos-media-manifest.json
+      - name: Testar download da origem sem credenciais
+        run: node scripts/cloudflare-r2-transfer.mjs /tmp/lemos-media-manifest.json --probe
+      - name: Copiar objetos públicos com credenciais limitadas ao R2
+        if: ${{ contains(github.event.head_commit.message, '[copiar-r2]') }}
+        env:
+          R2_ENDPOINT: ${{ secrets.LEMOS_R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.LEMOS_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.LEMOS_R2_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
         run: |
-          node scripts/cloudflare-media-manifest.mjs > /tmp/lemos-media-manifest.json
-          node scripts/cloudflare-media-populate.mjs /tmp/lemos-media-manifest.json
-      - name: Diagnóstico de uma amostra de mídias
-        if: ${{ contains(github.event.head_commit.message, '[diagnosticar-midias]') }}
-        run: |
-          node scripts/cloudflare-media-manifest.mjs > /tmp/lemos-media-manifest.json
-          node -e 'const fs=require("node:fs"); const m=JSON.parse(fs.readFileSync("/tmp/lemos-media-manifest.json")); const types=[...new Set(m.media.map(x=>x.contentType))]; const sample=types.map(t=>m.media.filter(x=>x.contentType===t).sort((a,b)=>a.size-b.size)[0]); console.log(sample.map(x=>({size:x.size,contentType:x.contentType}))); fs.writeFileSync("/tmp/lemos-media-sample.json",JSON.stringify({objects:sample.length,media:sample}))'
-          node scripts/cloudflare-media-populate.mjs /tmp/lemos-media-sample.json
-      - name: Verificação final de todos os objetos no R2
-        if: ${{ contains(github.event.head_commit.message, '[copiar-midias]') }}
+          aws --version
+          node scripts/cloudflare-r2-transfer.mjs /tmp/lemos-media-manifest.json --copy
+      - name: Verificação final de todos os objetos via Worker
+        if: ${{ contains(github.event.head_commit.message, '[copiar-r2]') }}
         run: node scripts/cloudflare-media-verify.mjs /tmp/lemos-media-manifest.json

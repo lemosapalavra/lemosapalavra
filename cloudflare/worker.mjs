@@ -1,6 +1,3 @@
-import publicMedia from "./media-manifest.generated.mjs";
-import { PREVIEW, copyPublicMedia } from "./public-media-copy.mjs";
-const knownMedia = new Map(publicMedia.map(item => [item.url, item]));
 const prefix = "/__l5e/assets-v1/";
 
 function metadata(object) {
@@ -23,7 +20,7 @@ export default {
       try {
         if (!env.MEDIA) throw new Error("missing binding");
         await env.MEDIA.head("__l5e/assets-v1/__migration_health_check__");
-        return Response.json({ worker: "ready", r2: "connected", migration: "public-media-copy-v2" }, { headers: { "Cache-Control": "no-store" } });
+        return Response.json({ worker: "ready", r2: "connected", migration: "r2-direct-v1" }, { headers: { "Cache-Control": "no-store" } });
       } catch {
         return Response.json({ worker: "ready", r2: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
       }
@@ -37,22 +34,7 @@ export default {
     // Chaves armazenadas com o caminho URL (sem barra inicial), sem decodificar.
     // Somente o prefixo de mídias públicas do inventário; nunca image/ ou video/ privados.
     const key = url.pathname.slice(1);
-    let head = await env.MEDIA.head(key);
-    // Only a GET for a public, inventoried object on the temporary preview can fill the cache.
-    // No private object routes, uploads, or arbitrary URLs are accepted.
-    if (!head && request.method === "GET" && url.hostname === PREVIEW &&
-        url.searchParams.get("__lemos_migrate") === "1" && request.headers.get("Range") === "bytes=0-0") {
-      const item = knownMedia.get(url.pathname);
-      if (item) {
-        try { head = await copyPublicMedia(env.MEDIA, item); }
-        catch (error) {
-          console.error("Public media copy failed", item.key, error instanceof Error ? error.message : "unknown error");
-          const diagnostic = error instanceof Error ? error.message : "unknown error";
-          const safe = /^(Source does not match inventory: status=\d{3} type=[A-Za-z0-9+./_-]+ length=(?:\d+|missing)|Source request failed|Invalid public media descriptor|Object not verified)$/.test(diagnostic) ? diagnostic : "R2 stream/write error";
-          return new Response(safe, { status: 502, headers: { "Cache-Control": "no-store" } });
-        }
-      }
-    }
+    const head = await env.MEDIA.head(key);
     if (!head) return new Response("Mídia não encontrada", { status: 404, headers: { "Cache-Control": "no-store" } });
     const headers = metadata(head);
     const ifNoneMatch = request.headers.get("If-None-Match");
