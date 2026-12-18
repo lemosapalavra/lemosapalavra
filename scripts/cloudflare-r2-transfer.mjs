@@ -62,8 +62,8 @@ async function download(x,path) {
 const media = mode === "--probe" ? [...new Set(manifest.media.map(x=>x.contentType))].map(t=>manifest.media.filter(x=>x.contentType===t).sort((a,b)=>a.size-b.size)[0]) : manifest.media;
 let next=0, ok=0, failed=0, imported=0, existing=0;
 const dir=await mkdtemp(join(tmpdir(),"lemos-r2-"));
-async function run() {
-  for(;;) {
+async function run(limit=Infinity) {
+  for(let count=0;count<limit;count++) {
     const index=next++; if(index>=media.length) return;
     const x=media[index], path=join(dir,"asset-"+index);
     try {
@@ -91,7 +91,14 @@ async function run() {
     } finally { await rm(path,{force:true}); }
   }
 }
-try { await Promise.all(Array.from({length:3},run)); }
+try {
+  if(mode==="--copy") {
+    await run(1);
+    if(failed) throw Error("Primeiro objeto não confirmou a credencial ou a cópia; execução interrompida antes do restante");
+    console.log("Primeiro objeto confirmado; iniciando a transferência restante.");
+  }
+  await Promise.all(Array.from({length:3},()=>run()));
+}
 finally { await rm(dir,{recursive:true,force:true}); }
 console.log({mode,ok,imported,existing,failed,total:media.length,maxBytes:Math.max(...manifest.media.map(x=>x.size))});
 if(failed || ok!==media.length) process.exitCode=1;
