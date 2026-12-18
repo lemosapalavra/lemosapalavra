@@ -16,13 +16,14 @@ export async function copyPublicMedia(bucket, item, sourceFetch = fetch, makeStr
   }
   const source = new URL(item.url, SOURCE);
   if (source.origin !== SOURCE || source.pathname !== item.url || source.search || source.hash) throw new Error("Invalid media URL");
-  const response = await sourceFetch(source.toString(), { method: "GET", redirect: "error",
-    headers: { "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(120000) });
+  let response;
+  try { response = await sourceFetch(source.toString(), { method: "GET", redirect: "error",
+    headers: { "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(120000) }); } catch { throw new Error("Source request failed"); }
   if (response.status !== 200 || !response.body ||
       !mediaTypeMatches(item.contentType, response.headers.get("Content-Type")) ||
       (response.headers.has("Content-Length") && Number(response.headers.get("Content-Length")) !== item.size)) {
     await response.body?.cancel();
-    throw new Error("Source does not match inventory");
+    throw new Error("Source does not match inventory: status=" + response.status + " type=" + (response.headers.get("Content-Type")?.split(";")[0] || "missing") + " length=" + (response.headers.get("Content-Length") || "missing"));
   }
   // Native FixedLengthStream rejects incomplete/oversized responses and avoids buffering videos.
   const stream = makeStream(item.size);

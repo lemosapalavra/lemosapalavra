@@ -14,7 +14,7 @@ const env = {ASSETS:{fetch:async()=>new Response("SPA")}, MEDIA:{
 const req = (pathname, options={}) => worker.fetch(new Request(base+pathname, options),env);
 test("SPA, health, dados privados fora da rota de mídia",async()=>{
   assert.equal(await (await req("/auth/callback")).text(),"SPA");
-  assert.deepEqual(await (await req("/api/migration/health")).json(),{worker:"ready",r2:"connected",migration:"public-media-copy-v1"});
+  assert.deepEqual(await (await req("/api/migration/health")).json(),{worker:"ready",r2:"connected",migration:"public-media-copy-v2"});
   assert.equal(await (await req("/image/private.png")).text(),"SPA");
 });
 test("arquivo completo e HEAD",async()=>{

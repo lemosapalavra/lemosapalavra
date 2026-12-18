@@ -9,7 +9,7 @@ while(Date.now()<deadline){
   try {
     const response=await fetch(origin+"/api/migration/health",{redirect:"error",signal:AbortSignal.timeout(10000)});
     const json=await response.json();
-    if(response.ok&&json.r2==="connected"&&json.migration==="public-media-copy-v1"){available=true;break;}
+    if(response.ok&&json.r2==="connected"&&json.migration==="public-media-copy-v2"){available=true;break;}
   } catch {}
   await sleep(5000);
 }
@@ -22,7 +22,7 @@ async function warm(x){
   const head=()=>fetch(url,{method:"HEAD",redirect:"error",signal:AbortSignal.timeout(30000)});
   if(matches(await head(),x))return;
   const response=await fetch(url+"?__lemos_migrate=1",{headers:{Range:"bytes=0-0"},redirect:"error",signal:AbortSignal.timeout(135000)});
-  if(response.status!==206 || response.headers.get("content-range")!=="bytes 0-0/"+x.size){await response.body?.cancel();throw Error("Cópia HTTP "+response.status);}
+  if(response.status!==206 || response.headers.get("content-range")!=="bytes 0-0/"+x.size){const reason = response.status === 502 ? (await response.text()).slice(0,180) : ""; await response.body?.cancel().catch(()=>{});throw Error("Cópia HTTP "+response.status+" "+reason);}
   await response.arrayBuffer();
   if(!matches(await head(),x))throw Error("Objeto não confirmado");
 }

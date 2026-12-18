@@ -23,7 +23,7 @@ export default {
       try {
         if (!env.MEDIA) throw new Error("missing binding");
         await env.MEDIA.head("__l5e/assets-v1/__migration_health_check__");
-        return Response.json({ worker: "ready", r2: "connected", migration: "public-media-copy-v1" }, { headers: { "Cache-Control": "no-store" } });
+        return Response.json({ worker: "ready", r2: "connected", migration: "public-media-copy-v2" }, { headers: { "Cache-Control": "no-store" } });
       } catch {
         return Response.json({ worker: "ready", r2: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
       }
@@ -47,7 +47,9 @@ export default {
         try { head = await copyPublicMedia(env.MEDIA, item); }
         catch (error) {
           console.error("Public media copy failed", item.key, error instanceof Error ? error.message : "unknown error");
-          return new Response("Falha ao copiar mídia pública", { status: 502, headers: { "Cache-Control": "no-store" } });
+          const diagnostic = error instanceof Error ? error.message : "unknown error";
+          const safe = /^(Source does not match inventory: status=\d{3} type=[A-Za-z0-9+./_-]+ length=(?:\d+|missing)|Source request failed|Invalid public media descriptor|Object not verified)$/.test(diagnostic) ? diagnostic : "R2 stream/write error";
+          return new Response(safe, { status: 502, headers: { "Cache-Control": "no-store" } });
         }
       }
     }
