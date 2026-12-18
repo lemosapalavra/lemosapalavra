@@ -1,6 +1,13 @@
-project_id = "ptwzwxymilyjscddsaym"
+project_id = "udkxoenyxfkintinfdxp"
+
 [functions.phone-auth]
 verify_jwt = true
 
 [functions.award-quiz-points]
+verify_jwt = true
+
+[functions.award-activity-points]
+verify_jwt = true
+
+[functions.admin-delete-user]
 verify_jwt = true

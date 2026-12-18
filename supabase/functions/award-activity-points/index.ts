@@ -1,5 +1,5 @@
 import { issueChallenge, verifyChallenge } from "../_shared/gameChallenge.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.110.8";
 
 import { verifyActivity } from "../_shared/activityExperience.ts";
 // Never trust a browser-supplied score, user id or point amount.

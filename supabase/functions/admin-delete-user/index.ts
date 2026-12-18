@@ -1,5 +1,5 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2.110.8";
+import { corsHeaders } from "npm:@supabase/supabase-js@2.110.8/cors";
 import { z } from "npm:zod@3.25.76";
 
 const OWNER_EMAIL = "marcelloborbas@gmail.com";
