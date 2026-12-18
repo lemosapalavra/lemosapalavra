@@ -13,14 +13,14 @@ Esta branch não altera o domínio oficial nem os dados da Lovable.
 
 ## Checklist de publicação (18/12/2026)
 - [x] Configurar a branch de produção do Worker `migracao-cloudflare`, os dois comandos de build/deploy e as duas variáveis do Supabase (confirmado no painel).
-- [ ] Confirmar que o novo commit dispara o build do Worker e que a publicação aparece como Ready.
-- [ ] Acessar o endpoint de saúde; aguardar `worker: ready` e `r2: connected`.
+- [x] Confirmar que o novo commit dispara o build do Worker e que a publicação aparece como Ready.
+- [x] Acessar o endpoint de saúde; aguardar `worker: ready` e `r2: connected`.
 - [ ] Validar a transferência de mídias, OAuth, funções e dados antes de alterar o domínio oficial.
 
 ## Transferência dos arquivos públicos Lovable
 O inventário identifica 565 descritores, aproximadamente 2,71 GB. Não inclui os uploads privados do Supabase; esses precisam ser tratados separadamente com autorização e URLs válidas.
 O script baixa somente as URLs públicas do site atual, valida tipo e tamanho e envia pelo Wrangler para o prefixo `__l5e/assets-v1/` do R2. Não apague os arquivos originais. 
-- Configure no GitHub Environment `migracao-lemos` os secrets `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_R2_API_TOKEN` (token limitado a R2 Edit da conta correta). Não compartilhe tokens no código.
+- A cópia temporária usa o binding R2 já configurado, sem nenhuma credencial adicional. Somente URLs do inventário público, no host de preview e com validação de tamanho e tipo, são aceitas. A rota não importa arquivos privados; desativar a cópia após verificação completa e antes do corte DNS.
 - Quando autorizado, um commit na branch contendo `[copiar-midias]` dispara a cópia na Action. Sem esse marcador ela só valida.
 - Alternativa local, com Node 22, Wrangler autenticado e acesso ao repositório: `node scripts/cloudflare-media-manifest.mjs > media-manifest.json` e `node scripts/cloudflare-media-transfer.mjs media-manifest.json --copy`.
 - Verificar: `node scripts/cloudflare-media-verify.mjs media-manifest.json`.

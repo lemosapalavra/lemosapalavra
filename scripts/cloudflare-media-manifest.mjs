@@ -34,10 +34,13 @@ async function visit(dir) {
 }
 await visit(".");
 const objects = [...assets.values()].sort((a, b) => a.key.localeCompare(b.key));
-console.log(JSON.stringify({
+const inventory = {
   objects: objects.length,
   references: objects.reduce((total, object) => total + object.references.length, 0),
   bytes: objects.reduce((total, object) => total + object.size, 0),
   over25MiB: objects.filter(object => object.size > 25 * 1024 * 1024).length,
   media: objects,
-}, null, 2));
+};
+if (process.argv.includes('--worker-module')) {
+  console.log('export default ' + JSON.stringify(inventory.media.map(({url,key,size,contentType})=>({url,key,size,contentType}))) + ';');
+} else console.log(JSON.stringify(inventory,null,2));

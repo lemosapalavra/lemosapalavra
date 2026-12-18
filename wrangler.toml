@@ -4,6 +4,9 @@ compatibility_date = "2026-12-17"
 main = "cloudflare/worker.mjs"
 workers_dev = true
 
+[build]
+command = "node scripts/cloudflare-media-manifest.mjs --worker-module > cloudflare/media-manifest.generated.mjs"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
