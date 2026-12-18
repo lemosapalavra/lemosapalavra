@@ -11,6 +11,12 @@ Esta branch não altera o domínio oficial nem os dados da Lovable.
 - A configuração Wrangler vincula o bucket existente `lemos-play-videos`, com binding `MEDIA`. Não habilite acesso público ao bucket.
 - Validar em `https://lemosapalavra.marcelloborbas.workers.dev/api/migration/health`.
 
+## Checklist de publicação (18/12/2026)
+- [x] Configurar a branch de produção do Worker `migracao-cloudflare`, os dois comandos de build/deploy e as duas variáveis do Supabase (confirmado no painel).
+- [ ] Confirmar que o novo commit dispara o build do Worker e que a publicação aparece como Ready.
+- [ ] Acessar o endpoint de saúde; aguardar `worker: ready` e `r2: connected`.
+- [ ] Validar a transferência de mídias, OAuth, funções e dados antes de alterar o domínio oficial.
+
 ## Transferência dos arquivos públicos Lovable
 O inventário identifica 565 descritores, aproximadamente 2,71 GB. Não inclui os uploads privados do Supabase; esses precisam ser tratados separadamente com autorização e URLs válidas.
 O script baixa somente as URLs públicas do site atual, valida tipo e tamanho e envia pelo Wrangler para o prefixo `__l5e/assets-v1/` do R2. Não apague os arquivos originais. 
