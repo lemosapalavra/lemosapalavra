@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useIconVisible } from "@/lib/iconVisibility";
-const DedicatoriaModal = lazy(() => import("@/components/DedicatoriaModal"));
 import EventBannerPlane from "@/components/EventBannerPlane";
 
 const homeIcons = [
@@ -13,7 +14,7 @@ const homeIcons = [
 
 export default function Index() {
   const navigate = useNavigate();
-  const [dedicatoriaOpen, setDedicatoriaOpen] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const dedicatoryVisible = useIconVisible("dedicatoria");
 
   return (
@@ -37,14 +38,34 @@ export default function Index() {
       </section>
 
       {dedicatoryVisible && (
-        <button type="button" onClick={() => setDedicatoriaOpen(true)} aria-label="Abrir Dedicatória" title="Dedicatória"
+        <Dialog.Root onOpenChange={() => setVideoError(false)}>
+          <Dialog.Trigger asChild>
+            <button type="button" aria-label="Assistir Nossa História" title="Nossa História"
           className="lemos-home-dedication transition-transform duration-200 hover:scale-110 active:scale-95"
           style={{ position: "absolute", right: 8, bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", zIndex: 90, width: 80, height: 80, padding: 0, background: "transparent", border: 0, cursor: "pointer", filter: "drop-shadow(0 0 22px #ffdb58) drop-shadow(0 0 12px #fff2a3)" }}>
           <img src="/images/nossa-historia.webp" alt="Nossa História — Um Testemunho de Fé" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-        </button>
+            </button>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-[10000] bg-black" />
+            <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[10001] flex flex-col bg-black text-white" style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)", paddingLeft: "env(safe-area-inset-left, 0px)", paddingRight: "env(safe-area-inset-right, 0px)" }}>
+              <header className="flex shrink-0 items-center justify-between gap-3 px-4 py-2">
+                <Dialog.Title className="text-lg font-semibold text-amber-300">Nossa História — Um Testemunho de Fé</Dialog.Title>
+                <Dialog.Close asChild>
+                  <button type="button" aria-label="Fechar vídeo" title="Fechar vídeo" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-amber-300 text-amber-300 hover:bg-amber-300/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200">
+                    <X className="h-6 w-6" aria-hidden="true" />
+                  </button>
+                </Dialog.Close>
+              </header>
+              <div className="relative flex min-h-0 flex-1 items-center justify-center">
+                <video className="h-full w-full object-contain" style={{ maxHeight: "100%", maxWidth: "100%" }} src="/institucional/Nossa%20Hist%C3%B3ria.mp4" poster="/institucional/capa-nossa-historia.webp" controls autoPlay playsInline preload="metadata" onError={() => setVideoError(true)} aria-label="Nossa História — vídeo institucional" />
+                {videoError && <p role="alert" className="absolute inset-x-4 top-1/2 rounded-lg bg-black/90 p-4 text-center">Não foi possível reproduzir o vídeo. Feche e tente novamente.</p>}
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       )}
       <EventBannerPlane showInvitation />
-      {dedicatoriaOpen && <Suspense fallback={null}><DedicatoriaModal open={dedicatoriaOpen} onOpenChange={setDedicatoriaOpen} /></Suspense>}
       <style>{`
         @keyframes lemosPlaneInvitationGlow { 0%,100% { box-shadow: 0 0 7px #ffd45b; } 50% { box-shadow: 0 0 18px #ffd700, 0 0 6px #fff4b0; } }
         .lemos-plane-invitation span { animation: lemosPlaneInvitationGlow 2s ease-in-out infinite; }
