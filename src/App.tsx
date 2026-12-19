@@ -15,7 +15,6 @@ import LemosBottomNav from "@/components/LemosBottomNav";
 const Index = lazy(() => import("./pages/Index.tsx"));
 import { useAnalyticsTracker } from "@/hooks/useAnalyticsTracker";
 import { supabase } from "@/integrations/supabase/client";
-import { needsGlobalLogout, markGlobalLogoutDone, clearLocalSession } from "@/lib/sessionReset";
 import { startAutoUpdate } from "@/lib/autoUpdate";
 import { startAutoTitles } from "@/lib/autoTitles";
 
@@ -107,15 +106,8 @@ const AuthBootstrap = () => {
   // devices and reloads instead of having to re-register every time.
   useEffect(() => {
     let cancelled = false;
-    // Reinício global: desloga todo mundo uma única vez quando a "época"
-    // de sessão muda (ver src/lib/sessionReset.ts).
-    if (needsGlobalLogout()) {
-      markGlobalLogoutDone();
-      clearLocalSession();
-      supabase.auth.signOut().catch(() => {});
-      window.dispatchEvent(new Event("lemos_admin_change"));
-    }
-
+    // Não revogue uma sessão recém-autenticada ao abrir um navegador ou domínio novo.
+    // A rotina de reinício global de agosto de 2026 não se aplica ao login atual.
     let generation = 0;
     let pending: ReturnType<typeof setTimeout> | undefined;
     const hydrate = async (version: number, userId: string, email: string | null, metadata: Record<string, any> = {}) => {
@@ -180,13 +172,16 @@ const RequireEntry = () => {
 
   useEffect(() => {
     let cancelled = false;
-    const check = async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!cancelled) setState(data.session?.user ? "ok" : "denied");
-    };
-    void check();
+    let authEventReceived = false;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
       if (!cancelled) setState(session?.user ? "ok" : "denied");
+    });
+    // Não permita que a resposta atrasada de getSession sobrescreva um evento de login.
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!cancelled && !authEventReceived) setState(data.session?.user ? "ok" : "denied");
+    }).catch(() => {
+      if (!cancelled && !authEventReceived) setState("denied");
     });
     return () => {
       cancelled = true;
