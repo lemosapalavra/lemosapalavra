@@ -12,6 +12,7 @@ import InstallShortcut from "@/components/InstallShortcut";
 /** Acesso da família por Google ou link de e-mail. */
 export default function Login() {
   const [busy, setBusy] = useState<"google" | "email" | null>(null);
+  const busyRef = useRef<"google" | "email" | null>(null);
   const [pressed, setPressed] = useState<"google" | null>(null);
   const [emailLoginOpen, setEmailLoginOpen] = useState(false);
   const [emailAddress, setEmailAddress] = useState("");
@@ -38,21 +39,29 @@ export default function Login() {
     void audio.play().catch(() => { if (audioRef.current === audio) { audioRef.current = null; setSpeaking(false); toast({ title: "Toque novamente para ouvir a LIA." }); } });
   };
   const navigate = useNavigate();
-  const [checkingSession, setCheckingSession] = useState(true);
-
   useEffect(() => {
     let active = true;
-    const timeout = window.setTimeout(() => { if (active) setCheckingSession(false); }, 12000);
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      window.clearTimeout(timeout);
-      if (data.session?.user) navigate("/", { replace: true });
-      else setCheckingSession(false);
-    }).catch(() => { if (active) setCheckingSession(false); });
+    let authEventReceived = false;
+    const resumeIfAuthenticated = (hasUser: boolean) => {
+      if (active && hasUser && !busyRef.current) navigate("/", { replace: true });
+    };
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active && session?.user) navigate("/", { replace: true });
+      authEventReceived = true;
+      resumeIfAuthenticated(Boolean(session?.user));
     });
-    return () => { active = false; window.clearTimeout(timeout); listener.subscription.unsubscribe(); };
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!authEventReceived) resumeIfAuthenticated(Boolean(data.session?.user));
+    }).catch(() => { /* O usuário ainda pode iniciar o login imediatamente. */ });
+    // O botão volta a funcionar caso o usuário retorne do Google sem concluir.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        busyRef.current = null;
+        setBusy(null);
+        setPressed(null);
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => { active = false; listener.subscription.unsubscribe(); window.removeEventListener("pageshow", onPageShow); };
   }, [navigate]);
 
   const playTap = () => {
@@ -81,37 +90,42 @@ export default function Login() {
   };
 
   const enterWithGoogle = async () => {
-    if (busy) return;
+    if (busyRef.current) return;
+    busyRef.current = "google";
+    setBusy("google");
     playTap();
     animateTap("google");
-    setBusy("google");
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin + "/auth/callback" },
+        options: { redirectTo: window.location.origin + "/auth/callback", skipBrowserRedirect: true },
       });
       if (error) throw error;
+      if (!data.url) throw new Error("O Google não retornou um endereço de acesso.");
+      // Uma única navegação explícita, sem desbloquear o botão antes do redirecionamento.
+      window.location.assign(data.url);
     } catch (error) {
+      busyRef.current = null;
+      setBusy(null);
       toast({
         title: "Não foi possível entrar com Google",
         description: error instanceof Error ? error.message : "Tente novamente.",
         variant: "destructive",
       });
-    } finally {
-      setBusy(null);
     }
   };
 
 
   const enterWithEmail = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy) return;
+    if (busyRef.current) return;
     const email = emailAddress.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast({ title: "Informe um e-mail válido", variant: "destructive" });
       return;
     }
     playTap();
+    busyRef.current = "email";
     setBusy("email");
     try {
       const { error } = await supabase.auth.signInWithOtp({
@@ -124,21 +138,22 @@ export default function Login() {
     } catch (error) {
       toast({ title: "Não foi possível enviar o link", description: error instanceof Error ? error.message : "Tente novamente.", variant: "destructive" });
     } finally {
+      busyRef.current = null;
       setBusy(null);
     }
   };
 
   return (
-    <main className="fixed inset-0 w-full overflow-y-auto bg-[var(--lemos-scenery-base)]" aria-label="Entrar no Lemos a Palavra">
-      <div className="relative mx-auto min-h-[100dvh] w-full max-w-[720px] overflow-hidden">
+    <main className="lemos-login-page fixed inset-0 w-full overflow-x-hidden overflow-y-auto bg-[var(--lemos-scenery-base)]" aria-label="Entrar no Lemos a Palavra">
+      <div className="lemos-login-frame relative mx-auto min-h-[100dvh] w-full max-w-[720px] overflow-hidden">
         <img
           src={loginBackground}
           alt="Imagem de boas-vindas da página de login do Lemos a Palavra"
           className="absolute inset-0 h-full w-full object-cover object-center"
           style={{ opacity: 1, maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.7) 25%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.4) 100%)", WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.7) 25%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.4) 100%)" }}
         />
-        <div className="relative z-10 flex min-h-[100dvh] flex-col items-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="flex-1 min-h-[8vh]" />
+        <div className="lemos-login-content relative z-10 flex min-h-[100dvh] flex-col items-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="lemos-login-spacer flex-1 min-h-[8vh]" />
           <style>{`
             @keyframes loginIconFloat { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255,255,255,.3)); } 50% { transform: scale(1.12); filter: drop-shadow(0 0 18px rgba(255,215,70,.9)); } }
             @keyframes loginIconGlow { 0%,100% { opacity: 1; } 50% { opacity: .96; } }
@@ -157,14 +172,15 @@ export default function Login() {
           <section className="relative z-20 mt-auto flex w-full max-w-[520px] flex-col items-center" aria-label="Escolha como entrar e conheça a LIA">
             {/* Ícones individuais visíveis, acima da LIA, sem sobreposição. */}
             <div className="relative z-30 mb-3 flex w-full items-center justify-center gap-7 sm:gap-10">
-              <button type="button" disabled={busy !== null || checkingSession} onClick={() => void enterWithGoogle()} aria-label="Entrar com Google" title="Entrar com Google" className="group relative flex h-[clamp(78px,24vw,112px)] w-[clamp(78px,24vw,112px)] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 disabled:opacity-60">
-                <img src={googleIcon} alt="Google" className="login-motion google-login-floating h-full w-full object-contain drop-shadow-[0_0_18px_rgba(255,215,60,.95)] group-hover:brightness-125" />
+              <button type="button" disabled={busy !== null} onClick={() => void enterWithGoogle()} aria-busy={busy === "google"} aria-label="Entrar com Google" title="Entrar com Google" className="lemos-login-provider group relative flex h-[clamp(78px,24vw,112px)] w-[clamp(78px,24vw,112px)] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 disabled:opacity-60">
+                <img src={googleIcon} alt="Google" draggable={false} className={`pointer-events-none login-motion ${pressed === "google" ? "google-login-pressed" : "google-login-floating"} h-full w-full object-contain drop-shadow-[0_0_18px_rgba(255,215,60,.95)] group-hover:brightness-125`} />
               </button>
-              <button type="button" disabled={busy !== null || checkingSession} onClick={() => { playTap(); setEmailLoginOpen(value => !value); }} aria-label="Entrar por e-mail" title="Entrar por e-mail" className="group relative flex h-[clamp(78px,24vw,112px)] w-[clamp(78px,24vw,112px)] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 disabled:opacity-60">
-                <img src={emailIcon} alt="E-mail" className="login-motion google-login-floating h-full w-full object-contain drop-shadow-[0_0_18px_rgba(255,215,60,.95)] group-hover:brightness-125" style={{ animationDelay: ".7s" }} />
+              <button type="button" disabled={busy !== null} onClick={() => { playTap(); setEmailLoginOpen(value => !value); }} aria-label="Entrar por e-mail" title="Entrar por e-mail" className="lemos-login-provider group relative flex h-[clamp(78px,24vw,112px)] w-[clamp(78px,24vw,112px)] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 disabled:opacity-60">
+                <img src={emailIcon} alt="E-mail" draggable={false} className="pointer-events-none login-motion google-login-floating h-full w-full object-contain drop-shadow-[0_0_18px_rgba(255,215,60,.95)] group-hover:brightness-125" style={{ animationDelay: ".7s" }} />
               </button>
             </div>
-            <button type="button" onClick={() => { playTap(); setLiaOpen(true); if (!speaking && !audioRef.current) toggleSpeech(); }} aria-label="Conversar com a LIA — Posso Ajudar?" title="Posso Ajudar?" className="group relative mt-3 w-[min(62vw,245px)] border-0 bg-transparent p-0">
+            {busy === "google" && <p role="status" className="absolute bottom-full mb-2 rounded-full bg-amber-50/95 px-3 py-1 text-center text-sm font-bold text-amber-950">Abrindo Google...</p>}
+            <button type="button" onClick={() => { playTap(); setLiaOpen(true); if (!speaking && !audioRef.current) toggleSpeech(); }} aria-label="Conversar com a LIA — Posso Ajudar?" title="Posso Ajudar?" className="lemos-login-lia group relative mt-3 w-[min(62vw,245px)] border-0 bg-transparent p-0">
               <img src={liaIcon} alt="LIA — Posso Ajudar?" className="login-artwork-float login-motion h-auto w-full object-contain drop-shadow-[0_0_10px_rgba(255,215,75,.5)] group-hover:brightness-110" />
             </button>
             {emailLoginOpen && (
@@ -176,7 +192,7 @@ export default function Login() {
               </form>
             )}
             {liaOpen && (
-              <div role="dialog" aria-label="Ajuda da LIA no login" className="fixed bottom-[calc(245px+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(280px+env(safe-area-inset-bottom,0px))] left-1/2 z-50 w-[min(340px,92vw)] -translate-x-1/2 rounded-[20px] border-[3px] border-amber-400 bg-white p-3 text-slate-900 shadow-[0_0_14px_rgba(255,200,35,.8)]">
+              <div role="dialog" aria-label="Ajuda da LIA no login" className="lemos-login-help fixed bottom-[calc(245px+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(280px+env(safe-area-inset-bottom,0px))] left-1/2 z-50 w-[min(340px,92vw)] -translate-x-1/2 rounded-[20px] border-[3px] border-amber-400 bg-white p-3 text-slate-900 shadow-[0_0_14px_rgba(255,200,35,.8)]">
                 <div aria-hidden="true" className="pointer-events-none absolute -bottom-[13px] left-[22%] h-[23px] w-[23px] rotate-45 border-b-[3px] border-r-[3px] border-amber-400 bg-white" />
                 <div className="relative flex items-start gap-2">
                   <div className="min-w-0 flex-1">

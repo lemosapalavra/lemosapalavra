@@ -49,6 +49,8 @@ async function clearCaches() {
 
 /** Não interrompe o usuário: vídeo/áudio tocando, tela cheia ou modal aberto. */
 function isBusy(): boolean {
+  // Nunca recarregue durante um fluxo de acesso ou retorno de autenticação.
+  if (/^\/(?:login(?:-sms)?|auth\/callback)\/?$/.test(window.location.pathname)) return true;
   if (document.fullscreenElement || document.querySelector('[role="dialog"][aria-modal="true"]')) return true;
   const media = Array.from(document.querySelectorAll<HTMLMediaElement>("video, audio"));
   if (media.some((m) => !m.paused && !m.ended)) return true;
@@ -75,6 +77,7 @@ async function checkForUpdate() {
   sessionStorage.setItem(RELOAD_FLAG, String(Date.now()));
 
   await clearCaches();
+  if (isBusy() || isTabHidden()) { sessionStorage.removeItem(RELOAD_FLAG); return; }
   window.location.reload();
 }
 

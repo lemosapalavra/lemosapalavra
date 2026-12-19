@@ -30,7 +30,7 @@ export default function Index() {
       <h1 className="sr-only">Lemos a Palavra — página inicial</h1>
 
       {/* Botões verdadeiros, separados da imagem e acima do fundo. */}
-      <section aria-label="Escolha sua atividade" style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>
+      <section className="lemos-home-activity-stage" aria-label="Escolha sua atividade" style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>
         {homeIcons.map(({ label, src, route, x, y }, index) => (
           <button key={label} type="button" onClick={() => navigate(route)}
             aria-label={`Abrir ${label}`} title={`Abrir ${label}`}

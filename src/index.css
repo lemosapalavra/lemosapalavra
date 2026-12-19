@@ -380,3 +380,29 @@ body:has(.lemos-home-viewport) #root, body:has(#aprenda-novo) #root { width:100%
   outline: 3px solid #ffdc71;
   outline-offset: 2px;
 }
+
+
+/* Responsividade das telas de acesso e navegação principal. */
+.lemos-login-provider {
+  width: clamp(72px, min(24vw, 17dvh), 112px);
+  height: clamp(72px, min(24vw, 17dvh), 112px);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lemos-login-provider:focus-visible { outline: 3px solid #ffdc71; outline-offset: 3px; }
+.lemos-login-lia { width: min(62vw, 245px, 35dvh); touch-action: manipulation; }
+body:has(.lemos-login-page), body:has(.lemos-home-viewport) { padding-bottom: 0 !important; }
+html:has(.lemos-home-viewport), body:has(.lemos-home-viewport) { overflow: hidden; }
+@media (min-width: 768px) and (orientation: landscape) {
+  .lemos-login-frame { max-width: min(720px, max(380px, 75dvh)); }
+  .lemos-home-activity-stage { width: min(100%, max(360px, 72dvh)); margin-inline: auto; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .lemos-login-frame { max-width: min(100%, 480px); }
+  .lemos-login-content { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .lemos-login-spacer { min-height: 0; }
+  .lemos-login-provider { width: clamp(56px, 17dvh, 86px); height: clamp(56px, 17dvh, 86px); }
+  .lemos-login-lia { width: min(45vw, 37dvh, 174px); margin-top: 0; }
+  .lemos-login-help { bottom: max(12px, env(safe-area-inset-bottom)); max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .lemos-home-activity-stage { width: min(100%, 440px); margin-inline: auto; }
+}

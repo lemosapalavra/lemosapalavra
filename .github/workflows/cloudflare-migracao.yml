@@ -32,6 +32,8 @@ jobs:
           node --test cloudflare/worker.test.mjs cloudflare/public-media-copy.test.mjs
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
+      - name: Testar primeiro clique do Google com autenticação simulada
+        run: npx vitest run src/test/loginFirstClick.test.tsx
       - name: Compilar sem credenciais de produção
         env:
           VITE_SUPABASE_URL: https://ci-local.supabase.co
