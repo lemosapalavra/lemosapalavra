@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import VideoCloseButton from "@/components/VideoCloseButton";
 import { useNavigate } from "react-router-dom";
 import { useIconVisible } from "@/lib/iconVisibility";
 import EventBannerPlane from "@/components/EventBannerPlane";
@@ -15,6 +15,11 @@ const homeIcons = [
 export default function Index() {
   const navigate = useNavigate();
   const [videoError, setVideoError] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  useEffect(() => {
+    document.body.classList.toggle("lemos-video-playing", storyOpen);
+    return () => document.body.classList.remove("lemos-video-playing");
+  }, [storyOpen]);
   const dedicatoryVisible = useIconVisible("dedicatoria");
 
   return (
@@ -38,7 +43,7 @@ export default function Index() {
       </section>
 
       {dedicatoryVisible && (
-        <Dialog.Root onOpenChange={() => setVideoError(false)}>
+        <Dialog.Root open={storyOpen} onOpenChange={(open) => { setStoryOpen(open); setVideoError(false); }}>
           <Dialog.Trigger asChild>
             <button type="button" aria-label="Assistir Nossa História" title="Nossa História"
           className="lemos-home-dedication transition-transform duration-200 hover:scale-110 active:scale-95"
@@ -48,19 +53,15 @@ export default function Index() {
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 z-[10000] bg-black" />
-            <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[10001] flex flex-col bg-black text-white" style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)", paddingLeft: "env(safe-area-inset-left, 0px)", paddingRight: "env(safe-area-inset-right, 0px)" }}>
-              <header className="flex shrink-0 items-center justify-between gap-3 px-4 py-2">
-                <Dialog.Title className="text-lg font-semibold text-amber-300">Nossa História — Um Testemunho de Fé</Dialog.Title>
+            <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[10001] h-[100dvh] w-full overflow-hidden bg-black text-white">
+              <Dialog.Title className="sr-only">Nossa História — Um Testemunho de Fé</Dialog.Title>
+              <video className="absolute inset-0 h-full w-full bg-black object-cover [@media(orientation:landscape)]:object-contain" src="/institucional/Nossa%20Hist%C3%B3ria.mp4" poster="/institucional/capa-nossa-historia.webp" controls autoPlay playsInline preload="metadata" onError={() => setVideoError(true)} aria-label="Nossa História — vídeo institucional" />
+              <div className="absolute right-2 top-[max(8px,env(safe-area-inset-top))] z-20 flex w-16 justify-center pointer-events-none sm:w-20">
                 <Dialog.Close asChild>
-                  <button type="button" aria-label="Fechar vídeo" title="Fechar vídeo" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-amber-300 text-amber-300 hover:bg-amber-300/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200">
-                    <X className="h-6 w-6" aria-hidden="true" />
-                  </button>
+                  <VideoCloseButton className="pointer-events-auto" />
                 </Dialog.Close>
-              </header>
-              <div className="relative flex min-h-0 flex-1 items-center justify-center">
-                <video className="h-full w-full object-contain" style={{ maxHeight: "100%", maxWidth: "100%" }} src="/institucional/Nossa%20Hist%C3%B3ria.mp4" poster="/institucional/capa-nossa-historia.webp" controls autoPlay playsInline preload="metadata" onError={() => setVideoError(true)} aria-label="Nossa História — vídeo institucional" />
-                {videoError && <p role="alert" className="absolute inset-x-4 top-1/2 rounded-lg bg-black/90 p-4 text-center">Não foi possível reproduzir o vídeo. Feche e tente novamente.</p>}
               </div>
+              {videoError && <p role="alert" className="absolute inset-x-4 top-1/2 rounded-lg bg-black/90 p-4 text-center">Não foi possível reproduzir o vídeo. Feche e tente novamente.</p>}
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>

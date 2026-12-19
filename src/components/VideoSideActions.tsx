@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { Heart, Share2, MessageCircle, AtSign, X, UserPlus, UserCheck } from "lucide-react";
 import { toast } from "sonner";
+import VideoCloseButton from "@/components/VideoCloseButton";
 
 interface Props { videoId: string; className?: string; title?: string; src?: string; onClose?: () => void; }
 type Store = { liked: boolean; comments: string[]; shares?: number; tags?: number };
@@ -42,7 +43,7 @@ export default function VideoSideActions({ videoId, className = "", title, src, 
   const control = "flex flex-col items-center gap-0.5 text-white text-[10px] font-bold drop-shadow-md active:scale-90";
   const circle = "grid h-9 w-9 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/50 shadow-lg";
   return createPortal(<div className={`fixed right-2 top-0 bottom-0 w-16 sm:w-20 z-[2147483000] justify-center pointer-events-auto flex flex-col items-center gap-2 sm:gap-3 pt-12 pb-8 [@media(max-height:450px)]:gap-0.5 ${className}`} onClick={e=>e.stopPropagation()}>
-    {onClose && <button type="button" aria-label="Fechar vídeo" onClick={onClose} className={control+" absolute top-2 left-1/2 -translate-x-1/2 p-0 border-0 bg-transparent"}><span className={circle+" bg-black/70 text-white"}><X size={20}/></span></button>}
+    {onClose && <VideoCloseButton onClick={onClose} className="absolute top-2 left-1/2 -translate-x-1/2" />}
     <button type="button" className={control} onClick={()=>setPanel("share")} aria-label="Compartilhar vídeo"><span className={circle+" bg-emerald-600"}><Share2 size={20}/></span><span title="Contagem demonstrativa + interações neste aparelho">{count(demo[0]+(state.shares||0))}</span></button>
     <button type="button" className={control} aria-label="Gostei" aria-pressed={state.liked} onClick={()=>save({...state, liked:!state.liked})}><span className={circle+" bg-red-600"}><Heart size={20} fill={state.liked?"currentColor":"none"}/></span><span title="Contagem demonstrativa + interações neste aparelho">{count(demo[1]+(state.liked?1:0))}</span></button>
     <button type="button" className={control} aria-label="Comentar" onClick={()=>{setDraft("");setPanel("comment");}}><span className={circle+" bg-blue-600"}><MessageCircle size={20}/></span><span title="Contagem demonstrativa + interações neste aparelho">{count(demo[2]+(state.comments||[]).length)}</span></button>
