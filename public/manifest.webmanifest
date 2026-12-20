@@ -9,22 +9,16 @@
   "theme_color": "#dca638",
   "icons": [
     {
-      "src": "/favicon.png",
+      "src": "/images/lemos-icon-192-transparent.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon.png",
+      "src": "/images/lemos-icon-512-transparent.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "/favicon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
