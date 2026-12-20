@@ -1,3 +1,4 @@
+import LiaNarrationText from "@/components/LiaNarrationText";
 import shortcutImage from "@/assets/login-shortcut-icon.webp";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useRef, useState } from "react";
@@ -175,10 +176,7 @@ export default function InstallShortcut({ compact = false, headerTile = false }:
         <span aria-hidden="true" className="absolute -top-[12px] left-9 h-[20px] w-[20px] rotate-45 border-l-[3px] border-t-[3px] border-amber-400 bg-white" />
         <div className="relative flex items-start gap-2">
           <div className="min-w-0 flex-1 text-[13px] font-medium leading-relaxed">
-            <p>Bem-vindo ao Tesouro da Palavra!</p>
-            <p className="mt-2">Aqui, cada brincadeira vira uma linda conquista!</p>
-            <p className="mt-2">Brinque, aprenda, ganhe pontos e desbloqueie presentes bíblicos para baixar!</p>
-            <strong className="mt-2 block font-extrabold text-amber-900">Cada tesouro é uma semente de amor que Deus planta em seu coração!</strong>
+            <LiaNarrationText text={"Bem-vindo ao Tesouro da Palavra!\n\nAqui, cada brincadeira vira uma linda conquista!\n\nBrinque, aprenda, ganhe pontos e desbloqueie presentes bíblicos para baixar!\n\nCada tesouro é uma semente de amor que Deus planta em seu coração!"} speaking={downloadSpeaking} audio={downloadAudioRef.current} paragraphClasses={["","mt-2","mt-2","mt-2 font-extrabold text-amber-900"]}/>
           </div>
           <div className="flex shrink-0 flex-col gap-2">
             <button type="button" onClick={toggleDownloadAudio} aria-label={downloadSpeaking ? "Parar gravação da LIA" : "Ouvir gravação da LIA"} className="rounded-full border-2 border-amber-400 bg-green-700 p-2 text-white shadow">{downloadSpeaking ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button>

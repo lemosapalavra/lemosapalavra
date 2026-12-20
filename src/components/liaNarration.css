@@ -1,0 +1,15 @@
+.lia-word-active {
+  display: inline-block;
+  color: #b45309;
+  font-weight: 700;
+  text-shadow: 0 0 8px #ffdc73;
+  animation: liaWordJump .35s ease-out both;
+}
+@keyframes liaWordJump {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-5px) scale(1.16); }
+  100% { transform: translateY(-2px) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lia-word-active { animation: none; }
+}

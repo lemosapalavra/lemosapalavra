@@ -1,3 +1,4 @@
+import LiaNarrationText from "@/components/LiaNarrationText";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import loginBackground from "@/assets/login-optimized.webp";
 import googleIcon from "@/assets/login-google-icon.webp";
@@ -185,8 +186,7 @@ export default function Login() {
                 <div className="relative flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="max-h-[min(50dvh,330px)] overflow-y-auto overscroll-contain">
-                      <p className="whitespace-pre-line text-[13px] font-medium leading-[1.35] text-slate-900">{loginHelp.split("Nunca se esqueça:")[0].trimEnd()}</p>
-                      <p className="mt-3 text-center text-[15px] font-extrabold leading-snug text-slate-900">Nunca se esqueça: Jesus ama muito você!<br />E nós também!</p>
+                      <LiaNarrationText text={loginHelp} speaking={speaking} audio={audioRef.current} className="text-[13px] font-medium leading-[1.35] text-slate-900" paragraphClasses={["","mt-2","mt-2","mt-2","mt-2","mt-2","mt-3 text-center text-[15px] font-extrabold leading-snug","text-center text-[15px] font-extrabold leading-snug"]}/>
                       <div className="mt-3 border-t border-amber-200 pt-3"><p className="mb-2 text-center text-xs font-bold text-amber-900">Baixe o atalho para acessar mais rápido!</p><InstallShortcut compact /></div>
                     </div>
                   </div>

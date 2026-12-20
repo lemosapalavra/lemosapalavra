@@ -1,7 +1,7 @@
 import { useActiveAnimationTheme } from "@/lib/animationSchedule";
 import { useChristmasLia } from "./ChristmasAccessories";
 import { encouragement, messageForDay } from "@/data/encantamento";
-import { useLiaHighlight } from "@/lib/useLiaHighlight";
+import LiaNarrationText from "@/components/LiaNarrationText";
 import { getLiaFeminineVoice } from "@/lib/liaVoice";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
@@ -134,7 +134,6 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   const dragProps = { onPointerDown:startDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:() => {drag.current=null;},onClickCapture:(e:ReactMouseEvent<HTMLButtonElement>) => {if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}} };
   const floatingStyle = position ? {left:position.x,top:position.y,bottom:"auto",right:"auto"} : undefined;
   const [speaking,setSpeaking] = useState(false);
-  const [boundaryIndex,setBoundaryIndex] = useState<number | null>(null);
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
   const recordedAudioRef = useRef<HTMLAudioElement | null>(null);
   const [context, setContext] = useState<string | null>(null);
@@ -187,9 +186,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   const activityHighlight = location.pathname === "/atividades" && currentContext ? ACTIVITY_HIGHLIGHTS[currentContext] : undefined;
   const activityParts = activityHighlight ? message.split(activityHighlight) : null;
 
-  const highlighted = useLiaHighlight(message, speaking, recordedAudioRef.current, boundaryIndex);
   const toggleSpeech = () => {
-    setBoundaryIndex(null);
     if (speaking) { recordedAudioRef.current?.pause(); recordedAudioRef.current = null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); return; }
     recordedAudioRef.current?.pause();
     recordedAudioRef.current = null;
@@ -268,7 +265,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
       <img src="/institucional/lia-rodape-v2.webp" alt="LIA" className="absolute bottom-[22px] left-1/2 -ml-9 h-[72px] w-[72px] max-w-none object-contain drop-shadow-[0_0_7px_#ffd54f] motion-safe:animate-[liaFooterGlow_2s_ease-in-out_infinite]" onError={e=>{if(!e.currentTarget.src.endsWith(liaFallback))e.currentTarget.src=liaFallback;}}/>
       <span className="mt-auto mb-1 text-[10px] font-bold leading-none text-center whitespace-nowrap">Lia - Ajuda</span>
     </button>
-    {expanded&&<div role="dialog" aria-label="Orientação da LIA" className="absolute bottom-full left-0 mb-2 w-[min(300px,85vw)] rounded-2xl border-2 border-amber-400 bg-white p-3 text-slate-900 shadow-xl"><button type="button" aria-label="Fechar ajuda" className="float-right p-1" onClick={()=>{setExpanded(false);if(speaking)toggleSpeech();}}><X size={20}/></button><p className="max-h-[35dvh] overflow-y-auto whitespace-pre-line text-sm font-semibold">{highlighted.map(part=><span key={part.key} className={part.highlighted?"text-amber-700 font-bold":""}>{part.text}</span>)}</p></div>}
+    {expanded&&<div role="dialog" aria-label="Orientação da LIA" className="absolute bottom-full left-0 mb-2 w-[min(300px,85vw)] rounded-2xl border-2 border-amber-400 bg-white p-3 text-slate-900 shadow-xl"><button type="button" aria-label="Fechar ajuda" className="float-right p-1" onClick={()=>{setExpanded(false);if(speaking)toggleSpeech();}}><X size={20}/></button><LiaNarrationText text={message} speaking={speaking} audio={recordedAudioRef.current} className="max-h-[35dvh] overflow-y-auto text-sm font-semibold"/></div>}
   </div>;
 
   if (!expanded) {
@@ -308,7 +305,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
             <button type="button" onClick={() => { setExpanded(false); recordedAudioRef.current?.pause(); recordedAudioRef.current=null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); }} aria-label="Fechar ajuda" className="rounded-full bg-amber-100 p-2 text-amber-950 hover:bg-amber-200"><X size={20} /></button>
           </div>
         </div>
-        <p className="relative mt-3 max-h-[calc(min(42dvh,300px)-90px)] overflow-y-auto overscroll-contain whitespace-pre-line text-[17px] font-semibold leading-[1.8] tracking-[0.01em] text-slate-900">{highlighted.map(part => <span key={part.key} className={part.highlighted ? "font-extrabold text-[#b8860b]" : ""}>{part.text}</span>)}{!speaking && <span className="mt-3 block border-t border-amber-200 pt-2 text-sm text-amber-900">{encouragement(location.pathname)}{location.pathname==="/" && <span className="mt-2 block"><strong>Palavra do dia · {messageForDay().reference}</strong><span className="block">{messageForDay().message}</span><span className="mt-1 block">{messageForDay().action}</span></span>}</span>}</p>
+        <div className="relative mt-3 max-h-[calc(min(42dvh,300px)-90px)] overflow-y-auto overscroll-contain whitespace-pre-line text-[17px] font-semibold leading-[1.8] tracking-[0.01em] text-slate-900"><LiaNarrationText text={message} speaking={speaking} audio={recordedAudioRef.current}/>{!speaking && <span className="mt-3 block border-t border-amber-200 pt-2 text-sm text-amber-900">{encouragement(location.pathname)}{location.pathname==="/" && <span className="mt-2 block"><strong>Palavra do dia · {messageForDay().reference}</strong><span className="block">{messageForDay().message}</span><span className="mt-1 block">{messageForDay().action}</span></span>}</span>}</div>
       </div>
 
       <div className="flex flex-col items-center gap-2">
