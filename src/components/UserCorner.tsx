@@ -1,3 +1,4 @@
+import { useAlbumRecovery, readOwned } from "@/hooks/useAlbumRecovery";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import avatar_jesus from "@/assets/avatar-jesus.png";
@@ -109,8 +110,16 @@ export default function UserCorner() {
     void supabase.auth.getSession().then(({data}) => { if (!changed) check(data.session?.user?.email); }).catch(() => { if (!changed) check(); });
     return () => { active = false; sub.subscription.unsubscribe(); };
   }, []);
+  const { ready: albumReady, recovery } = useAlbumRecovery();
   const [collected, setCollected] = useState(0);
-  useEffect(() => { if (!menu) return; try { const owned = JSON.parse(localStorage.getItem("lemos_stickers_v3") || "{}"); setCollected(allStickers.filter(s => Number(owned?.[s.id]) > 0).length); } catch { setCollected(0); } }, [menu, pathname]);
+  useEffect(() => {
+    if (!menu) return;
+    const sync = () => { const owned = albumReady ? readOwned(recovery) : {}; setCollected(allStickers.filter(s => Number(owned[s.id]) > 0).length); };
+    sync();
+    window.addEventListener("lemos:album", sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("lemos:album", sync); window.removeEventListener("storage", sync); };
+  }, [menu, pathname, albumReady, recovery]);
   useEffect(() => {
     const toggle = () => setMenu(v => !v);
     window.addEventListener("lemos:user-menu", toggle);

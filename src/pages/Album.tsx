@@ -17,15 +17,10 @@ import { toast } from "sonner";
 
 import iconUsuario from "@/assets/icon-usuario.png";
 
-const STICKERS_KEY = "lemos_stickers_v3";
+import { useAlbumRecovery, readOwned, writeOwned, type Owned } from "@/hooks/useAlbumRecovery";
 const PACK_COST = 3;
 
-type Owned = Record<number, number>;
 
-function readOwned(): Owned {
-  try { return JSON.parse(localStorage.getItem(STICKERS_KEY) || "{}"); } catch { return {}; }
-}
-function writeOwned(o: Owned) { localStorage.setItem(STICKERS_KEY, JSON.stringify(o)); }
 
 function dailySeed(): number {
   const d = new Date();
@@ -81,7 +76,18 @@ export default function Album() {
   const { coins, spendCoins } = useCoins();
   const [view, setView] = useState<View>("pages");
   const [packResult, setPackResult] = useState<StickerResult[] | null>(null);
-  const [owned, setOwned] = useState<Owned>(readOwned());
+  const { ready: albumReady, recovery, error: recoveryError } = useAlbumRecovery();
+  const [owned, setOwned] = useState<Owned>({});
+  useEffect(() => {
+    setOwned(albumReady ? readOwned(recovery) : {});
+  }, [albumReady, recovery]);
+  useEffect(() => {
+    if (!albumReady) return;
+    const sync = () => setOwned(readOwned(recovery));
+    window.addEventListener("storage", sync);
+    window.addEventListener("lemos:album", sync);
+    return () => { window.removeEventListener("storage", sync); window.removeEventListener("lemos:album", sync); };
+  }, [albumReady, recovery]);
   const [selected, setSelected] = useState<Sticker | null>(null);
   const [showCompletion, setShowCompletion] = useState(false);
 
@@ -206,11 +212,11 @@ export default function Album() {
   const packOpening = useRef(false);
   useEffect(() => { if (!packResult) packOpening.current = false; }, [packResult]);
   const buyPack = useCallback(() => {
-    if (packOpening.current) return;
+    if (!albumReady || packOpening.current) return;
     packOpening.current = true;
     if (!spendCoins(PACK_COST)) { packOpening.current = false; return; }
     const pack = buildPack();
-    const next = { ...readOwned() };
+    const next = { ...readOwned(recovery) };
     // build a global number index (1-based) across all stickers in order
     const numberOf: Record<number, number> = {};
     allStickers.forEach((s, idx) => { numberOf[s.id] = idx + 1; });
@@ -227,8 +233,13 @@ export default function Album() {
         isRepeat,
       };
     });
-    writeOwned(next); setOwned(next); setPackResult(results);
-  }, [spendCoins]);
+    writeOwned(recovery, next); setOwned(next); setPackResult(results);
+  }, [spendCoins, albumReady, recovery]);
+
+  if (!albumReady) return <div className="fixed inset-0 z-40 grid place-content-center bg-amber-50 text-center p-6 text-amber-900">
+    {recoveryError ? "Não foi possível consultar seu álbum. Reabra a página para tentar novamente." : "Carregando seu álbum..."}
+    <button className="mt-4 underline" onClick={() => navigate("/")}>Voltar ao início</button>
+  </div>;
 
   // ============= COVER (fullscreen) =============
   if (view === "cover") {
@@ -270,6 +281,7 @@ export default function Album() {
           {completed && <div role="status" className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-3 sm:top-4 w-[min(70vw,360px)] px-2 py-2 text-center motion-safe:animate-pulse">
             <p className="text-lg sm:text-2xl font-extrabold text-emerald-900 [text-shadow:0_1px_3px_white,0_0_10px_#ffd700]">🏆 Volume 1 concluído!</p>
             <p className="text-xs sm:text-sm font-bold text-amber-900">Volume 2 em preparação.</p>
+            {!!recovery?.reserved && <p className="text-sm font-extrabold text-amber-900">{recovery.reserved} figurinhas reservadas para o Volume 2</p>}
           </div>}
         </div>
       </div>
@@ -288,10 +300,11 @@ export default function Album() {
         onHome={() => navigate("/")}
         coins={coins}
         onTrade={(give, get) => {
-          const next = { ...readOwned() };
+          if (!albumReady) return;
+          const next = { ...readOwned(recovery) };
           next[give.id] = Math.max(0, (next[give.id] || 0) - 1);
           next[get.id] = (next[get.id] || 0) + 1;
-          writeOwned(next);
+          writeOwned(recovery, next);
           setOwned(next);
         }}
       />
@@ -408,7 +421,7 @@ export default function Album() {
           <ChevronLeft className="w-4 h-4" /> Anterior
         </button>
         <div className="text-center text-amber-950 font-display font-bold text-xs">
-          <button onClick={buyPack} disabled={coins < PACK_COST || Boolean(packResult)}
+          <button onClick={buyPack} disabled={!albumReady || coins < PACK_COST || Boolean(packResult)}
             aria-label="Abrir pacotinho por 3 moedas"
             className="group flex flex-col items-center gap-1 disabled:opacity-50 hover:scale-105 transition-transform">
             <img src={pacote1} alt="Pacotinho de figurinhas Heróis da Fé"
@@ -426,7 +439,7 @@ export default function Album() {
       {packResult && (
         <StickerPackAnimation
           stickers={packResult}
-          onClose={() => { setPackResult(null); setOwned(readOwned()); }}
+          onClose={() => { setPackResult(null); setOwned(readOwned(recovery)); }}
         />
       )}
 
@@ -435,6 +448,8 @@ export default function Album() {
       {showCompletion && (
         <AlbumCompletion
           totalOwned={totalOwned}
+          reservedForVolume2={recovery?.reserved ?? 0}
+          repeatCount={repeats.reduce((sum, r) => sum + r.count, 0)}
           total={allStickers.length}
           onClose={() => setShowCompletion(false)}
         />

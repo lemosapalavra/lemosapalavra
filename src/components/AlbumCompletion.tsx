@@ -49,12 +49,14 @@ export function isAlbumComplete(totalOwned: number, total: number) {
 interface Props {
   totalOwned: number;
   total: number;
+  reservedForVolume2?: number;
+  repeatCount?: number;
   onClose: () => void;
 }
 
 type Tab = "medalhas" | "quiz" | "certificado" | "hall" | "volume2";
 
-export default function AlbumCompletion({ totalOwned, total, onClose }: Props) {
+export default function AlbumCompletion({ totalOwned, total, onClose, reservedForVolume2 = 0, repeatCount = 0 }: Props) {
   const complete = isAlbumComplete(totalOwned, total);
   const earned = useMemo(() => getEarnedMedals(totalOwned, total), [totalOwned, total]);
   const user = getUser();
@@ -186,7 +188,7 @@ export default function AlbumCompletion({ totalOwned, total, onClose }: Props) {
           )}
           {tab === "certificado" && <CertificatePanel user={user} />}
           {tab === "hall" && <HallPanel />}
-          {tab === "volume2" && <Volume2Panel complete={complete} />}
+          {tab === "volume2" && <Volume2Panel complete={complete} reserved={reservedForVolume2} repeatCount={repeatCount} />}
         </div>
       </div>
 
@@ -443,7 +445,7 @@ function HallPanel() {
 }
 
 /* ============ VOLUME 2 ============ */
-function Volume2Panel({ complete }: { complete: boolean }) {
+function Volume2Panel({ complete, reserved, repeatCount }: { complete: boolean; reserved: number; repeatCount: number }) {
   const themes = [
     { icon: "✨", name: "Milagres de Jesus" },
     { icon: "🌾", name: "Parábolas" },
@@ -452,27 +454,11 @@ function Volume2Panel({ complete }: { complete: boolean }) {
     { icon: "🕊️", name: "Apocalipse Infantil" },
   ];
 
-  // Compute leftover coins + repeated stickers → credits for Volume II
-  const { remainingCoins, repeatCount, credits } = useMemo(() => {
-    let coins = 0;
-    try {
-      const u = JSON.parse(localStorage.getItem("lemos_user") || "{}");
-      coins = Number(u.coins || 0);
-    } catch { /* noop */ }
-    let repeats = 0;
-    try {
-      const owned = JSON.parse(localStorage.getItem("lemos_stickers_v2") || "{}");
-      Object.values(owned).forEach((c: any) => { if ((c || 0) > 1) repeats += (c - 1); });
-    } catch { /* noop */ }
-    return { remainingCoins: coins, repeatCount: repeats, credits: coins + repeats };
-  }, []);
-
-  // Persist credits so they're reserved for Volume II
+  const remainingCoins = Number((getUser() as { coins?: number }).coins || 0);
+  const credits = remainingCoins + repeatCount + reserved;
   useEffect(() => {
-    if (complete) {
-      localStorage.setItem("lemos_album_v2_credits", String(credits));
-    }
-  }, [complete, credits]);
+    if (complete && !reserved) localStorage.setItem("lemos_album_v2_credits", String(credits));
+  }, [complete, credits, reserved]);
 
   return (
     <div className="text-center space-y-4 py-2">
@@ -508,8 +494,9 @@ function Volume2Panel({ complete }: { complete: boolean }) {
               <div className="text-[10px] uppercase">Créditos VII</div>
             </div>
           </div>
+          {reserved > 0 && <p className="mt-3 text-sm font-bold text-emerald-800">{reserved} figurinhas reservadas para o Volume 2 (recuperação da sua coleção)</p>}
           <p className="text-[11px] text-amber-700 italic mt-3">
-            🔒 Créditos guardados com segurança. Basta aguardar o lançamento do Volume II!
+            Aguarde o lançamento do Volume II!
           </p>
         </div>
       )}
