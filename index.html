@@ -7,6 +7,15 @@
     <meta name="google-site-verification" content="Qzd5rF5005mtvuyWB50dWOBPXpcLpNnkurQ0Cr-P-_M" />
     <meta name="description" content="Onde a Palavra ganha vida! Histórias bíblicas, louvores e atividades para crianças." />
     <link rel="canonical" href="https://lemosapalavra.live/" />
+    <script>
+      // Encaminha acessos comuns do endereço técnico ao domínio público.
+      // Não transfere parâmetros ou fragmentos de autenticação entre origens.
+      if (location.hostname === "lemosapalavra.marcelloborbas.workers.dev" &&
+          !location.search && !location.hash &&
+          !location.pathname.startsWith("/auth/")) {
+        location.replace("https://lemosapalavra.live" + location.pathname);
+      }
+    </script>
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
