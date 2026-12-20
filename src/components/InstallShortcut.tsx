@@ -20,9 +20,11 @@ declare global {
  * OS (Windows, macOS, Linux, Android, iOS) without scanning QR codes or
  * typing the address.
  */
+const OFFICIAL_SITE_URL = "https://lemosapalavra.live/";
+
 function downloadShortcutFile() {
-  const siteUrl = `${window.location.origin}/`;
-  const logoUrl = `${window.location.origin}/favicon.png`;
+  const siteUrl = OFFICIAL_SITE_URL;
+  const logoUrl = `${OFFICIAL_SITE_URL}favicon.png`;
   const html = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -110,6 +112,10 @@ export default function InstallShortcut({ compact = false, headerTile = false }:
       navigate("/tesouros");
       return;
     }
+    if (window.location.hostname === "lemosapalavra.marcelloborbas.workers.dev") {
+      window.location.assign(OFFICIAL_SITE_URL);
+      return;
+    }
     setDone("");
     setBusy(true);
     try {
@@ -136,11 +142,10 @@ export default function InstallShortcut({ compact = false, headerTile = false }:
         setBusy(false);
         return;
       }
-      // 3) Android without install event: fallback download + hint.
+      // 3) Android: orientar a instalação real, sem baixar um arquivo HTML.
       if (isAndroid()) {
-        downloadShortcutFile();
         setDone(
-          "📥 Baixamos um atalho. No menu do navegador (⋮) você também pode escolher “Adicionar à tela inicial” para criar um ícone com a logo."
+          "📱 Abra lemosapalavra.live no Chrome. No menu (⋮), toque em “Instalar aplicativo” ou “Adicionar à tela inicial”. Depois abra a Lemos pelo ícone instalado."
         );
         setBusy(false);
         return;
@@ -156,7 +161,7 @@ export default function InstallShortcut({ compact = false, headerTile = false }:
   };
 
   if (!atalhoVisible) return null;
-  const siteUrl = typeof window !== "undefined" ? `${window.location.origin}/` : "https://lemosapalavra.live/";
+  const siteUrl = OFFICIAL_SITE_URL;
 
   if (headerTile) return (
     <div className="relative flex flex-col items-start" onMouseEnter={() => setDownloadHelpOpen(true)} onMouseLeave={() => { setDownloadHelpOpen(false); stopDownloadAudio(); }}>
