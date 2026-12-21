@@ -12,6 +12,9 @@ import { getListenEntries, type ListenCategory } from "@/data/listenCatalog";
 import { markSeen } from "@/lib/newContent";
 import { louvoresTitles } from "@/data/contentIndex";
 import { HIDDEN_VIDEOS, unlockHiddenVideos, lockHiddenVideos } from "@/data/hiddenVideos";
+import { getWatchStatus, resumeSeconds, readPositions, savePositions } from "@/lib/watchProgress";
+import VideoWatchStatus from "@/components/VideoWatchStatus";
+const POSITION_KEY = "lemos:ouca:progress";
 
 export default function Louvores() {
   const [playing, setPlaying] = useState<PlayEntry | null>(null);
@@ -23,6 +26,22 @@ export default function Louvores() {
   const audienceDone = useRef<string|null>(null);
   useEffect(()=>{audienceDone.current=null;},[playing?.id]);
   const [viewed, setViewed] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem("lemos_media_viewed") || "{}"); } catch { return {}; } });
+  const [progress, setProgress] = useState(() => readPositions(POSITION_KEY));
+  const writePosition = (id: string, t: number, d: number, done = false) => {
+    const all = readPositions(POSITION_KEY);
+    if (!done && (!Number.isFinite(t) || !Number.isFinite(d) || t <= 0 || d <= 0 || all[id]?.done)) return;
+    all[id] = { t, d, updated: Date.now(), ...(done ? { done: true } : {}) };
+    savePositions(POSITION_KEY, all);
+  };
+  useEffect(() => { if (!playing) setProgress(readPositions(POSITION_KEY)); }, [playing]);
+  const playback = useMemo(() => {
+    if (!playing) return null;
+    const media = normalizeVideo(playing.src || "", true);
+    const p = readPositions(POSITION_KEY)[playing.id];
+    const start = getWatchStatus(p, `ouca:${playing.id}`, viewed[`ouca:${playing.id}`]).completed ? 0 : resumeSeconds(p);
+    if (start > 0 && media.kind === "youtube") media.embedUrl += "&start=" + Math.floor(start);
+    return { ...media, start };
+  }, [playing]);
   const [playingCategory, setPlayingCategory] = useState<ListenCategory>("musicas");
   const [config, setConfig] = useState(() => loadConfig());
   const [hiddenUnlocked, setHiddenUnlocked] = useState(false);
@@ -53,6 +72,8 @@ export default function Louvores() {
     setPlaying(item);
   };
   const completeVideo = (item: PlayEntry, category: ListenCategory) => {
+    const p = readPositions(POSITION_KEY)[item.id];
+    writePosition(item.id, p?.d || 0, p?.d || 0, true);
     if(audienceDone.current!==item.id){audienceDone.current=item.id;void recordVideoAudience(item.title,"Ouça","concluido");}
     setViewed(prev => { const next = { ...prev, [`ouca:${item.id}`]: true }; localStorage.setItem("lemos_media_viewed", JSON.stringify(next)); return next; });
     awardOnce(`ouca:${item.id}`, category === "louvores" ? COINS.louvor : COINS.musica, `Você assistiu "${item.title}"`);
@@ -60,7 +81,8 @@ export default function Louvores() {
   const playerFrame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     if (!playing) return;
-    const media = normalizeVideo(playing.src || "", true);
+    const media = playback;
+    if (!media) return;
     if (media.kind !== "vimeo" && media.kind !== "bunny" && media.kind !== "youtube") return;
     const frame = playerFrame.current;
     if (!frame) return;
@@ -69,13 +91,20 @@ export default function Louvores() {
       if (media.kind === "youtube") {
         frame.contentWindow?.postMessage(JSON.stringify({event:"listening"}), origin);
         frame.contentWindow?.postMessage(JSON.stringify({event:"command",func:"addEventListener",args:["onStateChange"]}), origin);
-      } else frame.contentWindow?.postMessage(JSON.stringify({method:"addEventListener",value:"ended"}), origin);
+      } else ["ended", "timeupdate", "ready"].forEach(value => frame.contentWindow?.postMessage(JSON.stringify({method:"addEventListener",value}), origin));
     };
+    let observedTime = 0, observedDuration = 0;
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.contentWindow || event.origin !== origin) return;
       try {
         const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-        if (data?.event === "ready") subscribe();
+        if (data?.event === "ready") { subscribe(); if (media.start > 0) frame.contentWindow?.postMessage(JSON.stringify({method:"setCurrentTime",value:media.start}), origin); }
+        if (media.kind === "youtube" && data?.event === "infoDelivery") {
+          if (Number.isFinite(data.info?.currentTime)) observedTime = data.info.currentTime;
+          if (Number.isFinite(data.info?.duration)) observedDuration = data.info.duration;
+          writePosition(playing.id, observedTime, observedDuration);
+        }
+        if (data?.event === "timeupdate") { const values = data.data || data.value; if (values) writePosition(playing.id, Number(values.seconds), Number(values.duration)); }
         if (data?.event === "ended" || (media.kind === "youtube" && ((data?.event === "onStateChange" && data.info === 0) || (data?.event === "infoDelivery" && data.info?.playerState === 0)))) completeVideo(playing, playingCategory);
       } catch { /* ignore unrelated messages */ }
     };
@@ -86,13 +115,13 @@ export default function Louvores() {
   }, [playing, playingCategory]);
   const featured = useMemo(() => config.musicas.find(item => item.title.toLocaleLowerCase("pt-BR").includes("ele é o meu irmão") && item.enabled !== false), [config]);
 
-  if (playing) {
-    const media = normalizeVideo(playing.src || "", true);
+  if (playing && playback) {
+    const media = playback;
     return (
       <div className="fixed inset-0 z-[10000] bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
         <VideoSideActions videoId={`ouca:${playing.id}`} title={playing.title} src={playing.src} onClose={()=>setPlaying(null)} />
         {playing.src ? (
-          <div className="absolute inset-0 w-full h-full bg-black">{media.kind === "mp4" ? <video src={playing.src} poster={playing.poster} className="w-full h-full bg-black object-cover" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="metadata" onEnded={() => completeVideo(playing, playingCategory)} /> : <iframe ref={playerFrame} src={media.embedUrl} title={playing.title} className="w-full h-full bg-black" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}</div>
+          <div className="absolute inset-0 w-full h-full bg-black">{media.kind === "mp4" ? <video src={playing.src} poster={playing.poster} className="w-full h-full bg-black object-cover" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="metadata" onLoadedMetadata={(e) => { if (media.start > 0 && media.start < e.currentTarget.duration) e.currentTarget.currentTime = media.start; }} onTimeUpdate={(e) => writePosition(playing.id, e.currentTarget.currentTime, e.currentTarget.duration)} onPause={(e) => writePosition(playing.id, e.currentTarget.currentTime, e.currentTarget.duration)} onSeeked={(e) => writePosition(playing.id, e.currentTarget.currentTime, e.currentTarget.duration)} onEnded={() => completeVideo(playing, playingCategory)} /> : <iframe ref={playerFrame} src={media.embedUrl} title={playing.title} className="w-full h-full bg-black" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}</div>
         ) : (
           <div className="max-w-md mx-auto text-center text-white p-6">
             <h2 className="font-display text-3xl font-bold mb-3">Vídeo em atualização</h2>
@@ -111,18 +140,19 @@ export default function Louvores() {
       <h2 className="text-xl sm:text-3xl font-extrabold px-3 sm:px-12 mb-4">{title} <span className="text-sm font-normal text-zinc-300">({items.length})</span></h2>
       {items.length ? (
         <div className="lemos-listen-grid flex flex-nowrap gap-3 sm:gap-5 px-3 sm:px-12 pb-5 overflow-x-auto snap-x snap-proximity">
-          {items.map(item => (
+          {items.map(item => { const status = getWatchStatus(progress[item.id], `ouca:${item.id}`, viewed[`ouca:${item.id}`]); return (
             <div key={item.id} className="shrink-0 w-[clamp(112px,34vw,180px)] sm:w-[195px] snap-start rounded-xl overflow-hidden bg-zinc-900/80 hover:bg-zinc-800 transition">
               <button onClick={() => openVideo(item, category)} className="block min-w-0 w-full text-left group">
                 <div className="aspect-[9/16] w-full overflow-hidden bg-zinc-800 relative">
-                  {item.poster ? <img src={item.poster} alt="" loading="lazy" decoding="async" className={`absolute inset-0 block w-full h-full object-cover object-center group-hover:scale-105 transition-transform ${viewed[`ouca:${item.id}`] ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
+                  {item.poster ? <img src={item.poster} alt="" loading="lazy" decoding="async" className={`absolute inset-0 block w-full h-full object-cover object-center group-hover:scale-105 transition-transform ${status.started ? "grayscale" : ""}`} /> : <Play className="absolute inset-0 m-auto h-12 w-12 text-amber-300" />}
                   <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 transition"><Play className="w-10 h-10 text-white fill-white" /></span>
+                  <VideoWatchStatus pct={status.pct} completed={status.completed} />
                 </div>
                 <span className="block mt-2 text-sm font-semibold text-white line-clamp-2 min-h-[2.5rem]">{item.title}</span>
               </button>
               <CoinBadge amount={category === "louvores" ? COINS.louvor : COINS.musica} size="xs" />
             </div>
-          ))}
+          ); })}
         </div>
       ) : <p className="text-zinc-300 px-5 sm:px-12 py-4">Nenhum conteúdo ativo nesta categoria.</p>}
     </section>
@@ -175,11 +205,11 @@ export default function Louvores() {
         )}
       </h2>
       <div className="lemos-listen-grid flex flex-nowrap gap-3 sm:gap-5 px-3 sm:px-12 pb-5 overflow-x-auto snap-x snap-proximity">
-        {HIDDEN_VIDEOS.map(video => (
+        {HIDDEN_VIDEOS.map(video => { const id = `oculto:${video.id}`; const status = getWatchStatus(progress[id], `ouca:${id}`, viewed[`ouca:${id}`]); return (
           <div key={video.id} className="shrink-0 w-[clamp(112px,34vw,180px)] sm:w-[195px] snap-start rounded-xl overflow-hidden bg-zinc-900/80 hover:bg-zinc-800 transition">
             <button onClick={() => handleHiddenClick(video)} className="block min-w-0 w-full text-left group">
               <div className="aspect-[9/16] w-full overflow-hidden bg-zinc-800 relative">
-                <img src={video.poster} alt="" loading="lazy" decoding="async" className={`absolute inset-0 block w-full h-full object-cover object-center transition-transform ${hiddenUnlocked ? "group-hover:scale-105" : "grayscale"}`} />
+                <img src={video.poster} alt="" loading="lazy" decoding="async" className={`absolute inset-0 block w-full h-full object-cover object-center transition-transform ${hiddenUnlocked && !status.started ? "group-hover:scale-105" : "grayscale"}`} />
                 {!hiddenUnlocked && (
                   <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/40">
                     <Lock className="w-8 h-8 text-amber-300" />
@@ -187,11 +217,12 @@ export default function Louvores() {
                   </span>
                 )}
                 {hiddenUnlocked && <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 transition"><Play className="w-10 h-10 text-white fill-white" /></span>}
+                <VideoWatchStatus pct={status.pct} completed={status.completed} />
               </div>
               <span className="block mt-2 text-sm font-semibold text-white line-clamp-2 min-h-[2.5rem]">{video.title}</span>
             </button>
           </div>
-        ))}
+        ); })}
       </div>
     </section>
   );

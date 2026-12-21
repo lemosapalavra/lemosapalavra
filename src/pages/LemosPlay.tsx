@@ -12,6 +12,8 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { loadConfig, type PlayEntry, type SeriesGroupCfg } from "@/data/lemosPlayConfig";
 import { COINS } from "@/data/coinRewards";
 import { awardOnce } from "@/hooks/useCoins";
+import { getWatchStatus, resumeSeconds, readPositions, savePositions, type ProgressMap } from "@/lib/watchProgress";
+import VideoWatchStatus from "@/components/VideoWatchStatus";
 
 import { normalizeVideo } from "@/lib/videoEmbed";
 import { markSeen } from "@/lib/newContent";
@@ -71,11 +73,8 @@ const coverRatio = (title: string) => {
 };
 
 const PROGRESS_KEY = "lemosplay:progress";
-type ProgressMap = Record<string, { t: number; d: number; updated: number }>;
-const loadProgress = (): ProgressMap => {
-  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); } catch { return {}; }
-};
-const saveProgress = (p: ProgressMap) => localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+const loadProgress = () => readPositions(PROGRESS_KEY);
+const saveProgress = (p: ProgressMap) => savePositions(PROGRESS_KEY, p);
 
 function Row({ title, items, onPlay, progress, onContinueSeries, getContinuationCount, emptyMessage }: { title: string; items: PlayItem[]; onPlay: (item: PlayItem) => void; progress: ProgressMap; onContinueSeries?: (item: PlayItem) => void; getContinuationCount?: (item: PlayItem) => number; emptyMessage?: string }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -103,12 +102,12 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
         <div ref={scrollerRef} className="flex items-start gap-2 overflow-x-auto scroll-smooth px-4 sm:px-12 pb-3" style={{ scrollbarWidth: "none" }}>
           {items.map((item) => {
             const p = progress[item.id];
-            const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
+            const { pct, completed, started } = getWatchStatus(p, `video:${item.id}`);
             const contCount = getContinuationCount?.(item) ?? 0;
             return (
               <button key={item.id} onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative shrink-0 h-[249px] sm:h-[320px] w-auto rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200 group/card">
                 {item.poster ? (
-                  <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"}`} loading="lazy" decoding="async" />
+                  <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"} ${started ? "grayscale" : ""}`} loading="lazy" decoding="async" />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                     <Play className="w-12 h-12 text-white/40" />
@@ -127,14 +126,10 @@ function Row({ title, items, onPlay, progress, onContinueSeries, getContinuation
                     <span>+{contCount} ep.</span>
                   </span>
                 )}
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 flex justify-end">
+                <div className={`absolute inset-x-0 ${started ? "bottom-8" : "bottom-0"} bg-gradient-to-t from-black/80 to-transparent p-2 flex justify-end`}>
                   <CoinBadge amount={COIN_REWARDS[item.category] ?? 3} size="xs" />
                 </div>
-                {pct > 0 && (
-                  <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
-                    <div className="h-full" style={{ width: `${pct}%`, background: "#e50914" }} />
-                  </div>
-                )}
+                <VideoWatchStatus pct={pct} completed={completed} />
               </button>
             );
           })}
@@ -167,7 +162,7 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
           {top.map((item, idx) => {
             const rank = idx + 1;
             const p = progress[item.id];
-            const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
+            const { pct, completed, started } = getWatchStatus(p, `video:${item.id}`);
             return (
               <div key={item.id} className="relative shrink-0 flex items-end gap-0 sm:gap-1">
                 <span
@@ -182,18 +177,14 @@ function TopTenRow({ items, onPlay, progress }: { items: PlayItem[]; onPlay: (it
                 </span>
                 <button onClick={() => onPlay(item)} style={{ aspectRatio: coverRatio(item.title) }} className="relative shrink-0 h-[213px] sm:h-[284px] w-auto rounded-lg overflow-hidden bg-zinc-900 hover:scale-105 hover:z-10 hover:ring-2 hover:ring-white transition-all duration-200">
                   {item.poster ? (
-                    <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"}`} loading="lazy" decoding="async" />
+                    <img src={item.poster} alt={item.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(item.title) === "2 / 3" ? "object-cover" : "object-contain"} ${started ? "grayscale" : ""}`} loading="lazy" decoding="async" />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
                       <Play className="w-10 h-10 text-white/40" />
                     </div>
                   )}
                   {/* Título removido — já consta na capa */}
-                  {pct > 0 && (
-                    <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
-                      <div className="h-full" style={{ width: `${pct}%`, background: "#e50914" }} />
-                    </div>
-                  )}
+                  <VideoWatchStatus pct={pct} completed={completed} />
                 </button>
               </div>
             );
@@ -269,6 +260,7 @@ export default function LemosPlay() {
     window.addEventListener("lemos:back", back);
     return () => window.removeEventListener("lemos:back", back);
   }, [resumePrompt, playing, playingGroupId, openGroup, adminOpen, seriesGroupItems]);
+  useEffect(() => { if (!playing) setProgress(loadProgress()); }, [playing]);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerContainerRef = useRef<HTMLDivElement>(null);
   /** Vídeos já premiados nesta sessão — evita disparar recompensa/toast
@@ -279,6 +271,10 @@ export default function LemosPlay() {
   useEffect(() => { audienceCompleted.current = null; }, [playing?.id]);
 
   const awardVideoOnce = (id: string, category: string, title: string) => {
+    const all = loadProgress();
+    const previous = all[id];
+    all[id] = { t: previous?.d || 0, d: previous?.d || 0, updated: Date.now(), done: true };
+    saveProgress(all);
     if (audienceCompleted.current !== id) {
       audienceCompleted.current = id;
       void recordVideoAudience(title,"Veja","concluido");
@@ -294,6 +290,7 @@ export default function LemosPlay() {
   // React pode remontar ou recarregar o vídeo durante a reprodução.
   const writeProgress = (id: string, t: number, d: number) => {
     const all = loadProgress();
+    if (!Number.isFinite(t) || !Number.isFinite(d) || d <= 0 || t <= 0 || all[id]?.done) return;
     all[id] = { t, d, updated: Date.now() };
     saveProgress(all);
   };
@@ -311,13 +308,16 @@ export default function LemosPlay() {
 
   // Decide if we should ask user to resume or restart before playing.
   const requestPlay = (item: PlayItem, groupId: string | null = null) => {
-    const p = progress[item.id];
-    if (p && p.d > 0) {
-      const ratio = p.t / p.d;
-      if (ratio > 0.02 && ratio < 0.95 && p.t > 5) {
-        setResumePrompt({ item, groupId, seconds: Math.floor(p.t) });
-        return;
-      }
+    const p = loadProgress()[item.id];
+    const seconds = resumeSeconds(p);
+    if (seconds > 0 && !getWatchStatus(p, `video:${item.id}`).completed) {
+      setResumePrompt({ item, groupId, seconds: Math.floor(seconds) });
+      return;
+    }
+    if (p?.done || getWatchStatus(p, `video:${item.id}`).completed) {
+      const all = loadProgress();
+      delete all[item.id];
+      saveProgress(all);
     }
     setPlayingGroupId(groupId);
     setPlaying(item);
@@ -380,7 +380,7 @@ export default function LemosPlay() {
     const n = normalizeVideo(playing.src, true);
     // Read progress directly from storage at open time (snapshot).
     const stored = loadProgress()[playing.id];
-    const start = stored && stored.d > 0 && stored.t > 5 && stored.t < stored.d - 10 ? Math.floor(stored.t) : 0;
+    const start = resumeSeconds(stored);
     let url = n.embedUrl;
     if (start > 0 && n.kind !== "mp4") {
       const sep = url.includes("?") ? "&" : "?";
@@ -418,20 +418,28 @@ export default function LemosPlay() {
     const onLoad = () => { clearTimeout(timer); timer = setTimeout(subscribe, 500); };
     frame.addEventListener("load", onLoad);
     onLoad();
+    let observedTime = 0, observedDuration = 0;
     const onMsg = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow || e.origin !== origin) return;
       try {
         const data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
         if (!data) return;
         if (youtube && ((data.event === "onStateChange" && data.info === 0) || (data.event === "infoDelivery" && data.info?.playerState === 0))) awardVideoOnce(currentId, playing.category, playing.title);
-        if (data.event === "timeupdate" && data.value) {
-          const t = Number(data.value.seconds);
-          const d = Number(data.value.duration);
+        if (youtube && data.event === "infoDelivery") {
+          if (Number.isFinite(data.info?.currentTime)) observedTime = data.info.currentTime;
+          if (Number.isFinite(data.info?.duration)) observedDuration = data.info.duration;
+          writeProgress(currentId, observedTime, observedDuration);
+        }
+        if (data.event === "timeupdate" && (data.value || data.data)) {
+          const values = data.value || data.data;
+          const t = Number(values.seconds);
+          const d = Number(values.duration);
           if (!isNaN(t) && !isNaN(d) && d > 0) {
             writeProgress(currentId, t, d);
 
           }
         }
+        if (data.event === "ready" && initialStart > 0 && !youtube) frame.contentWindow?.postMessage(JSON.stringify({method:"setCurrentTime",value:initialStart}), origin);
         if (data.event === "ended") awardVideoOnce(currentId, playing.category, playing.title);
 
 
@@ -447,7 +455,7 @@ export default function LemosPlay() {
 
   const continueItems = useMemo(() => {
     return Object.entries(progress)
-      .filter(([, p]) => p.d > 0 && p.t / p.d > 0.02 && p.t / p.d < 0.95)
+      .filter(([id, p]) => getWatchStatus(p, `video:${id}`).pct > 0)
       .sort((a, b) => b[1].updated - a[1].updated)
       .map(([id]) => allItems.find((x) => x.id === id))
       .filter((x): x is PlayItem => !!x);
@@ -647,11 +655,11 @@ export default function LemosPlay() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {vids.map((v, idx) => {
                       const p = progress[v.id];
-                      const pct = p && p.d > 0 ? Math.min(100, Math.round((p.t / p.d) * 100)) : 0;
+                      const { pct, completed, started } = getWatchStatus(p, `video:${v.id}`);
                       const next = vids[idx + 1];
                       return (
                         <button key={v.id} style={{ aspectRatio: coverRatio(v.title) }} onClick={() => { const gid = openGroup.id; setOpenGroup(null); requestPlay(v, gid); }} className="relative self-start rounded-lg overflow-hidden bg-zinc-800 hover:ring-2 hover:ring-white transition">
-                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(v.title) === "2 / 3" ? "object-cover" : "object-contain"}`} /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
+                          {v.poster ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title} className={`absolute inset-0 block w-full h-full object-center ${coverRatio(v.title) === "2 / 3" ? "object-cover" : "object-contain"} ${started ? "grayscale" : ""}`} /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900 flex items-center justify-center"><Play className="w-10 h-10 text-white/40" /></div>}
                           
                           {next && (
                             <span title={`Em seguida: ${next.title}`} className="absolute top-1 left-1 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600/95 text-white text-[10px] font-bold shadow-lg">
@@ -659,14 +667,10 @@ export default function LemosPlay() {
                               <span>Próximo</span>
                             </span>
                           )}
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2">
+                          <div className={`absolute inset-x-0 ${started ? "bottom-8" : "bottom-0"} bg-gradient-to-t from-black/90 to-transparent p-2`}>
                             <p className="text-white text-xs font-bold text-left line-clamp-2">{v.title}</p>
                           </div>
-                          {pct > 0 && (
-                            <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
-                              <div className="h-full" style={{ width: `${pct}%`, background: "#e50914" }} />
-                            </div>
-                          )}
+                          <VideoWatchStatus pct={pct} completed={completed} />
                         </button>
                       );
                     })}
@@ -704,7 +708,7 @@ export default function LemosPlay() {
                     playsInline
                     preload="metadata"
                     onLoadedMetadata={(e) => {
-                      if (initialStart > 0 && initialStart < e.currentTarget.duration - 1) {
+                      if (initialStart > 0 && initialStart < e.currentTarget.duration) {
                         e.currentTarget.currentTime = initialStart;
                       }
                     }}
@@ -714,11 +718,13 @@ export default function LemosPlay() {
                       if (v.duration > 0) {
                         // Para de gravar progresso no finalzinho: evita
                         // gravações/re-renders enquanto o vídeo encerra.
-                        if (v.currentTime < v.duration - 1.5) {
+                        if (v.currentTime < v.duration) {
                           writeProgress(playing.id, v.currentTime, v.duration);
                         }
                       }
                     }}
+                    onPause={(e) => writeProgress(playing.id, e.currentTarget.currentTime, e.currentTarget.duration)}
+                    onSeeked={(e) => writeProgress(playing.id, e.currentTarget.currentTime, e.currentTarget.duration)}
                     onEnded={() => awardVideoOnce(playing.id, playing.category, playing.title)}
 
                   />
