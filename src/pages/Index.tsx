@@ -48,7 +48,7 @@ export default function Index() {
             <button type="button" aria-label="Assistir Nossa História" title="Nossa História"
           className="lemos-home-dedication transition-transform duration-200 hover:scale-110 active:scale-95"
           style={{ position: "absolute", right: 8, bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", zIndex: 90, width: 80, height: 80, padding: 0, background: "transparent", border: 0, cursor: "pointer", filter: "drop-shadow(0 0 22px #ffdb58) drop-shadow(0 0 12px #fff2a3)" }}>
-          <img src="/institucional/nossa-historia-v2.webp" alt="Nossa História — Um Testemunho de Fé" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <img src="/institucional/nossa-historia-v2.webp?v=5c10c3c8" alt="Nossa História — Um Testemunho de Fé" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </button>
           </Dialog.Trigger>
           <Dialog.Portal>
