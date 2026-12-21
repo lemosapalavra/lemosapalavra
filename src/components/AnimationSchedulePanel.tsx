@@ -1,3 +1,4 @@
+import FestiveCalendarPanel from "./FestiveCalendarPanel";
 import AnnualDateField from "./AnnualDateField";
 import {monthDay} from "@/lib/annualEvents";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,6 +64,7 @@ export default function AnimationSchedulePanel() {
       <ChristmasThemePanel />
       <BellAdminPanel />
     </div>
+    <FestiveCalendarPanel />
     <p className="text-xs text-muted-foreground mt-2">Trenzinho e kartzinho: avisos em texto até que as artes próprias sejam disponibilizadas.</p>
   </section>;
 }
