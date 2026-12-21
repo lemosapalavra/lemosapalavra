@@ -1,8 +1,9 @@
+import {isAnnualPeriod} from "@/lib/annualEvents";
 import {useEffect,useState} from "react";
 import {supabase} from "@/integrations/supabase/client";
 export function useChristmasLia(){
  const [active,setActive]=useState(false);
- useEffect(()=>{let alive=true;let generation=0;const refresh=async()=>{const g=++generation;try{const {data,error}=await (supabase as any).from("seasonal_theme").select("enabled,starts,ends,lia_christmas").eq("id",1).single();const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo"}).format(new Date());if(alive&&g===generation)setActive(!error&&!!data?.enabled&&!!data?.lia_christmas&&day>=data.starts&&day<=data.ends);}catch{if(alive&&g===generation)setActive(false);}};void refresh();const timer=setInterval(refresh,60000);window.addEventListener("lemos:seasonal",refresh);return()=>{alive=false;clearInterval(timer);window.removeEventListener("lemos:seasonal",refresh);};},[]);
+ useEffect(()=>{let alive=true;let generation=0;const refresh=async()=>{const g=++generation;try{const {data,error}=await (supabase as any).from("seasonal_theme").select("enabled,starts,ends,lia_christmas").eq("id",1).single();if(alive&&g===generation&&!error&&data)setActive(!!data.enabled&&!!data.lia_christmas&&isAnnualPeriod(data.starts,data.ends));}catch{if(alive&&g===generation)setActive(false);}};void refresh();const timer=setInterval(refresh,60000);window.addEventListener("lemos:seasonal",refresh);return()=>{alive=false;clearInterval(timer);window.removeEventListener("lemos:seasonal",refresh);};},[]);
  return active;
 }
 export function ChristmasAccessories(){return <span aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",display:"block"}}><svg aria-hidden="true" viewBox="0 0 100 100" className="absolute pointer-events-none overflow-visible" style={{position:"absolute",inset:0,width:"100%",height:"100%",maxWidth:"none",maxHeight:"none",minWidth:"100%",minHeight:"100%",flexShrink:0,filter:"drop-shadow(0 0 2px #eab308)"}}>

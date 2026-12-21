@@ -1,3 +1,5 @@
+import AnnualDateField from "./AnnualDateField";
+import {monthDay} from "@/lib/annualEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { loadConfig } from "@/data/lemosPlayConfig";
 import { filmesVideos, seriesGroups } from "@/data/bibleVideos";
@@ -30,8 +32,8 @@ export default function AnimationSchedulePanel() {
       if (ok) toast.success(text, {description: labels[id] + " — todos os aparelhos"});
       else toast.error(text);
     };
-    if (cfg.start && cfg.end && cfg.start > cfg.end) {
-      report(false, "A data final deve ser igual ou posterior à inicial.");
+    if (cfg.enabled && (!monthDay(cfg.start) || !monthDay(cfg.end))) {
+      report(false, "Informe o dia e o mês de início e fim para ativar o evento.");
       return;
     }
     try {
@@ -46,15 +48,15 @@ export default function AnimationSchedulePanel() {
   };
   return <section className="bg-popover rounded-2xl border border-border p-4 mb-5 shadow-sm">
     <h2 className="text-lg font-bold mb-2">Programação de Animações</h2>
-    <p className="text-xs text-muted-foreground mb-3">Datas inclusivas. Sem datas, permanece ativo quando ligado. Configuração global para todos os aparelhos.</p>
+    <p className="text-xs text-muted-foreground mb-3">Informe apenas dia e mês. Os eventos ativados se repetem anualmente, inclusive em períodos que atravessam a virada do ano. Fora das datas, não são exibidos.</p>
     <div className="grid gap-4 md:grid-cols-2">
       {animationIds.map(id => <div key={id} className="rounded-xl border border-amber-300 bg-white text-amber-950 p-4 space-y-3 min-w-0">
         <header className="flex items-center justify-between gap-2 border-b border-amber-200 pb-2"><h3 className="font-bold">Tema: {labels[id]}</h3><img src={`/images/mascotes-tematicas/${mascots[id]}.webp`} alt={`LIA — ${labels[id]}`} className="h-24 w-24 object-contain" /></header>
         <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={get(id).enabled} onChange={e=>update(id,{enabled:e.target.checked})}/> Ativar</label>
         <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={get(id).invitation ?? false} onChange={e=>update(id,{invitation:e.target.checked})}/> Exibir aviso <span className="ml-auto max-w-[55%]">{id === "14bis" ? <img src="/images/faixa-aviaozinho.webp" alt="Clique no aviãozinho e veja" className="max-h-12 w-full object-contain"/> : <span className="block rounded-md bg-amber-100 px-2 py-1 text-xs text-center">Veja o {labels[id].toLowerCase()}!</span>}</span></label>
         <label className="block text-sm font-bold">Vídeo vinculado ao evento<select className="mt-1 block w-full rounded-lg border bg-white p-2" value={videos[id]??get(id).videoUrl??currentVideo(id)} onChange={e=>setVideos(old=>({...old,[id]:e.target.value}))}><option value={get(id).videoUrl??currentVideo(id)}>Vídeo atual</option>{Array.from(new Map(videoOptions.map(v=>[v.src,v])).values()).filter(v=>v.src!==currentVideo(id)).map(v=><option key={v.src} value={v.src}>{v.title}</option>)}</select></label>
-        <label className="block text-xs">Data inicial<input type="date" className="block w-full rounded border bg-background p-2" value={get(id).start} onChange={e=>update(id,{start:e.target.value})}/></label>
-        <label className="block text-xs">Data final<input type="date" className="block w-full rounded border bg-background p-2" min={get(id).start || undefined} value={get(id).end} onChange={e=>update(id,{end:e.target.value})}/></label>
+        <AnnualDateField label="Data inicial" value={get(id).start} onChange={start=>update(id,{start})}/>
+        <AnnualDateField label="Data final" value={get(id).end} onChange={end=>update(id,{end})}/>
         <button type="button" className="w-full rounded-lg bg-amber-500 text-amber-950 font-bold p-2" onClick={()=>save(id)}>Salvar alterações</button>
         {feedback[id] && <p role={feedback[id]?.ok ? "status" : "alert"} className={feedback[id]?.ok ? "rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 p-2 text-sm font-bold" : "rounded-lg bg-red-50 border border-red-300 text-red-800 p-2 text-sm font-bold"}>{feedback[id]?.ok ? "✓ " : ""}{feedback[id]?.text}</p>}
       </div>)}
