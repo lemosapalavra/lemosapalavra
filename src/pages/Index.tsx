@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import VideoCloseButton from "@/components/VideoCloseButton";
+import VideoSideActions from "@/components/VideoSideActions";
 import { useNavigate } from "react-router-dom";
 import { useIconVisible } from "@/lib/iconVisibility";
 import EventBannerPlane from "@/components/EventBannerPlane";
@@ -56,11 +56,7 @@ export default function Index() {
             <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[10001] h-[100dvh] w-full overflow-hidden bg-black text-white">
               <Dialog.Title className="sr-only">Nossa História — Um Testemunho de Fé</Dialog.Title>
               <video className="absolute inset-0 h-full w-full bg-black object-cover [@media(orientation:landscape)]:object-contain" src="/institucional/Nossa%20Hist%C3%B3ria.mp4" poster="/institucional/capa-nossa-historia.webp" controls autoPlay playsInline preload="metadata" onError={() => setVideoError(true)} aria-label="Nossa História — vídeo institucional" />
-              <div className="absolute right-2 top-[max(8px,env(safe-area-inset-top))] z-20 flex w-16 justify-center pointer-events-none sm:w-20">
-                <Dialog.Close asChild>
-                  <VideoCloseButton className="pointer-events-auto" />
-                </Dialog.Close>
-              </div>
+              <VideoSideActions videoId="institucional:nossa-historia" title="Nossa História" src="/institucional/Nossa%20Hist%C3%B3ria.mp4" onClose={() => setStoryOpen(false)} />
               {videoError && <p role="alert" className="absolute inset-x-4 top-1/2 rounded-lg bg-black/90 p-4 text-center">Não foi possível reproduzir o vídeo. Feche e tente novamente.</p>}
             </Dialog.Content>
           </Dialog.Portal>

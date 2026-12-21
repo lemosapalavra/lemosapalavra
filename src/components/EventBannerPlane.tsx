@@ -6,7 +6,6 @@ import { COINS } from "@/data/coinRewards";
 import { useIconVisible } from "@/lib/iconVisibility";
 import { useEffect, useState } from "react";
 import { loadEventBanner, isBannerActive, type EventBannerConfig } from "@/data/eventBannerConfig";
-import { Button } from "@/components/ui/button";
 import { createPortal } from "react-dom";
 import VideoSideActions from "@/components/VideoSideActions";
 
@@ -112,8 +111,7 @@ export default function EventBannerPlane({ isAuthenticated = false, showInvitati
       {open && createPortal(
         <div role="dialog" aria-modal="true" aria-label="Vídeo Abençoado" className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-black">
           <video key={videoUrl} src={videoUrl} onError={() => setVideoError(true)} onEnded={() => { void recordVideoAudience("Abençoado","Aviãozinho","concluido"); awardOnce("ouca:oculto:abencoado", COINS.musica, "Vídeo Abençoado concluído!"); setOpen(false); }} controls autoPlay playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" />
-          <Button variant="secondary" size="icon" onClick={() => setOpen(false)} aria-label="Fechar vídeo" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-20 rounded-full">✕</Button>
-          <VideoSideActions videoId="ouca:abencoado" title="Abençoado" />
+          <VideoSideActions videoId="ouca:abencoado" title="Abençoado" src={videoUrl} onClose={()=>setOpen(false)} />
           {videoError && <p role="alert" className="relative z-20 bg-black p-3 text-white">Não foi possível carregar Abençoado. <a className="underline" href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir vídeo diretamente</a></p>}
         </div>, document.body
       )}

@@ -77,14 +77,7 @@ export default function Historias() {
   if (playing) {
     return (
       <div className="fixed inset-0 z-50 bg-black flex items-center justify-center animate-in fade-in zoom-in duration-300">
-        <button
-          onClick={() => setPlaying(null)}
-          className="absolute top-4 left-4 z-20 w-12 h-12 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur flex items-center justify-center text-white transition"
-          title="Voltar"
-        >
-          <ArrowLeft className="w-6 h-6" />
-        </button>
-        <VideoSideActions videoId={`historias:${playing.title}`} />
+        <VideoSideActions videoId={`historias:${playing.title}`} title={playing.title} src={playing.src} onClose={()=>setPlaying(null)} />
         {playing.src ? (
           <ColonialVideoFrame><video src={playing.src} className="w-full h-full bg-black object-contain" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} autoPlay playsInline preload="auto" /></ColonialVideoFrame>
         ) : (

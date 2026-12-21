@@ -93,17 +93,8 @@ export default function EventBannerKart({ isAuthenticated = false }: { isAuthent
           className="fixed inset-0 z-[80] bg-black flex items-center justify-center"
           onClick={() => setVideoOpen(false)}
         >
-          <button
-            onClick={() => setVideoOpen(false)}
-            title="Fechar vídeo"
-            aria-label="Fechar vídeo"
-            className="absolute top-4 left-4 z-20 w-12 h-12 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur flex items-center justify-center text-white text-xl font-bold transition"
-          >
-            ✕
-          </button>
-          <div onClick={(e) => e.stopPropagation()}>
-            <VideoSideActions videoId="kartzinho:feliz-aniversario" />
-          </div>
+          <VideoSideActions videoId="kartzinho:feliz-aniversario" title="Feliz Aniversário" src={cfg.videoUrl} onClose={()=>setVideoOpen(false)} />
+
           <div onClick={(e) => e.stopPropagation()}>
             <ColonialVideoFrame variant="silver">
               <video
