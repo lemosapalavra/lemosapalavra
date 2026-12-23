@@ -10,6 +10,31 @@ const PALETTE = [
   "#a855f7", "#ec4899", "#78350f", "#f5d0a9", "#111827", "#94a3b8",
 ];
 
+const STORY_PALETTE = [
+  { color: "#ef4444", name: "Vermelho" },
+  { color: "#991b1b", name: "Vinho" },
+  { color: "#e11d48", name: "Rosa escuro" },
+  { color: "#ec4899", name: "Rosa" },
+  { color: "#f9a8d4", name: "Rosa claro" },
+  { color: "#f97316", name: "Laranja" },
+  { color: "#facc15", name: "Amarelo" },
+  { color: "#f5d0a9", name: "Bege" },
+  { color: "#b7794b", name: "Marrom claro" },
+  { color: "#78350f", name: "Marrom" },
+  { color: "#a3e635", name: "Verde claro" },
+  { color: "#22c55e", name: "Verde" },
+  { color: "#166534", name: "Verde escuro" },
+  { color: "#14b8a6", name: "Turquesa" },
+  { color: "#0ea5e9", name: "Azul claro" },
+  { color: "#1d4ed8", name: "Azul escuro" },
+  { color: "#6366f1", name: "Azul índigo" },
+  { color: "#a855f7", name: "Roxo" },
+  { color: "#c4b5fd", name: "Lilás" },
+  { color: "#94a3b8", name: "Cinza" },
+  { color: "#111827", name: "Preto" },
+  { color: "#ffffff", name: "Branco" },
+];
+
 export default function ColoringCanvas({ image, title, id, storyMode = false, onPaint }: { image: string; title: string; id: string; storyMode?: boolean; onPaint?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const maskRef = useRef<Uint8Array | null>(null);
@@ -20,6 +45,8 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
   const [ready, setReady] = useState(false);
   const [publication,setPublication]=useState<string|null>(null);
   const storyNumber = /^historia-original-v2-(\d+)$/.test(id) ? Number(id.split("-").pop())+1 : null;
+  const isStoryPainting=storyMode||storyNumber!==null;
+  const colors=isStoryPainting?STORY_PALETTE:PALETTE.map(color=>({color,name:STORY_PALETTE.find(entry=>entry.color===color)?.name??color}));
   const [zoom, setZoom] = useState(100);
   const historyRef = useRef<ImageData[]>([]);
   const redoRef = useRef<ImageData[]>([]);
@@ -207,12 +234,12 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-2 mb-4 rounded-2xl bg-amber-50 p-3">
-        {PALETTE.map((c) => (
+        {colors.map(({color:c,name}) => (
           <button
             key={c}
-            title="Pintar com esta cor" aria-label={"Selecionar cor "+c} aria-pressed={color === c}
+            title={name} aria-label={"Selecionar cor: "+name} aria-pressed={color === c}
             type="button" onClick={() => setColor(c)}
-            className={`w-10 h-10 rounded-full border-2 shadow ${color === c ? "border-amber-900 scale-110" : "border-white"}`}
+            className={`w-10 h-10 rounded-full border-2 shadow ${color === c ? "border-amber-900 ring-2 ring-amber-600 ring-offset-1 scale-105" : c==="#ffffff" ? "border-gray-400" : "border-white"}`}
             style={{ background: c }}
           />
         ))}
