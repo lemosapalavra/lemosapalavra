@@ -38,8 +38,6 @@ const PAGE_TIPS: Record<string, string> = {
   "/pedidos-oracao": "Olá, que tal conversarmos com Deus hoje?\n\nOrar é abrir seu coraçãozinho e contar tudinho para Ele, é como fazemos com nosso melhor amigo!\n\nA cada oração, seu coração se enche de fé, amor e esperança!\n\nOre com carinho e ainda ganhe moedinhas!",
   "/tesouros": "Tesouros da Palavra! 🏆 Aqui você acompanha seus status e descobre os materiais bíblicos que poderá desbloquear! ✨",
   "/album": "Bem-vindo ao Álbum de volume um!\n\nQue tal colecionar figurinhas e descobrir histórias incríveis da Bíblia?\n\nJunte suas moedinhas, abra pacotinhos e encontre novas surpresas!\n\nCada figurinha é um pedacinho dessa linda aventura com Deus!\n\nComplete seu álbum e prepare-se para o próximo desafio!",
-  "/historias-do-dia": "Oi estrelinha! Todos os dias temos duas histórinhas bíblicas para você! Leia cada uma até o final e ganhe cinco moedinhas por leitura. Amanhã tem mais!",
-  "/historias-biblicas": "Oi estrelinha! Todos os dias temos duas histórinhas bíblicas para você! Leia cada uma até o final e ganhe cinco moedinhas por leitura. Amanhã tem mais!",
   "/login": "Olá, é uma imensa alegria ter você por aqui!\nSeja muito bem-vindo ao nosso cantinho de fé, amor e descobertas!\n\nVamos lá! Comece entrando com o Google ou clique no envelope para receber seu link por e-mail.\n\nFacilite seu acesso! Baixe o atalho no celular, espere um pouquinho e prontinho!\n\nAgora é só aproveitar! Jesus te ama e nós também!",
   "/login-sms": "Trim-trim! 📱 Digite seu código e venha brincar! ✨",
   "/admin/whatsapp": "Oie! 💌 Vamos cuidar dos recadinhos? 🌷",
@@ -79,7 +77,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   const christmasLia = useChristmasLia();
   const activeTheme = useActiveAnimationTheme();
   const location = useLocation();
-  const storyDetail = location.pathname === "/historias-biblicas" && new URLSearchParams(location.search).has("historia");
+  const storyHelpDisabled = ["/historias-biblicas", "/historias-do-dia"].includes(location.pathname);
   const onHome = location.pathname === "/";
   const onAlbum = location.pathname === "/album";
   const onVideos = ["/lemosplay", "/veja", "/ouca", "/musicas", "/louvores"].includes(location.pathname);
@@ -140,7 +138,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   const [context, setContext] = useState<string | null>(null);
 
   // Recolhe ao trocar de página
-  useEffect(() => { setExpanded(false); setContext(null); recordedAudioRef.current?.pause(); recordedAudioRef.current = null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); }, [location.pathname, storyDetail]);
+  useEffect(() => { setExpanded(false); setContext(null); recordedAudioRef.current?.pause(); recordedAudioRef.current = null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); }, [location.pathname, storyHelpDisabled]);
   useEffect(() => () => { recordedAudioRef.current?.pause(); window.speechSynthesis?.cancel(); }, []);
 
   useEffect(() => {
@@ -174,7 +172,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
     : null;
   const message = location.pathname === "/login" || location.pathname === "/login-sms"
     ? PAGE_TIPS[location.pathname]
-    : (["/historias-biblicas", "/historias-do-dia"].includes(location.pathname) ? PAGE_TIPS[location.pathname] : undefined) || activityMessage || (currentContext && CONTEXT_TIPS[currentContext]) || PAGE_TIPS[location.pathname] || (!logged ? LOGIN_TIP : PAGE_TIPS["/"]);
+    : activityMessage || (currentContext && CONTEXT_TIPS[currentContext]) || PAGE_TIPS[location.pathname] || (!logged ? LOGIN_TIP : PAGE_TIPS["/"]);
 
   const ACTIVITY_HIGHLIGHTS: Record<string, string> = {
     "quiz": "No Quiz Bíblico de hoje, cada perguntinha é uma aventura cheia de surpresas e descobertas sobre Deus!",
@@ -188,7 +186,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   const activityParts = activityHighlight ? message.split(activityHighlight) : null;
 
   const toggleSpeech = () => {
-    if (storyDetail) { setExpanded(false); return; }
+    if (storyHelpDisabled) { setExpanded(false); return; }
     if (speaking) { recordedAudioRef.current?.pause(); recordedAudioRef.current = null; window.speechSynthesis?.cancel(); speechRef.current=null; setSpeaking(false); return; }
     recordedAudioRef.current?.pause();
     recordedAudioRef.current = null;
@@ -229,8 +227,8 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
       void audio.play().catch(() => { if (recordedAudioRef.current === audio) { recordedAudioRef.current = null; setSpeaking(false); speakBrowserVoice(); } });
       return;
     }
-    if (["/historias-biblicas", "/historias-do-dia"].includes(location.pathname) || location.pathname === "/login" || location.pathname === "/" || location.pathname === "/biblia" || location.pathname === "/devocionais" || location.pathname === "/pedidos-oracao" || location.pathname === "/veja" || location.pathname === "/lemosplay" || location.pathname === "/musicas" || location.pathname === "/louvores" || location.pathname === "/ouca" || location.pathname === "/atividades" || location.pathname === "/album") {
-      const audioPath = ["/historias-biblicas", "/historias-do-dia"].includes(location.pathname) ? "/audio/lia/lia-historias-biblicas.mp3" : location.pathname === "/" ? "/audio/lia/lia-inicio-v3.mp3" : location.pathname === "/biblia" ? "/audio/lia/lia-biblia.mp3" : location.pathname === "/devocionais" ? "/audio/lia/lia-devocional.mp3" : location.pathname === "/pedidos-oracao" ? "/audio/lia/lia-orar.mp3" : ["/veja", "/lemosplay"].includes(location.pathname) ? "/audio/lia/lia-veja.mp3" : ["/ouca", "/musicas", "/louvores"].includes(location.pathname) ? "/audio/lia/lia-ouca.mp3?v=20261207" : location.pathname === "/atividades" && currentContext === "jigsaw" ? "/audio/lia/lia-quebra-cabeca.mp3" : location.pathname === "/atividades" && currentContext === "memory" ? "/audio/lia/lia-memoria.mp3" : location.pathname === "/atividades" && currentContext === "wordbuilder" ? "/audio/lia/lia-construtor-palavras.mp3" : location.pathname === "/atividades" && (currentContext === "activity:Quiz Bíblico" || currentContext === "quiz") ? "/audio/lia/lia-quiz-biblico.mp3" : location.pathname === "/atividades" && currentContext === "activity:Quem Sou Eu? — Parte 3" ? "/audio/lia/lia-quem-sou-eu-parte-3.mp3" : location.pathname === "/atividades" ? (currentContext ? "" : "/audio/lia/lia-aprenda.mp3") : location.pathname === "/album" ? (currentContext === "album:pages" ? "/audio/lia/lia-album-vol1.mp3" : currentContext && currentContext !== "album:cover" ? "" : "/audio/lia/lia-album.mp3") : "/audio/lia/lia-login.mp3";
+    if (location.pathname === "/login" || location.pathname === "/" || location.pathname === "/biblia" || location.pathname === "/devocionais" || location.pathname === "/pedidos-oracao" || location.pathname === "/veja" || location.pathname === "/lemosplay" || location.pathname === "/musicas" || location.pathname === "/louvores" || location.pathname === "/ouca" || location.pathname === "/atividades" || location.pathname === "/album") {
+      const audioPath = location.pathname === "/" ? "/audio/lia/lia-inicio-v3.mp3" : location.pathname === "/biblia" ? "/audio/lia/lia-biblia.mp3" : location.pathname === "/devocionais" ? "/audio/lia/lia-devocional.mp3" : location.pathname === "/pedidos-oracao" ? "/audio/lia/lia-orar.mp3" : ["/veja", "/lemosplay"].includes(location.pathname) ? "/audio/lia/lia-veja.mp3" : ["/ouca", "/musicas", "/louvores"].includes(location.pathname) ? "/audio/lia/lia-ouca.mp3?v=20261207" : location.pathname === "/atividades" && currentContext === "jigsaw" ? "/audio/lia/lia-quebra-cabeca.mp3" : location.pathname === "/atividades" && currentContext === "memory" ? "/audio/lia/lia-memoria.mp3" : location.pathname === "/atividades" && currentContext === "wordbuilder" ? "/audio/lia/lia-construtor-palavras.mp3" : location.pathname === "/atividades" && (currentContext === "activity:Quiz Bíblico" || currentContext === "quiz") ? "/audio/lia/lia-quiz-biblico.mp3" : location.pathname === "/atividades" && currentContext === "activity:Quem Sou Eu? — Parte 3" ? "/audio/lia/lia-quem-sou-eu-parte-3.mp3" : location.pathname === "/atividades" ? (currentContext ? "" : "/audio/lia/lia-aprenda.mp3") : location.pathname === "/album" ? (currentContext === "album:pages" ? "/audio/lia/lia-album-vol1.mp3" : currentContext && currentContext !== "album:cover" ? "" : "/audio/lia/lia-album.mp3") : "/audio/lia/lia-login.mp3";
       if (!audioPath) { setSpeaking(false); return; }
       const audio = new Audio(audioPath);
       audio.loop = false;
@@ -245,15 +243,10 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   };
   const speakBrowserVoice = () => { setSpeaking(false); };
   useEffect(() => {
-    const openFromArtwork = () => { if(storyDetail || (!docked && !["/login","/login-sms"].includes(location.pathname)))return; setExpanded(true); if (!speaking && !recordedAudioRef.current && !speechRef.current) toggleSpeech(); };
+    const openFromArtwork = () => { if(storyHelpDisabled || (!docked && !["/login","/login-sms"].includes(location.pathname)))return; setExpanded(true); if (!speaking && !recordedAudioRef.current && !speechRef.current) toggleSpeech(); };
     window.addEventListener("lemos:lia-open", openFromArtwork);
     return () => window.removeEventListener("lemos:lia-open", openFromArtwork);
   });
-  useEffect(() => {
-    if (!docked || location.pathname !== "/historias-biblicas" || storyDetail) return;
-    const timer=window.setTimeout(()=>{if(!recordedAudioRef.current){toggleSpeech();}},150);
-    return ()=>window.clearTimeout(timer);
-  },[docked,location.pathname,storyDetail]);
   const themedMascots = { "14bis": "lia-aviadora", train: "lia-maquinista", kart: "lia-piloto" };
   const avatar = christmasLia ? "/images/mascotes-tematicas/lia-natal.webp" : activeTheme ? `/images/mascotes-tematicas/${themedMascots[activeTheme]}.webp` : liaForPages;
   const liaVisible = useIconVisible("lia");
@@ -264,6 +257,7 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
       : "bottom-[calc(77px+env(safe-area-inset-bottom,0px))]";
 
   // O álbum depende da LIA para explicar pacotinhos e figurinhas.
+  if (storyHelpDisabled) return null;
   if (!docked && !["/login","/login-sms"].includes(location.pathname)) return null;
   if (!docked && !liaVisible && !persistentHelp) return null;
   if (docked) return <div data-lemos-lia="" className="relative flex min-w-0 flex-1 items-center justify-center">
