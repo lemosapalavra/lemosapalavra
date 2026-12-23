@@ -1,5 +1,5 @@
-import { Download, Printer, Undo2, Redo2, ImagePlus, RotateCcw, Share2, MessageCircle, Images } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Download, Printer, Undo2, Redo2, ImagePlus, RotateCcw, Share2, MessageCircle, Images, ZoomIn, ZoomOut, Hand, PaintBucket, Maximize2 } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { PublishPainting } from "./StoryArtGallery";
@@ -48,6 +48,11 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
   const isStoryPainting=storyMode||storyNumber!==null;
   const colors=isStoryPainting?STORY_PALETTE:PALETTE.map(color=>({color,name:STORY_PALETTE.find(entry=>entry.color===color)?.name??color}));
   const [zoom, setZoom] = useState(100);
+  const [moveOnly,setMoveOnly]=useState(false);
+  const [dragging,setDragging]=useState(false);
+  const viewportRef=useRef<HTMLDivElement>(null);
+  const dragRef=useRef<{id:number;x:number;y:number;left:number;top:number;moved:boolean}|null>(null);
+  const zoomAnchor=useRef<{x:number;y:number}|null>(null);
   const historyRef = useRef<ImageData[]>([]);
   const redoRef = useRef<ImageData[]>([]);
   const [canRedo,setCanRedo]=useState(false);
@@ -59,7 +64,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
     let cancelled = false;
     setReady(false);
     historyRef.current = [];
-    redoRef.current=[];setCanRedo(false);setZoom(100);
+    redoRef.current=[];setCanRedo(false);setZoom(100);setMoveOnly(false);setDragging(false);dragRef.current=null;zoomAnchor.current=null;
     setCanUndo(false);
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -116,7 +121,7 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
   };
 
   /** Clique simples: pinta (ou repinta) toda a área fechada. */
-  const fillAt = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const fillAt = (e: {clientX:number;clientY:number}) => {
     const c = canvasRef.current;
     const mask = maskRef.current;
     if (!ready || !c || !mask) return;
@@ -150,6 +155,49 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
     setCanUndo(true);redoRef.current=[];setCanRedo(false);
     save();
     onPaint?.();
+  };
+
+  // O zoom só muda a visualização; a resolução e os pixels salvos não mudam.
+  const changeZoom=(next:number)=>{
+    const viewport=viewportRef.current;
+    if(next===zoom)return;
+    if(viewport&&next>100){
+      zoomAnchor.current=zoom===100?{x:0.5,y:0}:{
+        x:(viewport.scrollLeft+viewport.clientWidth/2)/Math.max(1,viewport.scrollWidth),
+        y:(viewport.scrollTop+viewport.clientHeight/2)/Math.max(1,viewport.scrollHeight)
+      };
+    }else zoomAnchor.current=null;
+    if(next===100)setMoveOnly(false);
+    dragRef.current=null;setDragging(false);setZoom(next);
+  };
+  useLayoutEffect(()=>{
+    if(!isStoryPainting)return;
+    const viewport=viewportRef.current;if(!viewport)return;
+    if(zoom===100){viewport.scrollLeft=0;viewport.scrollTop=0;return;}
+    const anchor=zoomAnchor.current;if(!anchor)return;
+    viewport.scrollLeft=anchor.x*viewport.scrollWidth-viewport.clientWidth/2;
+    viewport.scrollTop=anchor.y===0?0:anchor.y*viewport.scrollHeight-viewport.clientHeight/2;
+    zoomAnchor.current=null;
+  },[zoom,isStoryPainting]);
+
+  const startDrag=(e:React.PointerEvent<HTMLCanvasElement>)=>{
+    if(!isStoryPainting||zoom<=100||!e.isPrimary||e.button!==0||!ready)return;
+    const viewport=viewportRef.current;if(!viewport)return;
+    dragRef.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop,moved:false};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const dragImage=(e:React.PointerEvent<HTMLCanvasElement>)=>{
+    const drag=dragRef.current;
+    if(!drag||drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;setDragging(true);}
+    if(drag.moved&&viewportRef.current){viewportRef.current.scrollLeft=drag.left-dx;viewportRef.current.scrollTop=drag.top-dy;}
+  };
+  const endDrag=(e:React.PointerEvent<HTMLCanvasElement>,cancelled=false)=>{
+    const drag=dragRef.current;if(!drag||drag.id!==e.pointerId)return;
+    dragRef.current=null;setDragging(false);
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+    if(!cancelled&&!moveOnly&&!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)fillAt(e);
   };
 
   const restore = (redo:boolean) => {
@@ -238,36 +286,49 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
           <button
             key={c}
             title={name} aria-label={"Selecionar cor: "+name} aria-pressed={color === c}
-            type="button" onClick={() => setColor(c)}
+            type="button" onClick={() => {setColor(c);setMoveOnly(false);}}
             className={`w-10 h-10 rounded-full border-2 shadow ${color === c ? "border-amber-900 ring-2 ring-amber-600 ring-offset-1 scale-105" : c==="#ffffff" ? "border-gray-400" : "border-white"}`}
             style={{ background: c }}
           />
         ))}
       </div>
-      <div className={`mb-3 grid ${storyMode?"grid-cols-6":"grid-cols-5"} gap-1 rounded-2xl border border-amber-200 bg-white p-2`}>
+      <div className={`mb-3 grid ${isStoryPainting?"grid-cols-6":"grid-cols-5"} gap-1 rounded-2xl border border-amber-200 bg-white p-2`}>
         {[
           { Icon: Download, label: "Baixar", run: () => exportPainting("download"), disabled: !ready },
           { Icon: Printer, label: "Imprimir", run: () => exportPainting("print"), disabled: !ready },
-          ...(!storyMode?[{ Icon: Undo2, label: "Desfazer", run: undo, disabled: !ready || !canUndo }]:[]),
-          { Icon: storyMode?Images:ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
-          ...(storyMode?[{Icon:Share2,label:"Compartilhar",run:()=>exportPainting("share"),disabled:!ready}]:[]),
+          ...(!isStoryPainting?[{ Icon: Undo2, label: "Desfazer", run: undo, disabled: !ready || !canUndo }]:[]),
+          { Icon: isStoryPainting?Images:ImagePlus, label: "Meu Mural", run: () => exportPainting("mural"), disabled: !ready },
+          ...(isStoryPainting?[{Icon:Share2,label:"Compartilhar",run:()=>exportPainting("share"),disabled:!ready}]:[]),
           { Icon: RotateCcw, label: "Recomeçar", run: () => { if (window.confirm("Deseja apagar as cores e recomeçar?")) reset(); }, disabled: !ready },
-          ...(storyMode?[{Icon:MessageCircle,label:"Comentar",run:()=>setCommentOpen(v=>!v),disabled:!ready}]:[]),
-        ].map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className={storyMode?"flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 px-0.5 py-2 text-amber-100 shadow-sm disabled:opacity-40 active:scale-95":"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"}><Icon className="h-5 w-5 sm:h-6 sm:w-6"/><span className="text-[8px] font-bold leading-tight break-words max-w-full sm:text-xs">{label}</span></button>)}
+          ...(isStoryPainting?[{Icon:MessageCircle,label:"Comentar",run:()=>setCommentOpen(v=>!v),disabled:!ready}]:[]),
+        ].map(({Icon,label,run,disabled},i) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className={isStoryPainting?"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-amber-300 bg-gradient-to-b from-white to-amber-50 px-0.5 py-2 text-violet-950 shadow-sm transition active:scale-95 disabled:opacity-40":"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"}>{isStoryPainting?<span className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300 bg-gradient-to-br text-white shadow-md sm:h-11 sm:w-11" style={{backgroundImage:"linear-gradient(145deg,"+["#38bdf8,#075985","#a78bfa,#5b21b6","#fbbf24,#b45309","#34d399,#047857","#fb7185,#be123c","#818cf8,#4338ca"][i]+")"}}><Icon size={24} strokeWidth={2.4}/></span>:<Icon className="h-5 w-5 sm:h-6 sm:w-6"/>}<span className="text-[9px] font-bold leading-tight break-words max-w-full sm:text-xs">{label}</span></button>)}
       </div>
 
       {storyNumber!==null&&<div className="mb-3 grid grid-cols-2 gap-2"><button type="button" disabled={!ready} onClick={()=>exportPainting("publish")} className="flex items-center justify-center gap-1 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 p-3 text-sm font-bold text-amber-100 disabled:opacity-50"><ImagePlus size={20}/> Publicar na galeria</button><Link to="/galeria-artistas" className="flex items-center justify-center gap-1 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-sm font-bold text-violet-950"><Images size={20}/> Ver galeria</Link></div>}
       {publication&&storyNumber!==null&&<PublishPainting story={storyNumber} image={publication} onClose={()=>setPublication(null)}/>}
-      {storyMode&&commentOpen&&<div className="mb-3 rounded-xl bg-white p-3 text-violet-950"><label className="block font-bold text-sm">Meu comentário sobre a pintura (privado)</label><textarea className="mt-2 w-full rounded-lg border border-violet-300 p-2" maxLength={300} value={comment} onChange={e=>setComment(e.target.value)}/><button type="button" className="rounded-lg bg-violet-900 px-3 py-2 text-white" onClick={()=>{localStorage.setItem("lemos:painting:comment:"+id,comment);setCommentOpen(false);toast.success("Comentário salvo neste aparelho!")}}>Salvar comentário</button></div>}
+      {isStoryPainting&&commentOpen&&<div className="mb-3 rounded-xl bg-white p-3 text-violet-950"><label className="block font-bold text-sm">Meu comentário sobre a pintura (privado)</label><textarea className="mt-2 w-full rounded-lg border border-violet-300 p-2" maxLength={300} value={comment} onChange={e=>setComment(e.target.value)}/><button type="button" className="rounded-lg bg-violet-900 px-3 py-2 text-white" onClick={()=>{localStorage.setItem("lemos:painting:comment:"+id,comment);setCommentOpen(false);toast.success("Comentário salvo neste aparelho!")}}>Salvar comentário</button></div>}
+      {isStoryPainting?<div className="mb-2 rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-white to-amber-50 p-2 shadow-md">
+        <div role="group" aria-label="Ferramentas da pintura" className="grid grid-cols-6 gap-1">
+          {[
+            {Icon:Undo2,label:"Desfazer",run:undo,disabled:!ready||!canUndo,active:false},
+            {Icon:Redo2,label:"Refazer",run:redo,disabled:!ready||!canRedo,active:false},
+            {Icon:ZoomOut,label:"Diminuir zoom",run:()=>changeZoom(Math.max(100,zoom-25)),disabled:!ready||zoom<=100,active:false},
+            {Icon:Maximize2,label:"Restaurar tamanho",run:()=>changeZoom(100),disabled:!ready,active:false},
+            {Icon:ZoomIn,label:"Aumentar zoom",run:()=>changeZoom(Math.min(300,zoom+25)),disabled:!ready||zoom>=300,active:false},
+            {Icon:moveOnly?PaintBucket:Hand,label:moveOnly?"Voltar a pintar":"Mover imagem",run:()=>setMoveOnly(v=>!v),disabled:!ready||zoom<=100,active:moveOnly},
+          ].map(({Icon,label,run,disabled,active},i)=><button type="button" key={i} onClick={run} title={label} aria-label={label} aria-pressed={i===5?active:undefined} disabled={disabled} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-0.5 py-2 font-bold shadow-sm transition active:scale-95 disabled:opacity-35 "+(active?"border-amber-500 bg-gradient-to-b from-amber-300 to-amber-500 text-violet-950":"border-amber-300 bg-gradient-to-b from-violet-500 to-violet-950 text-amber-100")}><Icon size={24} strokeWidth={2.5}/><span className="text-center text-[9px] leading-tight sm:text-xs">{["Desfazer","Refazer","Zoom −",zoom+"%","Zoom +",moveOnly?"Pintar":"Mover"][i]}</span></button>)}
+        </div>
+        <p className="mt-2 text-center text-xs font-medium text-violet-950">{zoom>100?(moveOnly?"Modo mover: arraste livremente, sem pintar.":"Arraste para mover o desenho; toque para pintar."):"Amplie o desenho para mover e pintar os detalhes."}</p>
+      </div>:<>
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white p-2">
         <button type="button" aria-label="Diminuir zoom" disabled={zoom<=100} onClick={()=>setZoom(v=>Math.max(100,v-25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">−</button>
         <button type="button" onClick={()=>setZoom(100)} title="Restaurar tamanho" className="min-w-20 rounded-xl bg-amber-100 px-3 py-2 font-bold text-amber-900">{zoom}%</button>
         <button type="button" aria-label="Aumentar zoom" disabled={zoom>=300} onClick={()=>setZoom(v=>Math.min(300,v+25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">+</button>
         <span className="w-full text-center text-xs text-amber-800">Amplie para pintar detalhes. Deslize pelas barras para ver outras partes.</span>
       </div>
+      </>}
       <div className="relative min-w-0">
-      {storyMode&&<div className="absolute right-2 top-2 z-20 flex gap-2">{[{Icon:Undo2,label:"Desfazer",run:undo,enabled:canUndo},{Icon:Redo2,label:"Refazer",run:redo,enabled:canRedo}].map(({Icon,label,run,enabled})=><button type="button" key={label} aria-label={label} title={label} disabled={!ready||!enabled} onClick={run} className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 text-amber-100 shadow-lg active:scale-95 disabled:opacity-40"><Icon size={27} strokeWidth={2.7}/></button>)}</div>}
-      <div className={storyMode ? "mx-auto w-full overflow-auto border-0 rounded-none bg-transparent" : "mx-auto max-h-[65dvh] w-full overflow-auto rounded-2xl border-2 border-amber-200 bg-white"}>
+      <div ref={viewportRef} className={isStoryPainting ? "mx-auto w-full overflow-auto rounded-none bg-transparent "+(zoom>100?"max-h-[65dvh] overscroll-contain rounded-xl border-2 border-amber-300 bg-white":"border-0") : "mx-auto max-h-[65dvh] w-full overflow-auto rounded-2xl border-2 border-amber-200 bg-white"}>
       <div
         className={storyMode ? "relative overflow-hidden bg-white border-0 rounded-none shadow-none" : "relative overflow-hidden bg-white shadow-inner"}
         style={{ aspectRatio: `${dims.w} / ${dims.h}`, width: `${zoom}%` }}
@@ -276,8 +337,13 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
           ref={canvasRef}
           width={dims.w}
           height={dims.h}
-          onClick={fillAt}
-          className="absolute inset-0 w-full h-full touch-pan-x touch-pan-y cursor-pointer"
+          onClick={isStoryPainting&&zoom>100?undefined:fillAt}
+          onPointerDown={startDrag}
+          onPointerMove={dragImage}
+          onPointerUp={e=>endDrag(e)}
+          onPointerCancel={e=>endDrag(e,true)}
+          onLostPointerCapture={()=>{dragRef.current=null;setDragging(false);}}
+          className={"absolute inset-0 h-full w-full "+(isStoryPainting&&zoom>100?("touch-none "+(dragging?"cursor-grabbing":moveOnly?"cursor-grab":"cursor-crosshair")):"touch-pan-x touch-pan-y cursor-pointer")}
         />
         <img
           src={image}
