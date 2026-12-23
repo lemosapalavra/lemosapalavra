@@ -1,4 +1,5 @@
 import ColoringCanvas from "./DevotionalColoring";
+import StoryArtGallery from "./StoryArtGallery";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { loadMural, removeMuralItem, updateMuralItem, MURAL_EVENT, type MuralItem } from "@/lib/mural";
@@ -116,6 +117,7 @@ function MuralEditor({ item, onClose }: { item: MuralItem; onClose: () => void }
 
 export default function MeuMural({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<MuralItem[]>([]);
+  const [gallery,setGallery]=useState(false);
   const [zoom, setZoom] = useState<MuralItem | null>(null);
   const [edit, setEdit] = useState<MuralItem | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -178,6 +180,8 @@ export default function MeuMural({ open, onClose }: { open: boolean; onClose: ()
           <button onClick={onClose} title="Fechar" className="w-9 h-9 rounded-full bg-amber-100 border border-amber-300 font-bold text-amber-900">✕</button>
         </div>
 
+        <div className="mb-4 grid grid-cols-2 gap-2"><button type="button" aria-pressed={!gallery} onClick={()=>setGallery(false)} className={"rounded-xl border-2 border-amber-300 p-2 text-sm font-bold "+(!gallery?"bg-violet-950 text-white":"bg-amber-50 text-violet-950")}>Minhas pinturas</button><button type="button" aria-pressed={gallery} onClick={()=>setGallery(true)} className={"rounded-xl border-2 border-amber-300 p-2 text-sm font-bold "+(gallery?"bg-violet-950 text-white":"bg-amber-50 text-violet-950")}>Galeria dos artistas</button></div>
+        {gallery?<StoryArtGallery/>:<>
         <p className="font-body text-sm text-amber-50/95 mb-4 drop-shadow">
           Aqui ficam as atividades que você pregou no mural. Toque para ver maior, continue editando, mude o nome ou compartilhe.
         </p>
@@ -240,6 +244,7 @@ export default function MeuMural({ open, onClose }: { open: boolean; onClose: ()
           </div>
         )}
 
+        </>}
         {zoom && (
           <div className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-4" onClick={() => setZoom(null)}>
             <img src={zoom.image} alt={zoom.title} className="max-w-full max-h-[85vh] object-contain rounded-2xl bg-white" />

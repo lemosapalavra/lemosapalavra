@@ -1,6 +1,8 @@
 import { Download, Printer, Undo2, Redo2, ImagePlus, RotateCcw, Share2, MessageCircle, Images } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
+import { PublishPainting } from "./StoryArtGallery";
 import { saveToMural, loadMural, updateMuralItem } from "@/lib/mural";
 
 const PALETTE = [
@@ -16,6 +18,8 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
   const [commentOpen,setCommentOpen]=useState(false);
   const [comment,setComment]=useState(()=>localStorage.getItem("lemos:painting:comment:"+id)||"");
   const [ready, setReady] = useState(false);
+  const [publication,setPublication]=useState<string|null>(null);
+  const storyNumber = /^historia-original-v2-(\d+)$/.test(id) ? Number(id.split("-").pop())+1 : null;
   const [zoom, setZoom] = useState(100);
   const historyRef = useRef<ImageData[]>([]);
   const redoRef = useRef<ImageData[]>([]);
@@ -140,12 +144,16 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
     if (c && ctx) { ctx.clearRect(0, 0, c.width, c.height); localStorage.removeItem(storageKey); historyRef.current = []; redoRef.current=[];setCanRedo(false);setCanUndo(false); }
   };
 
-  const exportPainting = (action: "download" | "print" | "mural" | "share" = "mural") => {
+  const exportPainting = (action: "download" | "print" | "mural" | "share" | "publish" = "mural") => {
     if (!ready) return;
     const printWindow = action === "print" ? window.open("", "_blank") : null;
     if (action === "print" && !printWindow) { toast.error("Permita a abertura da janela de impressão."); return; }
     const c = canvasRef.current;
     if (!c) return;
+    if(action==="publish"){
+      const painted=c.getContext("2d")?.getImageData(0,0,c.width,c.height).data;
+      if(!painted||!painted.some((value,i)=>i%4===3&&value>0)){toast.info("Pinte o desenho antes de publicar.");return;}
+    }
     const out = document.createElement("canvas");
     out.width = c.width; out.height = c.height;
     const octx = out.getContext("2d")!;
@@ -157,6 +165,14 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
     outline.onload = () => {
       octx.globalCompositeOperation = "multiply";
       octx.drawImage(outline, 0, 0, out.width, out.height);
+      if(action==="publish"){
+        const thumb=document.createElement("canvas");const ratio=Math.min(1,540/out.width,1000/out.height);
+        thumb.width=Math.max(1,Math.round(out.width*ratio));thumb.height=Math.max(1,Math.round(out.height*ratio));
+        thumb.getContext("2d")!.drawImage(out,0,0,thumb.width,thumb.height);
+        const jpeg=thumb.toDataURL("image/jpeg",0.82);
+        if(!jpeg.startsWith("data:image/jpeg;base64,")||jpeg.length>450000){toast.error("Não foi possível preparar a pintura.");return;}
+        setPublication(jpeg);return;
+      }
       const result = out.toDataURL("image/png");
       if (action === "print" && printWindow) {
         const doc = printWindow.document;
@@ -213,6 +229,8 @@ export default function ColoringCanvas({ image, title, id, storyMode = false, on
         ].map(({Icon,label,run,disabled}) => <button key={label} type="button" onClick={run} disabled={disabled} title={label} aria-label={label} className={storyMode?"flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 px-0.5 py-2 text-amber-100 shadow-sm disabled:opacity-40 active:scale-95":"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-900 px-0.5 py-2 text-white disabled:opacity-40 hover:bg-blue-800"}><Icon className="h-5 w-5 sm:h-6 sm:w-6"/><span className="text-[8px] font-bold leading-tight break-words max-w-full sm:text-xs">{label}</span></button>)}
       </div>
 
+      {storyNumber!==null&&<div className="mb-3 grid grid-cols-2 gap-2"><button type="button" disabled={!ready} onClick={()=>exportPainting("publish")} className="flex items-center justify-center gap-1 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-violet-600 to-violet-950 p-3 text-sm font-bold text-amber-100 disabled:opacity-50"><ImagePlus size={20}/> Publicar na galeria</button><Link to="/galeria-artistas" className="flex items-center justify-center gap-1 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-sm font-bold text-violet-950"><Images size={20}/> Ver galeria</Link></div>}
+      {publication&&storyNumber!==null&&<PublishPainting story={storyNumber} image={publication} onClose={()=>setPublication(null)}/>}
       {storyMode&&commentOpen&&<div className="mb-3 rounded-xl bg-white p-3 text-violet-950"><label className="block font-bold text-sm">Meu comentário sobre a pintura (privado)</label><textarea className="mt-2 w-full rounded-lg border border-violet-300 p-2" maxLength={300} value={comment} onChange={e=>setComment(e.target.value)}/><button type="button" className="rounded-lg bg-violet-900 px-3 py-2 text-white" onClick={()=>{localStorage.setItem("lemos:painting:comment:"+id,comment);setCommentOpen(false);toast.success("Comentário salvo neste aparelho!")}}>Salvar comentário</button></div>}
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white p-2">
         <button type="button" aria-label="Diminuir zoom" disabled={zoom<=100} onClick={()=>setZoom(v=>Math.max(100,v-25))} className="h-11 w-11 rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40">−</button>

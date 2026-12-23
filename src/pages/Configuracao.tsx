@@ -1,6 +1,7 @@
 import { loadConfig } from "@/data/lemosPlayConfig";
 import { STATUS } from "@/data/tesourosDaPalavra";
 import { toast } from "sonner";
+import StoryArtGallery from "@/components/StoryArtGallery";
 import VideoAudiencePanel from "@/components/VideoAudiencePanel";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -180,6 +181,7 @@ export default function Configuracao() {
           <button type="button" onClick={()=>setAdminSection("inicio")} className="rounded-lg bg-amber-100 px-4 py-3 text-sm font-bold text-amber-950">← Administração</button>
           <h2 className="text-lg font-bold">{{pessoas:"Pessoas",animacoes:"Eventos",conteudo:"Conteúdo",premiacoes:"Premiações",aparencia:"Aparência",midia:"Mídia",relatorios:"Relatórios",sistema:"Sistema"}[adminSection]}</h2>
         </div></>}
+        {adminSection === "conteudo" && <StoryArtGallery admin />}
         {adminSection === "premiacoes" && <RewardAdminPanel />}
         {adminSection === "animacoes" && <AnimationSchedulePanel />}
         {adminSection === "pessoas" && <AdminMembersPanel />}
