@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Star, Images, X, ShieldCheck } from "lucide-react";
+import { Star, Images, X, ShieldCheck, Award } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
@@ -50,6 +50,8 @@ export default function StoryArtGallery({admin=false}:{admin?:boolean}){
  const [busy,setBusy]=useState<string|null>(null);
  const [preview,setPreview]=useState<Painting|null>(null);
  const [version,setVersion]=useState(0);
+ const [rewards,setRewards]=useState<{stories:number;coins:number;medal:boolean}|null>(null);
+ useEffect(()=>{if(admin)return;let active=true;call("gallery_rewards",{}).then(data=>{if(active)setRewards(data?.[0]??null)}).catch(()=>{if(active)setRewards(null)});return()=>{active=false};},[admin,version,mode]);
  useEffect(()=>{
   let active=true;setLoading(true);setError(false);setRows([]);
   call("gallery_list",{p_mode:mode,p_offset:page*12}).then(data=>{if(active)setRows(data??[])}).catch(()=>{if(active)setError(true)}).finally(()=>{if(active)setLoading(false)});
@@ -65,6 +67,7 @@ export default function StoryArtGallery({admin=false}:{admin?:boolean}){
  return <section className="rounded-2xl bg-white/95 p-3 text-violet-950 sm:p-5">
   <h2 className="flex items-center justify-center gap-2 text-center text-xl font-black text-violet-950"><Images className="shrink-0 text-amber-600"/>{admin?"Moderação da galeria":"Galeria dos Pequenos Artistas"}</h2>
   <p className="my-2 text-center text-sm text-violet-800">{admin?"Confira cada desenho antes de aprovar sua divulgação.":"Cada pintura é especial! Envie estrelas para incentivar seus amiguinhos."}</p>
+  {!admin&&<section className="my-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-center"><div className="flex items-center justify-center gap-2 font-black text-amber-950"><Award className={rewards?.medal?"text-amber-600":"text-gray-400"} size={30}/>{rewards?.medal?"Medalha Pequeno Artista conquistada!":"Medalha Pequeno Artista"}</div><p className="mt-1 text-xs text-amber-950">Ganhe 1 moedinha na primeira avaliação de cada história aprovada, qualquer que seja a nota. A primeira conquista libera a medalha.</p>{rewards&&<p className="mt-2 font-bold text-amber-900">🪙 {rewards.coins} · {rewards.stories} história(s) premiada(s)</p>}<p className="mt-1 text-[11px] text-amber-900">Crédito na carteira da conta, ainda não utilizável no álbum.</p></section>}
   {!admin&&<div className="my-3 grid grid-cols-2 gap-2"><button type="button" aria-pressed={mode==="public"} className={mode==="public"?button:light} onClick={()=>changeMode("public")}>Galeria dos artistas</button><button type="button" aria-pressed={mode==="mine"} className={mode==="mine"?button:light} onClick={()=>changeMode("mine")}>Minhas publicações</button></div>}
   <div className="mb-3 flex justify-end"><button type="button" className={light+" text-xs"} disabled={loading||!!busy} onClick={()=>setVersion(v=>v+1)}>Atualizar</button></div>
   {loading?<p role="status" className="py-8 text-center">Carregando pinturas…</p>:error?<p role="alert" className="py-6 text-center">Não foi possível carregar a galeria. Toque em Atualizar.</p>:rows.length===0?<p className="py-8 text-center text-sm">{mode==="mine"?"Você ainda não enviou pinturas. Abra uma história e toque em Publicar na galeria.":mode==="admin"?"Nenhuma publicação para moderar.":"Ainda não há pinturas aprovadas. Seja um dos primeiros artistas!"}</p>:<div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">{rows.map(p=><article key={p.id} className="min-w-0 overflow-hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-2 shadow-sm">
