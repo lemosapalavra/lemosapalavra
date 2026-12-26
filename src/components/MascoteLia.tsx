@@ -87,6 +87,15 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   const liaSize = "w-[clamp(120px,41.28vw,196.8px)] h-[clamp(120px,41.28vw,196.8px)]";
   
   const [expanded, setExpanded] = useState(false);
+  const [footerVideoFailed, setFooterVideoFailed] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [position, setPosition] = useState<{x:number;y:number} | null>(() => {
     try { const p = JSON.parse(localStorage.getItem("lemos_lia_position") || "null"); return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : null; } catch { return null; }
   });
@@ -263,7 +272,13 @@ export default function MascoteLia({ docked = false }: { docked?: boolean } = {}
   if (docked) return <div data-lemos-lia="" className="relative flex min-w-0 flex-1 items-center justify-center">
     <style>{`@keyframes liaFooterGlow { 0%,100% { transform:scale(1); filter:drop-shadow(0 0 3px #ffd54f); } 50% { transform:scale(1.09); filter:drop-shadow(0 0 9px #ffe082); } }`}</style>
     <button type="button" aria-label={speaking?"Parar locução da LIA":"Ouvir a LIA"} onClick={()=>{setExpanded(!speaking);toggleSpeech();}} className="flex h-full w-full flex-col items-center justify-center text-amber-100">
+      {footerVideoFailed || reduceMotion ? (
       <img src="/institucional/lia-rodape-v2.webp" alt="LIA" className="absolute bottom-[22px] left-1/2 -ml-9 h-[72px] w-[72px] max-w-none object-contain drop-shadow-[0_0_7px_#ffd54f] motion-safe:animate-[liaFooterGlow_2s_ease-in-out_infinite]" onError={e=>{if(!e.currentTarget.src.endsWith(liaFallback))e.currentTarget.src=liaFallback;}}/>
+      ) : (
+        <video src="/institucional/lia-rodape-v3.mp4?v=20261226" poster="/institucional/lia-rodape-v2.webp" autoPlay loop muted playsInline preload="auto"
+          aria-hidden="true" onError={()=>setFooterVideoFailed(true)}
+          className="pointer-events-none absolute bottom-[22px] left-1/2 -ml-9 h-[72px] w-[72px] max-w-none rounded-full object-cover drop-shadow-[0_0_7px_#ffd54f]" />
+      )}
       <span className="mt-auto mb-1 text-[10px] font-bold leading-none text-center whitespace-nowrap">Lia - Ajuda</span>
     </button>
     {expanded&&<div role="dialog" aria-label="Orientação da LIA" className="absolute bottom-full left-0 mb-2 w-[min(300px,85vw)] rounded-2xl border-2 border-amber-400 bg-white p-3 text-slate-900 shadow-xl"><button type="button" aria-label="Fechar ajuda" className="float-right p-1" onClick={()=>{setExpanded(false);if(speaking)toggleSpeech();}}><X size={20}/></button><LiaNarrationText text={message} speaking={speaking} audio={recordedAudioRef.current} className="max-h-[35dvh] overflow-y-auto text-sm font-semibold"/></div>}
