@@ -176,7 +176,7 @@ export default function Louvores() {
 
   const openHiddenVideo = (video: (typeof HIDDEN_VIDEOS)[number]) => {
     setPlayingCategory("musicas");
-    setPlaying({ id: `oculto:${video.id}`, title: video.title, src: video.src, poster: video.poster } as PlayEntry);
+    setPlaying({ id: video.playbackId ?? `oculto:${video.id}`, title: video.title, src: video.src, poster: video.poster } as PlayEntry);
     // A autorização vale somente para esta reprodução. Todos os vídeos
     // voltam a ficar bloqueados, inclusive se o usuário sair antes do fim.
     lockHiddenVideos();
@@ -205,7 +205,7 @@ export default function Louvores() {
         )}
       </h2>
       <div className="lemos-listen-grid flex flex-nowrap gap-3 sm:gap-5 px-3 sm:px-12 pb-5 overflow-x-auto snap-x snap-proximity">
-        {HIDDEN_VIDEOS.map(video => { const id = `oculto:${video.id}`; const status = getWatchStatus(progress[id], `ouca:${id}`, viewed[`ouca:${id}`]); return (
+        {HIDDEN_VIDEOS.map(video => { const id = video.playbackId ?? `oculto:${video.id}`; const status = getWatchStatus(progress[id], `ouca:${id}`, viewed[`ouca:${id}`]); return (
           <div key={video.id} className="shrink-0 w-[clamp(112px,34vw,180px)] sm:w-[195px] snap-start rounded-xl overflow-hidden bg-zinc-900/80 hover:bg-zinc-800 transition">
             <button onClick={() => handleHiddenClick(video)} className="block min-w-0 w-full text-left group">
               <div className="aspect-[9/16] w-full overflow-hidden bg-zinc-800 relative">

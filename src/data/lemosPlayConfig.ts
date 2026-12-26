@@ -111,7 +111,6 @@ const attachedThumbByTitle: Record<string, string> = {
 };
 
 export const defaultMusicas: PlayEntry[] = [
-  { id: "abencoado", title: "Abençoado", src: "/Aben%C3%A7oado.mp4", poster: "/Aben%C3%A7oado-Cover.jpg", section: "Músicas" },
   { id: "m6", title: "Ele é o Meu Irmão", src: bisVid.url, poster: bisThumb.url, section: "Músicas" },
   { id: "m5", title: "Rios da Babilônia", src: riosBabiloniaVid.url, poster: riosBabiloniaThumb.url, section: "Músicas" },
   { id: "m4", title: "Meu Querido Senhor", src: meuQueridoSenhorVid.url, poster: meuQueridoSenhorThumb.url, section: "Músicas" },
@@ -214,7 +213,7 @@ const mergeById = (userItems: PlayEntry[], defaults: PlayEntry[]): PlayEntry[] =
 
 const repairConfig = (cfg: LemosPlayConfig, def: LemosPlayConfig): LemosPlayConfig => {
   const defaultsById = new Map(flattenDefaults(def).map((item) => [item.id, item]));
-  const norm = (items: PlayEntry[]) => normalizeItemsWithDefaults(items, defaultsById).map(item => ({ ...item, enabled: true }));
+  const norm = (items: PlayEntry[]) => normalizeItemsWithDefaults(items, defaultsById).filter(item => item.id !== "abencoado").map(item => ({ ...item, enabled: true }));
   return {
     filmes: placeRaabe(mergeById(norm(cfg.filmes), def.filmes)),
     musicas: mergeById(norm(cfg.musicas), def.musicas),
